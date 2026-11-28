@@ -477,9 +477,12 @@ html.is-loaded .loader { display: none; }
 .case-fig.has-note::after { transform: translateY(calc(var(--cut) * -1)); transition: transform 0.45s var(--ease-inout); }
 /* Slides: same-size images stacked in one cell, crossfading. The active segment fills over 8s and its animationend
    advances the show (case.ts), so pausing is just animation-play-state: on press and hold and while off screen. */
-.slides-stack { display: grid; }
-.slides-stack img { grid-area: 1 / 1; opacity: 0; transition: opacity 2s cubic-bezier(0.37, 0, 0.63, 1); }
-.slides-stack img.is-on { opacity: 1; }
+.slides-stack { display: grid; isolation: isolate; }
+/* the new slide fades in on top while the old one stays solid underneath (it drops only once the fade is done),
+   so the crossfade never dips to the background halfway
+   (the clip-path transition is repeated here: the has-note rule would otherwise replace the opacity one) */
+.case-slides .slides-stack img { grid-area: 1 / 1; opacity: 0; transition: opacity 0s linear 1.4s, clip-path 0.45s var(--ease-inout); }
+.case-slides .slides-stack img.is-on { opacity: 1; z-index: 1; transition: opacity 1.4s cubic-bezier(0.37, 0, 0.63, 1), clip-path 0.45s var(--ease-inout); }
 .slides-bar {
   position: absolute; right: var(--s-4); bottom: var(--s-4); z-index: 1;
   display: flex; gap: var(--s-1); padding: 0 var(--s-3); border-radius: var(--r-pill);
@@ -495,7 +498,7 @@ html.is-loaded .loader { display: none; }
 .case-slides .slides-stack { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* per-slide notes share one cell, so the strip keeps the tallest note's height and the text crossfades with the slide */
 .fig-note.is-stack { display: grid; }
-.fig-note.is-stack p { grid-area: 1 / 1; opacity: 0; transition: opacity 1.2s cubic-bezier(0.37, 0, 0.63, 1); }
+.fig-note.is-stack p { grid-area: 1 / 1; opacity: 0; transition: opacity 0.9s cubic-bezier(0.37, 0, 0.63, 1); }
 .fig-note.is-stack p.is-on { opacity: 1; }
 @keyframes slide-fill { to { transform: scaleX(1); } }
 .fig-note { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-2) var(--s-1) var(--s-3); opacity: 0; transform: translateY(var(--s-2)); transition: opacity 0.2s var(--ease-ui), transform 0.45s var(--ease-out); pointer-events: none; }
@@ -529,7 +532,7 @@ html.is-loaded .loader { display: none; }
 /* "my part" opens the Process panel: a mono role · team line, then one sentence */
 .acc-panel .mine { display: grid; gap: var(--s-2); margin-bottom: var(--s-3); }
 .acc-panel .mine > span { color: var(--ink-2); }
-.acc-panel .mine p { margin: 0; color: var(--ink); }
+.acc-panel .mine p { margin: 0; padding: 0; color: var(--ink-body); font-weight: 500; } /* same text as the panel, only bolder; no :last-child padding, so the gap below is the usual paragraph gap */
 .acc-item.is-open .acc-btn { color: var(--ink); }
 .acc-item:not(.is-open) .acc-btn { color: var(--ink-2); }
 @media (max-width: 900px) {
