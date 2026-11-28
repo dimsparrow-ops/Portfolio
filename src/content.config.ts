@@ -9,9 +9,12 @@ import { z } from 'astro/zod';
  * to add a case.
  */
 const media = z.object({
-  kind: z.enum(['image', 'video', 'quote']),
+  kind: z.enum(['image', 'video', 'quote', 'slides']),
   src: z.string().optional(), // path in /public, empty = placeholder
+  // kind: slides — same-size images that crossfade in one frame (every 8s, press and hold to pause); alt = the chip label for the whole set; each slide may carry its own caption
+  slides: z.array(z.object({ src: z.string(), alt: z.string().optional(), caption: z.string().optional() })).optional(),
   alt: z.string().optional(),
+  caption: z.string().optional(), // image/video: what this screen is and the challenge behind it; shown on hover in the strip the image's bottom edge lifts away from (2–3 lines)
   quote: z.string().optional(),
   author: z.string().optional(), // stakeholder name · role
 });

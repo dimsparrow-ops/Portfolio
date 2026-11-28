@@ -25,11 +25,32 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
           {d.sections[k].media.map((m, j) =>
             m.kind === 'quote' ? (
               <blockquote class="case-quote"><p>“{m.quote}”</p><cite class="mono">{m.author}</cite></blockquote>
+            ) : m.kind === 'slides' && m.slides?.length ? (
+              <figure class:list={['case-fig', 'case-slides', { 'has-note': m.caption || m.slides.some((s) => s.caption) }]} data-label={m.alt ?? ''} tabindex={m.caption || m.slides.some((s) => s.caption) ? 0 : undefined} aria-roledescription="slideshow" aria-label={m.alt}>
+                <div class="slides-stack">
+                  {m.slides.map((s, n) => <img class:list={{ 'is-on': n === 0 }} src={s.src} alt={s.alt ?? ''} loading="lazy" draggable="false" aria-hidden={n === 0 ? undefined : 'true'} />)}
+                </div>
+                {m.slides.length > 1 && (
+                  <div class="slides-bar">
+                    {m.slides.map((s, n) => (
+                      <button type="button" class:list={['slides-seg', { 'is-on': n === 0 }]} aria-label={`Show ${s.alt ?? `slide ${n + 1}`}`} aria-current={n === 0 ? 'true' : undefined}><i></i></button>
+                    ))}
+                  </div>
+                )}
+                {m.slides.some((s) => s.caption) ? (
+                  <figcaption class="fig-note is-stack">
+                    {m.slides.map((s, n) => <p class:list={{ 'is-on': n === 0 }} aria-hidden={n === 0 ? undefined : 'true'}>{s.caption ?? m.caption}</p>)}
+                  </figcaption>
+                ) : m.caption && <figcaption class="fig-note"><p>{m.caption}</p></figcaption>}
+              </figure>
             ) : m.src ? (
-              <figure class="case-fig" data-label={m.alt ?? ''}>
+              <figure class:list={['case-fig', { 'has-note': m.caption }]} data-label={m.alt ?? ''} tabindex={m.caption ? 0 : undefined}>
                 {m.kind === 'video'
                   ? <video src={m.src} autoplay muted loop playsinline></video>
                   : <img src={m.src} alt={m.alt ?? ''} loading="lazy" />}
+                {m.caption && (
+                  <figcaption class="fig-note"><p>{m.caption}</p></figcaption>
+                )}
               </figure>
             ) : (
               <Ph hue={d.hue + j * 18} label={m.alt ?? ''} />

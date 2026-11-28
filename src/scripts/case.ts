@@ -120,6 +120,59 @@ function wireVideos(slot: HTMLElement, scroller: HTMLElement) {
   cleanup.push(() => io.disconnect());
 }
 
+/** Screen notes: the image's bottom edge lifts by exactly the note's height on hover, so each figure gets it as --note-h. */
+function wireNotes(article: HTMLElement) {
+  const notes = Array.from(article.querySelectorAll<HTMLElement>('.case-fig.has-note .fig-note'));
+  if (!notes.length) return;
+  const ro = new ResizeObserver((entries) =>
+    entries.forEach((e) => {
+      const note = e.target as HTMLElement;
+      note.parentElement!.style.setProperty('--note-h', `${Math.ceil(note.offsetHeight)}px`);
+    }),
+  );
+  notes.forEach((n) => ro.observe(n));
+  cleanup.push(() => ro.disconnect());
+}
+
+/** Slideshows: the active segment's 8s fill (CSS) ends → next slide. Off screen the fill pauses; under reduced motion it never advances on its own. */
+function wireSlides(article: HTMLElement, scroller: HTMLElement) {
+  const shows = Array.from(article.querySelectorAll<HTMLElement>('.case-slides'));
+  if (!shows.length) return;
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-paused', !e.isIntersecting)), { root: scroller, threshold: 0.25 });
+  shows.forEach((fig) => {
+    const imgs = Array.from(fig.querySelectorAll<HTMLImageElement>('.slides-stack img'));
+    const segs = Array.from(fig.querySelectorAll<HTMLButtonElement>('.slides-seg'));
+    const notes = Array.from(fig.querySelectorAll<HTMLElement>('.fig-note.is-stack p'));
+    if (segs.length < 2) return;
+    fig.classList.add('is-paused');
+    io.observe(fig);
+    // press and hold on the image freezes the show; letting go (or the pointer leaving) lets it run on
+    const hold = (on: boolean) => fig.classList.toggle('is-held', on);
+    const stack = fig.querySelector<HTMLElement>('.slides-stack')!;
+    stack.addEventListener('pointerdown', (e) => e.button === 0 && hold(true));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => stack.addEventListener(t, () => hold(false)));
+    stack.addEventListener('contextmenu', (e) => e.preventDefault());
+    const show = (n: number) => {
+      [...imgs, ...notes].forEach((el, k) => {
+        const i = k < imgs.length ? k : k - imgs.length;
+        el.classList.toggle('is-on', i === n);
+        if (i === n) el.removeAttribute('aria-hidden');
+        else el.setAttribute('aria-hidden', 'true');
+      });
+      segs.forEach((s, i) => {
+        s.classList.toggle('is-on', i === n);
+        if (i === n) s.setAttribute('aria-current', 'true');
+        else s.removeAttribute('aria-current');
+      });
+    };
+    segs.forEach((s, i) => {
+      s.addEventListener('click', () => show(i));
+      s.addEventListener('animationend', () => !reduced && show((i + 1) % segs.length));
+    });
+  });
+  cleanup.push(() => io.disconnect());
+}
+
 /** Same masked word rise as About: head words ride the sheet in, the story column rises as it scrolls into view. */
 function wireText(article: HTMLElement, scroller: HTMLElement) {
   const onScroll = (els: HTMLElement[], at: Element) => {
@@ -187,6 +240,8 @@ export function openCase(opts: { html?: string; animate?: boolean; onClose: () =
   }
   wire(article, scroller);
   wireVideos(slot, scroller);
+  wireNotes(article);
+  wireSlides(article, scroller);
   document.title = `${article.dataset.title} — Dim`;
   setTimeout(() => scroller.querySelector<HTMLElement>('.case-close')?.focus({ preventScroll: true, focusVisible: false } as FocusOptions), 50);
 }

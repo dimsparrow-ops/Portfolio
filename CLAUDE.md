@@ -46,7 +46,10 @@ Brief: impress by look and motion first, cases second. Simple structure, easy ca
 - Cases: one Markdown file per case in `src/content/cases/`, schema in `src/content.config.ts`.
   Fields: title, task (design task, typed into the hover label via the card's `data-task`, 2–3 lines), client?, order, year, country, services[],
   platform, product?, role?, team?, mine?, summary, cover, metrics (≤4, optional; value, label, before?, when?, note?), sections {input, approach, outcomes} each {text, media[]}, link?.
-  Section text: paragraphs separated by a blank line (`\n\n`). Media kinds: image, video, quote.
+  Section text: paragraphs separated by a blank line (`\n\n`). Media kinds: image, video, quote, slides.
+  Image/video `caption` (2–3 lines: what the screen is + the challenge): on hover the image's bottom edge lifts (clip, not a move) by the note's height (`--note-h`, measured in `wireNotes`) and the note shows in the freed strip, 8px from its image, 28px from the next; the chip rides the edge up; on touch it sits under the image.
+  `kind: slides` (`slides[]` of src/alt/caption, `alt` = chip for the set): same-size images crossfade (2s) every 8s; a glass segment bar fills over 8s and its `animationend` advances (`wireSlides`); press and hold pauses, off screen pauses, reduced motion never advances on its own; per-slide captions share one cell so the strip keeps the tallest height.
+  Case structure and what visuals to pick: `docs/case-template.md`.
 - Images in `public/work/<case>/` (cover.webp, m1…m6.webp). Current 5 cases were imported from the old Framer site
   (dimsi.framer.website) at 1600px WebP — swap in originals later. Copy still needs a rewrite (shorter, decision-focused).
 - Add a case = add an `.md` + its images. No layout work needed.
