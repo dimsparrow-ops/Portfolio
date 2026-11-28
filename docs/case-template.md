@@ -34,6 +34,8 @@ sections:
   # ── INPUT: the problem. 1–3 visuals. ──────────────────────────────────────
   # Text: context in business terms → what hurt (for users and the business) → constraints (deadline, legacy, regulation, stakeholders).
   # Visuals:
+  #   0. FIRST frame of the whole case = your strongest AFTER shot (no caption). People decide in seconds whether to read on;
+  #      opening on the client's old UI shows their work, not yours. The before screens follow right under it as the contrast.
   #   1. BEFORE screen: the old product, with the pain visible. Caption names the problem, not the screen.
   #   2. ONE research finding that set the direction: an interview quote (kind: quote), a funnel drop, a support-ticket theme.
   #      Not a photo of the call or an unreadable wall of stickies: show the insight, not the activity.
