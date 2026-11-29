@@ -36,9 +36,15 @@ sections:
     media:
       - { kind: image, src: "/work/wfv/discovery.webp", alt: "User research", caption: "Scripted, recorded calls that ended on a real task on a shared screen, with notes grouped into patterns per module. The finding: everything was already there, but buried, so the work moved to spreadsheets." }
       - { kind: image, src: "/work/wfv/benchmarking.webp", alt: "Benchmarking", caption: "A longer market scan, shortlisted by features. Each pick answers an interview problem: global search as the shortcut to daily tasks, onboarding for the learning curve, a role-based model so each role sees only its sections." }
-      - { kind: video, src: "/work/wfv/ia.mp4", alt: "Information architecture", caption: "In a card sorting session with the key stakeholders, we untangled the structure: duplicates merged, legacy removed, settings split from daily work, everything grouped around the branch. The nav bar now holds only what each role needs, and reads at a glance." }
-      - { kind: image, src: "/work/wfv/m3.webp", alt: "Dashboard" }
-      - { kind: image, src: "/work/wfv/m4.webp", alt: "Platform on laptop" }
+      - { kind: video, src: "/work/wfv/ia.mp4", alt: "Information architecture", caption: "In a card sorting session with the key stakeholders, we untangled the structure and cut nesting from five levels to three: duplicates merged, legacy removed, settings split from daily work, everything grouped around the branch. The nav bar now holds only what each role needs, and reads at a glance." }
+      - { kind: video, src: "/work/wfv/yesno.mp4", alt: "Yes/No map", caption: "In parallel with the IA, the CEO, the VP and the head of HR each sorted the same pool of references into yes and no, and wrote down why. They agreed on clean blocks, bold simple type and monochrome. No cartoon illustration, no dated green gradients, nothing that looks like a dull accounting tool." }
+      - kind: compare
+        alt: "Concepts"
+        caption: "Two concepts built on that map, shown on the real Dashboard: Classic Green, calm and spacious with a sidebar, and Modern Mint, rounder, with cards and a top bar. The client picked Modern Mint."
+        compare:
+          - { src: "/work/wfv/concept-classic.webp", alt: "Classic Green" }
+          - { src: "/work/wfv/concept-mint.webp", alt: "Modern Mint · Client's pick" }
+      - { kind: image, src: "/work/wfv/final-dashboard.webp", alt: "Approved direction", caption: "Five rounds with the client to land the look: a calm monochrome base, roomy white cards with soft corners, bold simple type and one bright green for accents. Just what the yes/no map asked for, and nothing like a dull accounting tool." }
   outcomes:
     text: "Usability went up a level. People find things faster, learn the platform faster, reach value sooner and make fewer mistakes. CSAT, NPS and customer effort score all moved the right way."
     media:
