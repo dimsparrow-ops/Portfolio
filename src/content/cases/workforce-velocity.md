@@ -45,7 +45,7 @@ sections:
           - { src: "/work/wfv/concept-classic.webp", alt: "Classic Green" }
           - { src: "/work/wfv/concept-mint.webp", alt: "Modern Mint · Client's pick" }
       - { kind: image, src: "/work/wfv/final-dashboard.webp", alt: "Approved direction", caption: "Five rounds with the client to land the look: a calm monochrome base, roomy white cards with soft corners, bold simple type and one bright green for accents. Just what the yes/no map asked for, and nothing like a dull accounting tool." }
-      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "Twelve sessions on the prototype with the client's team, ten branch setup tasks each, from shifts to job functions and pay codes. People moved through them quickly and barely slipped; the slip that came up was Position Group opened instead of Position. The structure held, so it shipped almost as it was." }
+      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "Twelve sessions on the clickable prototype: people set up a branch from scratch, with no guide. They got through and rarely slipped, and the one mix-up came from two near-identical names. The structure held, so it shipped almost as it was." }
   outcomes:
     text: "Usability went up a level. People find things faster, learn the platform faster, reach value sooner and make fewer mistakes. CSAT, NPS and customer effort score all moved the right way."
     media:
