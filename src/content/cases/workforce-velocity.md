@@ -32,7 +32,7 @@ sections:
           - { src: "/work/wfv/before-2.webp", alt: "Projections, before", caption: "Every new user got 3–4 days of one-to-one training, with no shortcuts or guides for the daily jobs. What it needed: quick paths to the main tasks, so they need no training at all." }
           - { src: "/work/wfv/before-3.webp", alt: "Weekly time summary, before", caption: "Tangled settings led to mistakes, and managers did the math by hand in a spreadsheet next to the system. It had to leave fewer ways to slip, and give them no reason to go elsewhere." }
   approach:
-    text: "The key call: keep every feature and rebuild the structure around people. Nobody was going to retrain a whole company overnight, and one login served very different users, so every role needed a place that fits.\n\nInformation architecture built around how people think, search and filtering, and a role-based model so admins decide who sees what.\n\nNothing shipped in one go: every round was tested with real users, to fix what actually hurt."
+    text: "The key call: keep every feature and rebuild the structure around people. Nobody was going to retrain a whole company overnight, and one login served very different users, so every role needed a place that fits.\n\nInformation architecture built around how people think, search and filtering, and a role-based model so admins decide who sees what.\n\nBefore handoff, the head of HR and a branch manager ran the key setup flows on the prototype, to see whether the new structure holds without a guide."
     media:
       - { kind: image, src: "/work/wfv/discovery.webp", alt: "User research", caption: "Scripted, recorded calls that ended on a real task on a shared screen, with notes grouped into patterns per module. The finding: everything was already there, but buried, so the work moved to spreadsheets." }
       - { kind: image, src: "/work/wfv/benchmarking.webp", alt: "Benchmarking", caption: "A longer market scan, shortlisted by features. Each pick answers an interview problem: global search as the shortcut to daily tasks, onboarding for the learning curve, a role-based model so each role sees only its sections." }
@@ -45,6 +45,7 @@ sections:
           - { src: "/work/wfv/concept-classic.webp", alt: "Classic Green" }
           - { src: "/work/wfv/concept-mint.webp", alt: "Modern Mint · Client's pick" }
       - { kind: image, src: "/work/wfv/final-dashboard.webp", alt: "Approved direction", caption: "Five rounds with the client to land the look: a calm monochrome base, roomy white cards with soft corners, bold simple type and one bright green for accents. Just what the yes/no map asked for, and nothing like a dull accounting tool." }
+      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "The head of HR and a branch manager set up a branch on the prototype: ten tasks, from shifts to job functions and pay codes. Almost every flow was finished, most in under 40 seconds and with barely an error. The one slip: Position Group opened instead of Position. The structure held, so it shipped almost as it was." }
   outcomes:
     text: "Usability went up a level. People find things faster, learn the platform faster, reach value sooner and make fewer mistakes. CSAT, NPS and customer effort score all moved the right way."
     media:
