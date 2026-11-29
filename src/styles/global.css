@@ -152,7 +152,7 @@ img, video { display: block; max-width: 100%; }
     linear-gradient(160deg, hsl(var(--h, 220) 58% 64%), hsl(calc(var(--h, 220) - 15) 62% 50%));
 }
 .ph[data-label='']::after, .case-fig[data-label='']::after { content: none; }
-.ph::after, .case-fig::after {
+.ph::after, .case-fig::after, .compare-chip {
   content: attr(data-label);
   position: absolute;
   left: var(--s-4);
@@ -496,13 +496,41 @@ html.is-loaded .loader { display: none; }
 .slides-seg.is-on i::after { animation: slide-fill 8s linear forwards; }
 .case-slides:is(.is-held, .is-paused) .slides-seg.is-on i::after { animation-play-state: paused; }
 .case-slides .slides-stack { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Compare: the second image sits on the first and is clipped from the left at --pos (the line), so it shows to the right
+   of the line. The same clip carries the note's lifted bottom edge (--cut), hence one rule. Dragging and the intro nudge
+   write --pos every frame (case.ts), so .is-live drops the easing; a click or a key glides to the new spot. Both images
+   share the background at their edges, so the rounded corners at the line never show a notch. */
+.compare { position: relative; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.case-media .compare-top { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.case-fig.case-compare .compare-top { clip-path: inset(0 0 var(--cut, 0px) var(--pos) round var(--r-m)); transition: clip-path 0.45s var(--ease-inout); }
+.compare-line {
+  position: absolute; top: 0; bottom: var(--cut, 0px); left: var(--pos); width: 2px; margin-left: -1px;
+  background: #fff; box-shadow: 0 0 var(--s-4) rgba(0, 0, 0, 0.16);
+  transition: left 0.45s var(--ease-inout), bottom 0.45s var(--ease-inout); pointer-events: none;
+}
+.compare.is-live .compare-line { transition-property: bottom; }
+.compare.is-live .compare-top { transition: none; }
+.compare-handle {
+  position: absolute; top: 50%; left: 50%; display: grid; place-items: center;
+  width: var(--s-12); height: var(--s-12); margin: calc(var(--s-6) * -1) 0 0 calc(var(--s-6) * -1);
+  border-radius: var(--r-pill); color: #fff; cursor: ew-resize; pointer-events: auto;
+  background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), var(--shadow-m);
+  --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+  transition: transform 0.2s var(--ease-ui);
+}
+.compare-handle svg { width: var(--s-6); height: var(--s-6); }
+.compare:hover .compare-handle, .compare.is-live .compare-handle { transform: scale(1.08); }
+/* corner chips: the label chip's glass, at the top; each fades once the other side has all but covered it */
+.compare-chip { content: none; top: var(--s-4); bottom: auto; max-width: calc(50% - var(--s-6)); transition: opacity 0.2s var(--ease-ui); pointer-events: none; }
+.compare-chip.is-b { left: auto; right: var(--s-4); }
+.compare-chip.is-off { opacity: 0; }
 /* per-slide notes share one cell, so the strip keeps the tallest note's height and the text crossfades with the slide */
 .fig-note.is-stack { display: grid; }
 .fig-note.is-stack p { grid-area: 1 / 1; opacity: 0; transition: opacity 0.9s cubic-bezier(0.37, 0, 0.63, 1); }
 .fig-note.is-stack p.is-on { opacity: 1; }
 @keyframes slide-fill { to { transform: scaleX(1); } }
 .fig-note { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-2) var(--s-1) var(--s-3); opacity: 0; transform: translateY(var(--s-2)); transition: opacity 0.2s var(--ease-ui), transform 0.45s var(--ease-out); pointer-events: none; }
-.fig-note p { margin: 0; max-width: 640px; font-size: var(--fs-s); line-height: var(--lh-body); color: var(--ink-body); }
+.fig-note p { margin: 0; font-size: var(--fs-s); line-height: var(--lh-body); color: var(--ink-body); }
 @media (hover: hover) and (pointer: fine) {
   .case-fig.has-note:is(:hover, :focus-visible) { --cut: var(--note-h, 0px); }
   .case-fig.has-note:is(:hover, :focus-visible) .fig-note { opacity: 1; transform: none; transition-delay: 0.1s; }

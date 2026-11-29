@@ -52,6 +52,7 @@ sections:
   #   - Information architecture: before → after, simplified and readable at half the screen width. Big type, crop hard.
   #     Worth showing when the structure WAS the decision (ERPs, dashboards, multi-role products).
   #   - Options compared: 2–3 explored directions side by side + which one won and why (caption). Shows judgement best of all.
+  #     Two directions on the same screen: kind: compare, a draggable line between them (export both at the same size, same background, same screen position).
   #   - Flow: the core task, old vs new path. Count the steps in the caption.
   #   - Sketch/wireframe → final for one screen: shows the thinking, keep to one pair.
   #   - Usability test: one finding and what you changed because of it (a heatmap, a quote, a before/after detail).
@@ -61,7 +62,12 @@ sections:
     text: "The key decision: what I chose, what the alternative was and why.\n\nSecond decision and how research or testing backed it.\n\nHow we shipped: rounds, validation, what changed after testing."
     media:
       - { kind: image, src: "/work/slug/m2.webp", alt: "Information architecture", caption: "Old vs new structure. The challenge: keep every feature but group them by the job people do, not by the database." }
-      - { kind: image, src: "/work/slug/m3.webp", alt: "Two directions", caption: "Tabs vs a role-based home. We picked the home: admins and managers see different first screens from one login." }
+      - kind: compare
+        alt: "Two directions"
+        caption: "Tabs vs a role-based home. We picked the home: admins and managers see different first screens from one login."
+        compare:
+          - { src: "/work/slug/m3a.webp", alt: "Tabs" }
+          - { src: "/work/slug/m3b.webp", alt: "Role-based home · picked" }
       - { kind: image, src: "/work/slug/m4.webp", alt: "Usability test", caption: "Round 2: 5 of 8 users missed the filter. We moved it next to the search and the next round found it." }
 
   # ── OUTCOMES: the result. 3–5 visuals, the strongest of the case. ─────────

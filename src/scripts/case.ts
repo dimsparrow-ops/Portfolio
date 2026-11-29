@@ -173,6 +173,96 @@ function wireSlides(article: HTMLElement, scroller: HTMLElement) {
   cleanup.push(() => io.disconnect());
 }
 
+/**
+ * Compare: drag the line (or click anywhere on the pair) to show more of one image or the other; the handle is a
+ * slider for keys and screen readers. --pos is where the line sits, from the left. The first time the pair is well in
+ * view the line nudges right and left once so it reads as draggable (never under reduced motion, or after a touch).
+ */
+function wireCompare(article: HTMLElement, scroller: HTMLElement) {
+  const figs = Array.from(article.querySelectorAll<HTMLElement>('.case-compare'));
+  if (!figs.length) return;
+  const nudges = new Map<Element, () => void>();
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      nudges.get(e.target)?.();
+    }),
+    { root: scroller, threshold: 0.6 },
+  );
+  const tweens: ReturnType<typeof gsap.timeline>[] = [];
+  figs.forEach((fig) => {
+    const box = fig.querySelector<HTMLElement>('.compare')!;
+    const handle = box.querySelector<HTMLElement>('.compare-handle')!;
+    const [chipA, chipB] = Array.from(box.querySelectorAll<HTMLElement>('.compare-chip'));
+    const [nameA, nameB] = [chipA.textContent ?? '', chipB.textContent ?? ''];
+    let pos = 50;
+    let touched = false;
+    const set = (p: number) => {
+      pos = Math.min(100, Math.max(0, p));
+      box.style.setProperty('--pos', `${pos}%`);
+      chipA.classList.toggle('is-off', pos < 18);
+      chipB.classList.toggle('is-off', pos > 82);
+      handle.setAttribute('aria-valuenow', String(Math.round(pos)));
+      handle.setAttribute('aria-valuetext', pos >= 98 ? `${nameA} only` : pos <= 2 ? `${nameB} only` : `${Math.round(pos)}% ${nameA}, ${100 - Math.round(pos)}% ${nameB}`);
+    };
+    const at = (e: PointerEvent) => {
+      const r = box.getBoundingClientRect();
+      return ((e.clientX - r.left) / r.width) * 100;
+    };
+    const stopNudge = () => {
+      touched = true;
+      tl?.kill();
+      box.classList.remove('is-live');
+    };
+    let drag: number | null = null;
+    box.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      stopNudge();
+      drag = e.pointerId;
+      box.setPointerCapture(e.pointerId);
+      set(at(e)); // a click glides there (no .is-live yet); moving the pointer follows it frame by frame
+    });
+    box.addEventListener('pointermove', (e) => {
+      if (drag !== e.pointerId) return;
+      box.classList.add('is-live');
+      set(at(e));
+    });
+    const end = (e: PointerEvent) => {
+      if (drag !== e.pointerId) return;
+      drag = null;
+      box.classList.remove('is-live');
+    };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    box.addEventListener('dragstart', (e) => e.preventDefault());
+    handle.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 25 : 5;
+      const to = { ArrowLeft: pos - step, ArrowDown: pos - step, ArrowRight: pos + step, ArrowUp: pos + step, PageDown: pos - 25, PageUp: pos + 25, Home: 0, End: 100 }[e.key];
+      if (to == null) return;
+      e.preventDefault();
+      stopNudge();
+      set(to);
+    });
+    let tl: ReturnType<typeof gsap.timeline> | null = null;
+    nudges.set(fig, () => {
+      if (reduced || touched) return;
+      const o = { p: pos };
+      tl = gsap.timeline({ delay: 0.3, onStart: () => box.classList.add('is-live'), onComplete: () => box.classList.remove('is-live') })
+        .to(o, { p: 62, duration: 0.6, ease: 'sine.inOut', onUpdate: () => set(o.p) })
+        .to(o, { p: 40, duration: 0.9, ease: 'sine.inOut', onUpdate: () => set(o.p) })
+        .to(o, { p: 50, duration: 0.6, ease: 'sine.inOut', onUpdate: () => set(o.p) });
+      tweens.push(tl);
+    });
+    set(pos);
+    io.observe(fig);
+  });
+  cleanup.push(() => {
+    io.disconnect();
+    tweens.forEach((t) => t.kill());
+  });
+}
+
 /** Same masked word rise as About: head words ride the sheet in, the story column rises as it scrolls into view. */
 function wireText(article: HTMLElement, scroller: HTMLElement) {
   const onScroll = (els: HTMLElement[], at: Element) => {
@@ -242,6 +332,7 @@ export function openCase(opts: { html?: string; animate?: boolean; onClose: () =
   wireVideos(slot, scroller);
   wireNotes(article);
   wireSlides(article, scroller);
+  wireCompare(article, scroller);
   document.title = `${article.dataset.title} — Dim`;
   setTimeout(() => scroller.querySelector<HTMLElement>('.case-close')?.focus({ preventScroll: true, focusVisible: false } as FocusOptions), 50);
 }
