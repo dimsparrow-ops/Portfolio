@@ -49,7 +49,7 @@ sections:
   outcomes:
     text: "Usability went up a level. People find things faster, learn the platform faster, reach value sooner and make fewer mistakes. CSAT, NPS and customer effort score all moved the right way."
     media:
-      - { kind: image, src: "/work/wfv/time-summary.webp", alt: "Time summary", caption: "Totals on top, and Errors first lifts every week that needs a fix to the head of the list. Punches open right in the cell, so the spreadsheet next to the system has nothing left to do." }
+      - { kind: image, src: "/work/wfv/time-summary.webp", alt: "Time summary", caption: "The week at a glance, with what needs fixing on top. Managers check and correct hours right here, no spreadsheet on the side." }
       - { kind: image, src: "/work/wfv/m7.webp", alt: "Job functions", caption: "Job functions as cards: type and status readable at a glance, with filters and search on top, instead of a long table of rows that all looked the same. Grouping by type takes a manager straight to their roles." }
       - { kind: image, src: "/work/wfv/m9.webp", alt: "Seamless integration" }
       - { kind: image, src: "/work/wfv/m6.webp", alt: "Client review" }
