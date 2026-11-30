@@ -66,8 +66,8 @@ export const timeline: { ai?: boolean; label?: string; company?: string; years?:
   { company: 'Qubstudio', years: '2023 — Now', role: 'Lead Product Designer', text: "Several products walk into one login. I'm merging a US life-safety ecosystem used in schools and hospitals into a single platform, leading the design team that makes it happen. On the side: design systems for fintechs, an HR-tech redesign, and AI products. Check the main page." },
   { company: 'Qubstudio', years: '2021 — 2025', role: 'Design Manager', text: 'Ten designers, countless 1:1s, and a competency matrix that turned “How do I grow?” into a map. Somewhere along the way I realized a team is just another system worth designing.' },
   { company: 'Qubstudio', years: '2020 — 2023', role: 'Product Designer', text: 'The deep-end years: dashboards, SaaS platforms and mobile apps for fintech, healthcare and safety clients. Research, flows, pixels, handoff, repeat.' },
-  { company: 'PettersonApps', years: '2017 — 2020', role: 'UX Designer', text: "Wireframes, prototypes and usability tests where real people bravely tried my designs. That's where the fundamentals stuck." },
-  { company: 'Thinkmobiles', years: '2016 — 2017', role: 'Web Designer', text: 'First design job. First icons, first layouts, and a lot of watching senior designers work their magic.' },
+  { company: 'PettersonApps', years: '2017 — 2020', role: 'UX/UI Designer', text: "Wireframes, prototypes and usability tests where real people bravely tried my designs. That's where the fundamentals stuck." },
+  { company: 'Thinkmobiles', years: '2016 — 2017', role: 'UX Designer', text: 'First design job. First icons, first layouts, and a lot of watching senior designers work their magic.' },
 ];
 
 /** Design Lab items. h = placeholder height ratio for the masonry. */
