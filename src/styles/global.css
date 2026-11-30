@@ -679,10 +679,9 @@ html.is-loaded .loader { display: none; }
   .now-body { gap: var(--s-5); }
   .deck { --size: 128px; --slot: 40px; }
 }
-/* AI section: native cursor is swapped for a sparkle trail (see initAbout) */
-@media (hover: hover) and (pointer: fine) { .tl-item.is-spark, .tl-item.is-spark * { cursor: none; } }
-.sparks { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; }
-.spark { position: absolute; left: 0; top: 0; display: block; opacity: 0; will-change: transform; }
+/* AI section murmuration (initFlock): while the letters fly, a fixed canvas draws them and the DOM text goes clear */
+.flock { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
+.tl-item.is-flock :is(.tl-when, p) { color: transparent; }
 
 .tl-item p { margin: 0; color: var(--about-body); text-wrap: pretty; }
 

@@ -34,7 +34,7 @@ Brief: impress by look and motion first, cases second. Simple structure, easy ca
   the Outcomes panel carries the short text + metric rows with 48px numbers). No footer, no counter.
 - `src/scripts/pages.ts`: Services hover preview (`hoverLabel`; on phones the list keeps no room for the hover shift, so every service fits one line).
   About = `initSummon` (fit, letter rise, dock effect: quickTo — never `overwrite`; the letter under the pointer +75% tall, a tight falloff of 0.7 letter widths lifts neighbours ~10%),
-  `initSparks`, `initDeck`, then `initReveals` (after the deck has rewritten the track text) and `initSayHiKey` (its reset leaves the key whole even mid-swap).
+  `initFlock` (AI item, studioblunt.com "murmuration": on hover a fixed canvas draws its letters, measured per glyph, while the DOM text goes clear; a grey square chases the pointer, letters within 120px scatter and swirl round it and spring home; the loop stops once all have landed), `initDeck`, then `initReveals` (after the deck has rewritten the track text) and `initSayHiKey` (its reset leaves the key whole even mid-swap).
   Lab pull-back: wheel, touch, and ↑ / PageUp / Home at the top (two presses within 1.2s; held keys don't count); the ceiling's scroll parallax is off under reduced motion;
   the Lab sets `overscroll-behavior-y: none` so Android's pull-to-refresh doesn't fire with the pull.
 - `src/scripts/motion.ts`: motion tokens (eases, durations, staggers) and the shared helpers: `rise` (tween vars of the masked word rise), `splitWords`, `typer`, `hoverLabel`.
