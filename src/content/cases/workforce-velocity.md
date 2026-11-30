@@ -65,5 +65,5 @@ sections:
       - kind: text
         text: "We put the new design and the live product side by side on UserTesting, moderated and unmoderated, with people thinking out loud through the same tasks. Task success nearly tripled, first clicks land right more than three times as often, and daily jobs take about a third of the time. Onboarding went from four days of one-to-one training to a day and a half.\n\nKeeping every feature was the right call for adoption, but I'd push harder to retire the ones nobody used."
       - { kind: quote, quote: "Without a doubt one of the most talented designers I’ve worked with. Dim took our long list of wants and ideas and quickly found solutions that were visually clean and easy to use. Our users love the new look and feel.", author: "Cheri DeLaVergne · VP, Strategy and Corporate Development, Workforce Velocity", url: "https://www.linkedin.com/in/dimsi/details/recommendations/" }
-link: { label: "visit Workforce Velocity", url: "#" }
+link: { label: "visit Workforce Velocity", url: "https://workforce-velocity.com/" }
 ---
