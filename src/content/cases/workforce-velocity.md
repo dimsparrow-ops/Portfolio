@@ -49,9 +49,12 @@ sections:
   outcomes:
     text: "Usability went up a level. People find things faster, learn the platform faster, reach value sooner and make fewer mistakes. CSAT, NPS and customer effort score all moved the right way."
     media:
-      - { kind: image, src: "/work/wfv/time-summary.webp", alt: "Time summary", caption: "The week at a glance, with what needs fixing on top. Managers check and correct hours right here, no spreadsheet on the side." }
-      - { kind: image, src: "/work/wfv/job-functions.webp", alt: "Job functions", caption: "Roles as cards, sorted by type, with search on top. A manager finds theirs in seconds instead of scrolling a long table." }
-      - { kind: image, src: "/work/wfv/m9.webp", alt: "Seamless integration" }
+      - kind: slides
+        alt: "After redesign"
+        slides:
+          - { src: "/work/wfv/staffing.webp", alt: "Staffing", caption: "Everyone as a card with photo, branch and status, one search and filters on top. Finding a person no longer means knowing where they live." }
+          - { src: "/work/wfv/applicant.webp", alt: "Applicant checklist", caption: "Each applicant carries a checklist of what's left before their first shift, so a new recruiter follows the steps instead of learning them first." }
+          - { src: "/work/wfv/time-summary.webp", alt: "Time summary", caption: "The week at a glance, with what needs fixing on top. Managers check and correct hours right here, no spreadsheet on the side." }
       - { kind: image, src: "/work/wfv/m6.webp", alt: "Client review" }
 link: { label: "visit Workforce Velocity", url: "#" }
 ---
