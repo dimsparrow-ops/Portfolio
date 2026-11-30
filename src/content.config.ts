@@ -9,7 +9,7 @@ import { z } from 'astro/zod';
  * to add a case.
  */
 const media = z.object({
-  kind: z.enum(['image', 'video', 'quote', 'slides', 'compare']),
+  kind: z.enum(['image', 'video', 'quote', 'slides', 'compare', 'text']),
   src: z.string().optional(), // path in /public, empty = placeholder
   // kind: slides — same-size images that crossfade in one frame (every 8s, press and hold to pause); alt = the chip label for the whole set; each slide may carry its own caption
   slides: z.array(z.object({ src: z.string(), alt: z.string().optional(), caption: z.string().optional() })).optional(),
@@ -17,12 +17,15 @@ const media = z.object({
   compare: z.tuple([z.object({ src: z.string(), alt: z.string() }), z.object({ src: z.string(), alt: z.string() })]).optional(),
   alt: z.string().optional(),
   caption: z.string().optional(), // image/video: what this screen is and the challenge behind it; shown on hover in the strip the image's bottom edge lifts away from (2–3 lines)
+  // kind: text — a block of story copy among the media (paragraphs split by a blank line)
+  text: z.string().optional(),
   quote: z.string().optional(),
   author: z.string().optional(), // stakeholder name · role
+  url: z.string().optional(), // kind: quote — where the full quote lives (a LinkedIn recommendation), shown as a link under the author
 });
 
 const section = z.object({
-  text: z.string(),
+  text: z.string(), // may be empty when the copy sits among the media as kind: text
   media: z.array(media).min(1),
 });
 

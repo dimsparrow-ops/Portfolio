@@ -24,8 +24,10 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
       {order.map((k) => (
         <section class="media-group" data-section={k} aria-label={label[k]}>
           {d.sections[k].media.map((m, j) =>
-            m.kind === 'quote' ? (
-              <blockquote class="case-quote"><p>“{m.quote}”</p><cite class="mono">{m.author}</cite></blockquote>
+            m.kind === 'text' && m.text ? (
+              <div class="case-text">{m.text.split(/\n\s*\n/).map((t) => <p>{t}</p>)}</div>
+            ) : m.kind === 'quote' ? (
+              <blockquote class="case-quote"><p>“{m.quote}”</p><cite class="mono">{m.author}</cite>{m.url && <a class="case-quote-link mono" href={m.url} target="_blank" rel="noopener">Full recommendation on LinkedIn ↗</a>}</blockquote>
             ) : m.kind === 'slides' && m.slides?.length ? (
               <figure class:list={['case-fig', 'case-slides', { 'has-note': m.caption || m.slides.some((s) => s.caption) }]} data-label={m.alt ?? ''} tabindex={m.caption || m.slides.some((s) => s.caption) ? 0 : undefined} aria-roledescription="slideshow" aria-label={m.alt}>
                 <div class="slides-stack">
@@ -90,7 +92,7 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
                 {d.mine && <p>{d.mine}</p>}
               </div>
             )}
-            {d.sections[k].text.split(/\n\s*\n/).map((t) => <p>{t}</p>)}
+            {d.sections[k].text.split(/\n\s*\n/).filter((t) => t.trim()).map((t) => <p>{t}</p>)}
             {k === 'outcomes' && d.metrics && d.metrics.length > 0 && (
               <div class="metrics">
                 {d.metrics.map((m) => (

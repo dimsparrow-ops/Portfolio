@@ -546,6 +546,12 @@ html.is-loaded .loader { display: none; }
 .case-quote { margin: 0; padding: var(--s-12) clamp(var(--s-6), 3vw, var(--s-12)); border-radius: var(--r-m); background: var(--fill); }
 .case-quote p { font-size: var(--fs-l); line-height: var(--lh-ui); letter-spacing: var(--ls-text); margin: 0 0 var(--s-4); }
 .case-quote cite { font-style: normal; color: var(--ink-2); }
+.case-quote-link { display: inline-block; margin-top: var(--s-3); color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; transition: color 0.2s var(--ease-ui); }
+.case-quote-link:hover { color: var(--ink); }
+.case-quote cite + .case-quote-link { display: block; width: fit-content; }
+.case-text { padding: var(--s-8) var(--s-1); }
+.case-text p { margin: 0 0 var(--s-4); font-size: var(--fs-m); line-height: var(--lh-body); color: var(--ink-body); }
+.case-text p:last-child { margin-bottom: 0; }
 .media-group { display: grid; gap: var(--s-4); scroll-margin-top: var(--s-24); }
 .acc { position: sticky; top: var(--s-24); }
 .acc-item { border-top: 1px solid var(--line); }
