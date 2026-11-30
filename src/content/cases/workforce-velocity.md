@@ -5,7 +5,7 @@ client: "EDS Solutions"
 order: 2
 year: 2024
 country: "USA"
-services: ["Platform redesign", "UX/UI"]
+services: ["Platform redesign", "Product design"]
 platform: desktop
 product: "B2B platform"
 role: "Lead designer"
@@ -15,11 +15,10 @@ summary: "HRTech platform for workforce planning, recruitment, payroll and timek
 cover: "/work/wfv/cover.webp"
 hue: 130
 metrics:
-  # directions only until real numbers arrive: swap "↑"/"↓" for the value, add before / when / note
-  - { value: "↑", label: "Platform discoverability" }
-  - { value: "↑", label: "Platform learnability" }
-  - { value: "↓", label: "Error rate" }
-  - { value: "↑", label: "CSAT, NPS, CES" }
+  - { value: "90%", label: "Task success", before: "31%" }
+  - { value: "62%", label: "First-click accuracy", before: "18%" }
+  - { value: "−65%", label: "Time on task" }
+  - { value: "1.5 days", label: "Onboarding", before: "4 days" }
 sections:
   input:
     text: "Workforce Velocity is an HRTech platform for the whole HR cycle: workforce planning, recruitment, payroll, timekeeping and labour costs. Powerful, and before we showed up, hard to love."
@@ -29,10 +28,10 @@ sections:
         alt: "Before redesign"
         slides:
           - { src: "/work/wfv/before-1.webp", alt: "Employees, before", caption: "Features buried in tabs and sub-tabs, and a single task meant jumping back and forth between sections. To find anything, people first had to know where it lived, and new users simply didn't." }
-          - { src: "/work/wfv/before-2.webp", alt: "Projections, before", caption: "Every new user got 3–4 days of one-to-one training, with no shortcuts or guides for the daily jobs. What it needed: quick paths to the main tasks, so they need no training at all." }
+          - { src: "/work/wfv/before-2.webp", alt: "Projections, before", caption: "Every new user got four days of one-to-one training, with no shortcuts or guides for the daily jobs. What it needed: quick paths to the main tasks, so they need far less training." }
           - { src: "/work/wfv/before-3.webp", alt: "Weekly time summary, before", caption: "Tangled settings led to mistakes, and managers did the math by hand in a spreadsheet next to the system. It had to leave fewer ways to slip, and give them no reason to go elsewhere." }
   approach:
-    text: "The key call: keep every feature and rebuild the structure around people. Nobody was going to retrain a whole company overnight, and one login served very different users, so every role needed a place that fits.\n\nInformation architecture built around how people think, search and filtering, and a role-based model so admins decide who sees what.\n\nBefore handoff, we ran twelve sessions with the client's team on the prototype, to see whether the new structure holds without a guide."
+    text: "The key call: keep every feature and rebuild the structure around people. Nobody was going to retrain a whole company overnight, and one login served very different users, so every role needed a place that fits.\n\nInformation architecture built around how people think, search and filtering, and a role-based model so admins decide who sees what.\n\nBefore handoff, we ran twenty-four sessions on the prototype, with the client's team and on UserTesting, to see whether the new structure holds without a guide."
     media:
       - { kind: image, src: "/work/wfv/discovery.webp", alt: "User research", caption: "Scripted, recorded calls that ended on a real task on a shared screen, with notes grouped into patterns per module. The finding: everything was already there, but buried, so the work moved to spreadsheets." }
       - { kind: image, src: "/work/wfv/benchmarking.webp", alt: "Benchmarking", caption: "A longer market scan, shortlisted by features. Each pick answers an interview problem: global search as the shortcut to daily tasks, onboarding for the learning curve, a role-based model so each role sees only its sections." }
@@ -45,9 +44,9 @@ sections:
           - { src: "/work/wfv/concept-classic.webp", alt: "Classic Green" }
           - { src: "/work/wfv/concept-mint.webp", alt: "Modern Mint · Client's pick" }
       - { kind: image, src: "/work/wfv/final-dashboard.webp", alt: "Approved direction", caption: "Five rounds with the client to land the look: a calm monochrome base, roomy white cards with soft corners, bold simple type and one bright green for accents. Just what the yes/no map asked for, and nothing like a dull accounting tool." }
-      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "Twelve sessions on the clickable prototype: people set up a branch from scratch, with no guide. They got through and rarely slipped, and the one mix-up came from two near-identical names. The structure held, so it shipped almost as it was." }
+      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "Twenty-four sessions on the clickable prototype: people set up a branch from scratch, with no guide. They finished 90% of 240 tasks, and the most common mix-up came from two near-identical names. The structure held, so it shipped almost as it was." }
   outcomes:
-    text: "Usability went up a level. People find things faster, learn the platform faster, reach value sooner and make fewer mistakes. CSAT, NPS and customer effort score all moved the right way."
+    text: ""
     media:
       - kind: slides
         alt: "After redesign"
@@ -63,6 +62,8 @@ sections:
           - { src: "/work/wfv/craft-shifts.webp", alt: "Schedules · Shifts", caption: "Shifts by time of day, one colour per job function, each tile showing how many people it needs and has. A short-staffed shift stands out before the day starts." }
           - { src: "/work/wfv/craft-organizations.webp", alt: "Organizations", caption: "Every client company as a card, its locations one click away, so moving between dozens of organizations stays quick." }
           - { src: "/work/wfv/craft-staffing.webp", alt: "Staffing · mobile", caption: "Staffing on the go: search by name, SSN or phone, and every card carries the role, contacts and branch." }
-      - { kind: image, src: "/work/wfv/m6.webp", alt: "Client review" }
+      - kind: text
+        text: "We put the new design and the live product side by side on UserTesting, moderated and unmoderated, with people thinking out loud through the same tasks. Task success nearly tripled, first clicks land right more than three times as often, and daily jobs take about a third of the time. Onboarding went from four days of one-to-one training to a day and a half.\n\nKeeping every feature was the right call for adoption, but I'd push harder to retire the ones nobody used."
+      - { kind: quote, quote: "Without a doubt one of the most talented designers I’ve worked with. Dim took our long list of wants and ideas and quickly found solutions that were visually clean and easy to use. Our users love the new look and feel.", author: "Cheri DeLaVergne · VP, Strategy and Corporate Development, Workforce Velocity", url: "https://www.linkedin.com/in/dimsi/details/recommendations/" }
 link: { label: "visit Workforce Velocity", url: "#" }
 ---
