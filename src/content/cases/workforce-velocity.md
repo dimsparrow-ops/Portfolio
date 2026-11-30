@@ -44,7 +44,7 @@ sections:
           - { src: "/work/wfv/concept-classic.webp", alt: "Classic Green" }
           - { src: "/work/wfv/concept-mint.webp", alt: "Modern Mint · Client's pick" }
       - { kind: image, src: "/work/wfv/final-dashboard.webp", alt: "Approved direction", caption: "Five rounds with the client to land the look: a calm monochrome base, roomy white cards with soft corners, bold simple type and one bright green for accents. Just what the yes/no map asked for, and nothing like a dull accounting tool." }
-      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "Twenty-four sessions on the clickable prototype: people set up a branch from scratch, with no guide. They finished 90% of 240 tasks, and the most common mix-up came from two near-identical names. The structure held, so it shipped almost as it was." }
+      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "Twenty-four sessions on the clickable prototype: people set up a branch from scratch with no guide and finished 90% of 240 tasks. Then the new design and the live product side by side, moderated and unmoderated: task success nearly tripled, first clicks land right more than three times as often, daily jobs take about a third of the time, and onboarding went from four days of one-to-one training to a day and a half." }
   outcomes:
     text: ""
     media:
@@ -62,8 +62,6 @@ sections:
           - { src: "/work/wfv/craft-shifts.webp", alt: "Schedules · Shifts", caption: "Shifts by time of day, one colour per job function, each tile showing how many people it needs and has. A short-staffed shift stands out before the day starts." }
           - { src: "/work/wfv/craft-organizations.webp", alt: "Organizations", caption: "Every client company as a card, its locations one click away, so moving between dozens of organizations stays quick." }
           - { src: "/work/wfv/craft-staffing.webp", alt: "Staffing · mobile", caption: "Staffing on the go: search by name, SSN or phone, and every card carries the role, contacts and branch." }
-      - kind: text
-        text: "We put the new design and the live product side by side in user testing, moderated and unmoderated, with people thinking out loud through the same tasks. Task success nearly tripled, first clicks land right more than three times as often, and daily jobs take about a third of the time. Onboarding went from four days of one-to-one training to a day and a half.\n\nKeeping every feature was the right call for adoption, but I'd push harder to retire the ones nobody used."
       - { kind: quote, quote: "Without a doubt one of the most talented designers I’ve worked with. Dim took our long list of wants and ideas and quickly found solutions that were visually clean and easy to use. Our users love the new look and feel.", author: "Cheri DeLaVergne · VP, Strategy and Corporate Development, Workforce Velocity", url: "https://www.linkedin.com/in/dimsi/details/recommendations/" }
 link: { label: "visit Workforce Velocity", url: "https://workforce-velocity.com/" }
 ---
