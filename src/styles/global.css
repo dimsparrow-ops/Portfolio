@@ -487,7 +487,7 @@ html.is-loaded .loader { display: none; }
 .slides-bar {
   position: absolute; right: var(--s-4); bottom: var(--s-4); z-index: 1;
   display: flex; gap: var(--s-1); padding: 0 var(--s-3); border-radius: var(--r-pill);
-  background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+  background: rgba(0, 0, 0, 0.48); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
   --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
   transform: translateY(calc(var(--cut, 0px) * -1)); transition: transform 0.45s var(--ease-inout);
 }
@@ -515,7 +515,7 @@ html.is-loaded .loader { display: none; }
   position: absolute; top: 50%; left: 50%; display: grid; place-items: center;
   width: var(--s-12); height: var(--s-12); margin: calc(var(--s-6) * -1) 0 0 calc(var(--s-6) * -1);
   border-radius: var(--r-pill); color: #fff; cursor: ew-resize; pointer-events: auto;
-  background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), var(--shadow-m);
+  background: rgba(0, 0, 0, 0.48); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), var(--shadow-m);
   --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
   transition: transform 0.2s var(--ease-ui);
 }
@@ -763,3 +763,7 @@ html:has(> body.is-lab) { overscroll-behavior-y: none; } /* its pull up to go ba
 /* old page kept as the Lab ceiling */
 .is-ceiling .stage { position: absolute; cursor: default; }
 .is-ceiling .hi { position: relative; }
+
+/* no backdrop blur on the case media's glass (chips, slides bar, compare handle): in Chromium a blur inside the
+   rounded, scrolling case sheet makes the images vanish whole or in tiles while scrolling back up */
+.case-media *, .case-media *::after, .case-media *::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

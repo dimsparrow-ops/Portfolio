@@ -29,7 +29,7 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
             ) : m.kind === 'slides' && m.slides?.length ? (
               <figure class:list={['case-fig', 'case-slides', { 'has-note': m.caption || m.slides.some((s) => s.caption) }]} data-label={m.alt ?? ''} tabindex={m.caption || m.slides.some((s) => s.caption) ? 0 : undefined} aria-roledescription="slideshow" aria-label={m.alt}>
                 <div class="slides-stack">
-                  {m.slides.map((s, n) => <img class:list={{ 'is-on': n === 0 }} src={s.src} alt={s.alt ?? ''} {...mediaSize(s.src)} loading="lazy" decoding="async" draggable="false" aria-hidden={n === 0 ? undefined : 'true'} />)}
+                  {m.slides.map((s, n) => <img class:list={{ 'is-on': n === 0 }} src={s.src} alt={s.alt ?? ''} {...mediaSize(s.src)} loading="lazy" decoding="sync" draggable="false" aria-hidden={n === 0 ? undefined : 'true'} />)}
                 </div>
                 {m.slides.length > 1 && (
                   <div class="slides-bar">
@@ -47,8 +47,8 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
             ) : m.kind === 'compare' && m.compare ? (
               <figure class:list={['case-fig', 'case-compare', { 'has-note': m.caption }]} data-label={m.alt ?? ''} tabindex={m.caption ? 0 : undefined}>
                 <div class="compare" style="--pos: 50%">
-                  <img src={m.compare[0].src} alt={m.compare[0].alt} {...mediaSize(m.compare[0].src)} loading="lazy" decoding="async" draggable="false" />
-                  <img class="compare-top" src={m.compare[1].src} alt={m.compare[1].alt} {...mediaSize(m.compare[1].src)} loading="lazy" decoding="async" draggable="false" />
+                  <img src={m.compare[0].src} alt={m.compare[0].alt} {...mediaSize(m.compare[0].src)} loading="lazy" decoding="sync" draggable="false" />
+                  <img class="compare-top" src={m.compare[1].src} alt={m.compare[1].alt} {...mediaSize(m.compare[1].src)} loading="lazy" decoding="sync" draggable="false" />
                   <span class="compare-chip is-a" aria-hidden="true">{m.compare[0].alt}</span>
                   <span class="compare-chip is-b" aria-hidden="true">{m.compare[1].alt}</span>
                   <div class="compare-line">
@@ -63,7 +63,7 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
               <figure class:list={['case-fig', { 'has-note': m.caption }]} data-label={m.alt ?? ''} tabindex={m.caption ? 0 : undefined}>
                 {m.kind === 'video'
                   ? <video src={m.src} autoplay muted loop playsinline></video>
-                  : <img src={m.src} alt={m.alt ?? ''} {...mediaSize(m.src)} loading="lazy" decoding="async" />}
+                  : <img src={m.src} alt={m.alt ?? ''} {...mediaSize(m.src)} loading="lazy" decoding="sync" />}
                 {m.caption && (
                   <figcaption class="fig-note"><p>{m.caption}</p></figcaption>
                 )}
