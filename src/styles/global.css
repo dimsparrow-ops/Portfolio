@@ -18,7 +18,6 @@
   --lab: #0d0d0e;                     /* Design Lab + SUMMON ME */
   --on-dark: #ffffff;
   --on-light: #1c1c1e;                /* ink on white chips/discs: stays dark in both themes */
-  --on-dark-body: rgba(255, 255, 255, 0.8);
   --on-dark-2: rgba(255, 255, 255, 0.5);
   --scrim: rgba(0, 0, 0, 0.5);        /* nav glass, case backdrop, chips on media */
   --nav-bg: rgba(232, 232, 232, 0.8); /* nav pill, greyer than the white page; ≈ #E9E9E9 on top of the page */
@@ -340,13 +339,12 @@ html.is-loaded .loader { display: none; }
   touch-action: none;
   cursor: grab;
 }
-.stage.is-grid { cursor: default; }
 .stage.is-dragging { cursor: grabbing; }
 .page.is-transit .stage { position: absolute; }
 /* the camera: the world is a 0×0 point at the axis, so its perspective origin (0 0) is the axis. It stays flat on
-   purpose: cards paint in z-index order (work.ts sets it from depth) instead of being depth-sorted in one 3D context,
-   where the bleeding WebGL canvases of neighbouring plates intersect and the browser slices them along the cut.
-   The pointer tilt of the whole stage is folded into each card's own transform (work.ts) */
+   purpose: the CSS cards (chips and hit areas) paint in z-index order (work.ts sets it from depth); the covers are
+   depth-sorted by the one WebGL canvas under them (stage-gl.ts). The pointer tilt of the whole stage is folded into
+   each card's own transform (work.ts) */
 .stage-world {
   position: absolute; left: 50%; top: 46%;
   perspective: 1500px; perspective-origin: 0 0;
@@ -389,7 +387,7 @@ html.is-loaded .loader { display: none; }
   opacity: 0; transform: translateY(var(--s-2));
   transition: opacity 0.3s var(--ease-ui), transform 0.45s var(--ease-out);
 }
-.card.is-hover .chip { --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); opacity: 1; transform: none; }
+.card.is-hover .chip { --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); opacity: 1; transform: none; transition-delay: calc(0.05s + var(--i) * 0.04s); }
 
 /* spiral hover label (pacomepertant.com) — the cursor's arrow disc, then the case's task typed in live — the same box
    as the Services hover block (.svc-desc, under Services: light glass, spinning rainbow edge and glow, rides the
@@ -407,11 +405,6 @@ html.is-loaded .loader { display: none; }
 }
 .spiral-tag-go svg { width: 24px; height: 24px; }
 @media (hover: none) { .spiral-tag { display: none; } } /* touch has no hover: a tap opens the case */
-.card.is-hover .chip { transition-delay: calc(0.05s + var(--i) * 0.04s); }
-
-/* polka-dot field behind the hero (carterogunsola.com) */
-.dots { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.page.is-transit .dots, .is-ceiling .dots { position: absolute; }
 
 /* ---------- case overlay (leoleo.studio) ---------- */
 .case-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -488,7 +481,6 @@ html.is-loaded .loader { display: none; }
   position: absolute; right: var(--s-4); bottom: var(--s-4); z-index: 1;
   display: flex; gap: var(--s-1); padding: 0 var(--s-3); border-radius: var(--r-pill);
   background: rgba(0, 0, 0, 0.48); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
-  --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
   transform: translateY(calc(var(--cut, 0px) * -1)); transition: transform 0.45s var(--ease-inout);
 }
 .slides-seg { display: block; width: var(--s-6); padding: var(--s-3) 0; border: 0; background: none; cursor: pointer; }
@@ -516,7 +508,6 @@ html.is-loaded .loader { display: none; }
   width: var(--s-12); height: var(--s-12); margin: calc(var(--s-6) * -1) 0 0 calc(var(--s-6) * -1);
   border-radius: var(--r-pill); color: #fff; cursor: ew-resize; pointer-events: auto;
   background: rgba(0, 0, 0, 0.48); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), var(--shadow-m);
-  --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
   transition: transform 0.2s var(--ease-ui);
 }
 .compare-handle svg { width: var(--s-6); height: var(--s-6); }
@@ -692,21 +683,6 @@ html.is-loaded .loader { display: none; }
 .spark { position: absolute; left: 0; top: 0; display: block; opacity: 0; will-change: transform; }
 
 .tl-item p { margin: 0; color: var(--about-body); text-wrap: pretty; }
-.btn {
-  position: relative; overflow: hidden; isolation: isolate;
-  display: inline-flex; align-items: center; gap: var(--s-2); height: var(--control-h); padding: 0 var(--s-4); border-radius: var(--r-pill);
-  border: 1px solid var(--ink); transition: color 0.45s var(--ease-out), transform var(--dur-micro) var(--ease-ui);
-}
-/* karim-saab.com: a dark disc grows from the bottom centre and fills the pill */
-.btn::before {
-  content: ''; position: absolute; z-index: -1; left: 50%; top: 100%;
-  width: 150%; aspect-ratio: 1; border-radius: 50%; background: var(--ink);
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.6s var(--ease-out);
-}
-.btn:hover { color: var(--bg); }
-.btn:hover::before { transform: translate(-50%, -50%) scale(1); }
-.btn:active { transform: scale(0.97); }
 
 /* SUMMON ME reveal (soscalemedia.se): sits under the content and is uncovered at the end */
 .hi {
