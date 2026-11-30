@@ -1,7 +1,7 @@
 ---
 title: "Sidekick"
 task: "Product design for Sidekick. Case details are on their way."
-order: 9
+order: 4
 year: 2026
 country: ""
 services: ["Product design"]

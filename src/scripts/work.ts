@@ -93,7 +93,8 @@ export function initWork(
   let autoHold = 0;
   let axis = ''; // the spiral's camera axis as last written to the stage (see render)
   const drawn = { lens: 0, top: 0 }; // the camera the WebGL plates were last drawn with
-  const AUTO = { showcase: 0.12, spiral: 0.12, slider: 0.16 }; // cards per second
+  // cards per second; the spiral's strip runs back up, right to left, so the list comes to the front in its order
+  const AUTO = { showcase: 0.12, spiral: -0.12, slider: 0.16 };
   const NO_TILT_BOTTOM = 120; // px: controls + nav strip, no section tilt there
   // one gap between neighbouring cards, shared by showcase and slider
   const cardGap = () => (dims().mobile ? 24 : 64);
@@ -107,6 +108,8 @@ export function initWork(
   };
   // where a plate faces the eye (angle π/2), counted in places from the middle of the ring
   const FRONT = Math.PI / 2 / 0.85;
+  // the spiral opens with the first project (the newest) on the plate facing the eye
+  if (view === 'spiral') offset = target = prev = -Math.round(FRONT);
   // the spiral's camera axis (perspective origin and world origin together, share of the height): it drops from the
   // stage's 46% so the plate facing the eye lands mid-screen. That plate sits (0.8 − 0.55·FRONT) units above the axis
   // and 2 units nearer, so it projects 8/6 as far; moving the axis moves the whole spiral without changing its shape
@@ -185,6 +188,10 @@ export function initWork(
     return { vis, sz, wraps: v === 'slider' && wrapsFor(vis.length, sz, vw), vh, unit: spiralUnit(), axis: spiralAxis() };
   }
 
+  // a card's place along the ring / row. The spiral counts backwards: its strip flows left to right, so the list
+  // (newest first) has to run that way too, from the plate furthest left to the one furthest right
+  const place = (idx: number, v: View) => (v === 'spiral' ? -idx : idx);
+
   // idx: the card's place among the visible ones (-1: not shown in this view)
   function poseFor(c: Card, idx: number, v: View, f: Frame): Pose {
     const { vis, sz, wraps } = f;
@@ -209,7 +216,7 @@ export function initWork(
       // in view space). The seam is half the ring away from the plate facing the eye (FRONT), so a short ring still
       // spreads evenly above and below it, and the strip fades out at the top and bottom
       const u = f.unit;
-      const rel = wrap(idx - offset - FRONT, n) + FRONT;
+      const rel = wrap(place(idx, v) - offset - FRONT, n) + FRONT;
       const a = rel * 0.85;
       const y = (0.8 - 0.55 * rel) * u;
       const z = Math.sin(a) * 2 * u;
@@ -263,10 +270,12 @@ export function initWork(
     if (hovered) hoverOff(hovered);
     // keep the same project in front when moving between views: track the card, the list can change
     const before = visible();
-    const front = before[((Math.round(offset) % before.length) + before.length) % before.length];
+    const at = (x: number, n: number) => ((Math.round(x) % n) + n) % n;
+    const front = before[at(place(Math.round(offset) + (view === 'spiral' ? Math.round(FRONT) : 0), view), before.length)];
     view = v;
     markView();
-    offset = target = Math.max(0, visible().indexOf(front));
+    const idx = Math.max(0, visible().indexOf(front));
+    offset = target = view === 'spiral' ? at(place(idx, view) - Math.round(FRONT), visible().length) : idx;
     retarget();
   }
 
@@ -460,7 +469,7 @@ export function initWork(
         c.el.style.opacity = p.o > 0.995 ? '1' : String(p.o);
       }
       const isVis = idx >= 0;
-      const facing = !ringed || (isVis && Math.abs(wrap(idx - offset - front, vis.length)) < 1.5);
+      const facing = !ringed || (isVis && Math.abs(wrap(place(idx, view) - offset - front, vis.length)) < 1.5);
       const live = isVis && p.o > 0.3 && facing;
       if (live !== o.live) {
         o.live = live;
@@ -639,7 +648,7 @@ export function initWork(
         const base = Math.round(target);
         // the spiral's plate facing the eye sits FRONT places on: two, at rest
         const front = view === 'spiral' ? Math.round(FRONT) : 0;
-        target = base + (view === 'slider' && !sliderWraps() ? idx - base : wrap(idx - front - base, vis.length));
+        target = base + (view === 'slider' && !sliderWraps() ? idx - base : wrap(place(idx, view) - front - base, vis.length));
         autoHold = performance.now() + 2500;
       }
     };

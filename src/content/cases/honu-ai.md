@@ -1,7 +1,7 @@
 ---
 title: "Honu AI"
 task: "Product design for Honu AI. Case details are on their way."
-order: 8
+order: 6
 year: 2026
 country: ""
 services: ["Product design"]

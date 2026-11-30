@@ -2,7 +2,7 @@
 title: "Workforce Velocity"
 task: "Streamlined workforce management through an HRTech platform redesign"
 client: "EDS Solutions"
-order: 2
+order: 3
 year: 2024
 country: "USA"
 services: ["Platform redesign", "Product design"]
