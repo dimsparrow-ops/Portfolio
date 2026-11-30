@@ -468,6 +468,7 @@ html.is-loaded .loader { display: none; }
 .metric b { font-size: var(--s-12); font-weight: 500; letter-spacing: var(--ls-display); line-height: 1; }
 .case-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 320px); /* narrow story column like thegradient.com: more room for the visuals */ gap: clamp(var(--s-6), 3vw, var(--s-12)); align-items: start; }
 .case-media { display: grid; gap: var(--s-4); }
+.case.is-scrolling .case-media { pointer-events: none; } /* no hover while the sheet scrolls (case.ts) */
 .case-media .ph { aspect-ratio: 16 / 10; border-radius: var(--r-m); }
 .case-fig { position: relative; margin: 0; }
 /* Screen note: on hover only the image's bottom edge lifts (a clip, the image itself stays put) by the note's height,
@@ -538,6 +539,8 @@ html.is-loaded .loader { display: none; }
 /* touch: no hover to reveal it, so the note sits under the image */
 @media not ((hover: hover) and (pointer: fine)) {
   .fig-note { position: static; opacity: 1; transform: none; padding: var(--s-2) var(--s-1) var(--s-3); }
+  /* the figure now ends under the note: the chip and the slides bar keep to the image's bottom edge */
+  .case-fig.has-note::after, .case-fig.has-note .slides-bar { bottom: calc(var(--note-h, 0px) + var(--s-4)); }
 }
 .case-media img, .case-media video { display: block; width: 100%; height: auto; border-radius: var(--r-m); background: var(--fill); }
 .case-quote { margin: 0; padding: var(--s-12) clamp(var(--s-6), 3vw, var(--s-12)); border-radius: var(--r-m); background: var(--fill); }

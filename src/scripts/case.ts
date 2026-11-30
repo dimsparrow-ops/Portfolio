@@ -20,6 +20,7 @@ const setBackgroundInert = (on: boolean) =>
 // the story column sits beside the media from 901px (global.css). Stacked above it, it doesn't follow the scroll: its
 // panels would open and close out of sight and shift the media under the reader
 const sideBySide = typeof window !== 'undefined' ? window.matchMedia('(min-width: 901px)') : null;
+const finePointer = typeof window !== 'undefined' ? window.matchMedia('(hover: hover) and (pointer: fine)') : ({ matches: false } as MediaQueryList);
 
 export const caseIsOpen = () => isOpen;
 
@@ -82,7 +83,9 @@ function wire(article: HTMLElement, scroller: HTMLElement) {
       sync();
     }, 60);
   };
-  article.querySelectorAll<HTMLImageElement>('img').forEach((img) => !img.complete && img.addEventListener('load', remeasure, { once: true }));
+  // (images carry width/height from the build, so only ones without them, and videos, can still change a height)
+  article.querySelectorAll<HTMLImageElement>('img:not([width])').forEach((img) => !img.complete && img.addEventListener('load', remeasure, { once: true }));
+  article.querySelectorAll<HTMLVideoElement>('video').forEach((v) => v.readyState < 1 && v.addEventListener('loadedmetadata', remeasure, { once: true }));
   cleanup.push(() => clearTimeout(measure));
 
   // media fade-up as it enters
@@ -296,6 +299,28 @@ export function openCase(opts: { html?: string; animate?: boolean; onClose: () =
   const raf = (t: number) => lenis?.raf(t * 1000);
   gsap.ticker.add(raf);
   lenis.on('scroll', ScrollTrigger.update);
+  // while the sheet moves, the media takes no hover: images sliding under a still pointer would each lift their edge
+  // and fade their note in and out (a clip-path transition on a big image, every one it passes)
+  // Only while it visibly moves: Lenis's easing tail keeps firing sub-pixel scrolls for about a second, and blocking
+  // through it made the note lag. Moving the pointer means the reader is aiming at something, so it gives hover back.
+  let still = 0;
+  const release = () => {
+    clearTimeout(still);
+    article.classList.remove('is-scrolling');
+  };
+  const onMove = (l: Lenis) => {
+    if (!finePointer.matches) return;
+    if (Math.abs(l.velocity) < 2) return release();
+    article.classList.add('is-scrolling');
+    clearTimeout(still);
+    still = window.setTimeout(release, 100);
+  };
+  lenis.on('scroll', onMove);
+  scroller.addEventListener('pointermove', release, { passive: true });
+  cleanup.push(() => {
+    release();
+    scroller.removeEventListener('pointermove', release);
+  });
   const unwatch = onReducedChange((r) => lenis && (lenis.options.smoothWheel = !r));
   cleanup.push(() => gsap.ticker.remove(raf), unwatch);
 
