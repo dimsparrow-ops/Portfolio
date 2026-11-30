@@ -55,6 +55,14 @@ sections:
           - { src: "/work/wfv/staffing.webp", alt: "Staffing", caption: "Applicants and employees in one place, with one search and filters by branch, status and job. Finding a person no longer means knowing where they live." }
           - { src: "/work/wfv/applicant.webp", alt: "Applicant checklist", caption: "Each applicant carries a checklist of what's left before their first shift, so a new recruiter follows the steps instead of learning them first." }
           - { src: "/work/wfv/time-summary.webp", alt: "Time summary", caption: "The week at a glance, with what needs fixing on top. Managers check and correct hours right here, no spreadsheet on the side." }
+      - { kind: video, src: "/work/wfv/workforce.mp4", alt: "Workforce", caption: "The part the business earns on, which used to live in a spreadsheet. A manager enters the week's expected rentals and returns, and the margin, hours and people per role follow. One click spreads the shifts, and Profitability tracks the margin week by week." }
+      - kind: slides
+        alt: "In the details"
+        slides:
+          - { src: "/work/wfv/craft-employee.webp", alt: "Schedules · Employee", caption: "The week per person: who works when, which slots are still open and who isn't available, with the hours added up on the right. Gaps get filled without leaving the grid." }
+          - { src: "/work/wfv/craft-shifts.webp", alt: "Schedules · Shifts", caption: "Shifts by time of day, one colour per job function, each tile showing how many people it needs and has. A short-staffed shift stands out before the day starts." }
+          - { src: "/work/wfv/craft-organizations.webp", alt: "Organizations", caption: "Every client company as a card, its locations one click away, so moving between dozens of organizations stays quick." }
+          - { src: "/work/wfv/craft-staffing.webp", alt: "Staffing · mobile", caption: "Staffing on the go: search by name, SSN or phone, and every card carries the role, contacts and branch." }
       - { kind: image, src: "/work/wfv/m6.webp", alt: "Client review" }
 link: { label: "visit Workforce Velocity", url: "#" }
 ---
