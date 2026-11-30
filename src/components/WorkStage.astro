@@ -27,7 +27,6 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
 ---
 <main class="page page--work" data-page="work">
   <h1 class="sr-only">Selected work</h1>
-  {/* polka-dot field off for now — restore: <canvas class="dots" data-dots aria-hidden="true"></canvas> */}
   <div class="stage is-spiral" data-stage>
     <div class="stage-world" data-world>
       {slots.map((s) => s.kind === 'case' ? (
@@ -36,7 +35,6 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
           href={`/work/${s.c.id}/`}
           data-case={s.c.id}
           data-task={s.c.data.task}
-          data-platform={s.c.data.platform}
           data-repeat={s.repeat || undefined}
           aria-hidden={s.repeat ? 'true' : undefined}
           tabindex={s.repeat ? -1 : undefined}
@@ -52,7 +50,7 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
           </span>
         </a>
       ) : (
-        <span class="card" data-placeholder data-platform="desktop" data-task="Placeholder project. Case details are on their way." aria-hidden="true">
+        <span class="card" data-placeholder data-task="Placeholder project. Case details are on their way." aria-hidden="true">
           <span class="card-face">
             <img src={`/work/placeholders/p${s.n}.svg`} alt="" loading="eager" decoding="async" />
           </span>

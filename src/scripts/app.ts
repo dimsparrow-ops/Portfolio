@@ -1,6 +1,6 @@
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange } from './motion';
-import { initWork, type WorkApi, type View, type Filter } from './work';
+import { initWork, VIEWS, type WorkApi, type View } from './work';
 import { openCase, closeCase, caseIsOpen } from './case';
 import { initServices, initAbout, initLab } from './pages';
 
@@ -21,14 +21,17 @@ let parked: { el: HTMLElement; work: WorkApi; destroy: () => void } | null = nul
 let busy = false;
 let caseFromPush = false;
 
+// the Work view, kept for the session; anything else stored (an old 'grid') falls back to the spiral
 const store = {
   get view(): View {
-    // grid is hidden for now, so a stored grid falls back to the spiral too
-    try { const v = sessionStorage.getItem('view') as View | null; return v && v !== 'grid' ? v : 'spiral'; } catch { return 'spiral'; }
+    try {
+      const v = sessionStorage.getItem('view') as View | null;
+      return v && VIEWS.includes(v) ? v : 'spiral';
+    } catch {
+      return 'spiral';
+    }
   },
   set view(v: View) { try { sessionStorage.setItem('view', v); } catch {} },
-  get filter(): Filter { try { return (sessionStorage.getItem('filter') as Filter) || 'all'; } catch { return 'all'; } },
-  set filter(f: Filter) { try { sessionStorage.setItem('filter', f); } catch {} },
 };
 
 // ---------- fetching ----------
@@ -68,7 +71,7 @@ const pageOf = (path: string): PageId => {
 function mount(id: PageId, el: HTMLElement, entering: boolean) {
   let destroy = () => {};
   if (id === 'work') {
-    const w = initWork(el, { view: store.view, filter: 'all', onOpen: (slug) => go(`/work/${slug}/`) });
+    const w = initWork(el, { view: store.view, onOpen: (slug) => go(`/work/${slug}/`) });
     work = w;
     destroy = () => {
       w.destroy();

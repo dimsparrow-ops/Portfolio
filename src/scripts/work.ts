@@ -1,23 +1,22 @@
 import { gsap, ease, dur, stagger, follow, reduced, typer, hoverLabel } from './motion';
-import { initDots } from './dots';
 import { createStageGL, type Plate } from './stage-gl';
 
 /**
- * Work stage — one render loop drives all four views (approach from avea.studio):
- * every card always has a target pose for the active view; switching views or
- * filters tweens each card's blend from its last pose to the new one, staggered
- * (the "cards fly into a new arrangement" feel of laurent.fyi).
+ * Work stage — one render loop drives all three views (approach from avea.studio):
+ * every card always has a target pose for the active view; switching views tweens
+ * each card's blend from its last pose to the new one, staggered (the "cards fly
+ * into a new arrangement" feel of laurent.fyi).
  */
-export type View = 'showcase' | 'grid' | 'slider' | 'spiral';
-export type Filter = 'all' | 'mobile' | 'desktop';
+export const VIEWS = ['spiral', 'showcase', 'slider'] as const;
+export type View = (typeof VIEWS)[number];
 
 // curl: how far the card's middle bulges out along its normal (px); lean: how much of the spiral's column lean and sway applies
 type Pose = { x: number; y: number; z: number; ry: number; s: number; w: number; h: number; o: number; curl: number; lean: number };
+const POSE_KEYS = ['x', 'y', 'z', 'ry', 's', 'w', 'h', 'o', 'curl', 'lean'] as const;
 
 interface Card {
   el: HTMLElement;
   i: number;
-  platform: string;
   placeholder: boolean; // filler with no case page (WorkStage.astro)
   extra: boolean; // spiral-only: a placeholder or a repeat of a real case
   from: Pose;
@@ -38,7 +37,6 @@ interface Card {
 
 export interface WorkApi {
   setView(v: View): void;
-  setFilter(f: Filter): void;
   intro(delay?: number): void;
   pause(p: boolean): void;
   // the Lab keeps the live Work page as its ceiling: it keeps drifting but ignores the pointer, wheel and keys
@@ -60,16 +58,13 @@ const changed = (last: number[], vals: number[]) => {
 
 export function initWork(
   root: HTMLElement,
-  opts: { view: View; filter: Filter; onOpen: (slug: string) => void },
+  opts: { view: View; onOpen: (slug: string) => void },
 ): WorkApi {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const world = root.querySelector<HTMLElement>('[data-world]')!;
-  const dotsEl = root.querySelector<HTMLCanvasElement>('[data-dots]');
-  const dots = dotsEl ? initDots(dotsEl, reduced) : null;
   const sgl = createStageGL(stage);
 
   let view: View = opts.view;
-  let filter: Filter = opts.filter;
   let offset = 0;
   let target = 0;
   let prev = 0;
@@ -99,11 +94,6 @@ export function initWork(
   let axis = ''; // the spiral's camera axis as last written to the stage (see render)
   const drawn = { lens: 0, top: 0 }; // the camera the WebGL plates were last drawn with
   const AUTO = { showcase: 0.12, spiral: 0.12, slider: 0.16 }; // cards per second
-  const GRID_TITLE_ROOM = 160; // px between grid rows: the 3-line hover title (~100px) plus air
-  const GRID_GAP_X = 96; // px between grid columns
-  const GRID_TOP_ROOM = 184; // px above the top row, so its hover title stays on the canvas
-  const GRID_STAGE_BIAS = 30; // the stage centre sits ~30px above the viewport centre
-  const GRID_BOTTOM_ROOM = 120; // px below the last row for the client line + nav
   const NO_TILT_BOTTOM = 120; // px: controls + nav strip, no section tilt there
   // one gap between neighbouring cards, shared by showcase and slider
   const cardGap = () => (dims().mobile ? 24 : 64);
@@ -124,13 +114,10 @@ export function initWork(
   // every view's plate bulges like the reference's: sin(πu)·0.2 on a 1.7-wide plate, out along the normal
   const BULGE = 0.2 / 1.7;
 
-  const RATIO = 1.1; // card shape, near-square portrait (cappen.com/works)
-  const SCALE = 0.85; // was 1.25, then 1; now another 15% smaller
   const zero: Pose = { x: 0, y: 60, z: -1800, ry: 0, s: 0.35, w: 280, h: 210, o: 0, curl: 0, lean: 0 };
   const cards: Card[] = Array.from(world.querySelectorAll<HTMLElement>('.card')).map((el, i) => ({
     el,
     i,
-    platform: el.dataset.platform ?? '',
     placeholder: el.hasAttribute('data-placeholder'),
     extra: el.hasAttribute('data-placeholder') || el.hasAttribute('data-repeat'),
     from: { ...zero },
@@ -150,7 +137,7 @@ export function initWork(
   const byDepth = [...cards]; // paint order, re-sorted every frame (it barely changes, so that is cheap)
 
   // only the spiral shows the filler (repeats or placeholders, see WorkStage.astro)
-  const visible = () => cards.filter((c) => (filter === 'all' || c.platform === filter) && (view === 'spiral' || !c.extra));
+  const visible = () => cards.filter((c) => view === 'spiral' || !c.extra);
 
   // ---------- layout ----------
   function dims() {
@@ -160,14 +147,9 @@ export function initWork(
     return { vw, vh, mobile };
   }
 
-  // portrait card width for the (hidden) grid; the other views all use the spiral's plates
-  function portraitW() {
-    const { vw, vh, mobile } = dims();
-    return mobile ? Math.min(vw * 0.75, 350) : Math.min(vw * 0.275 * SCALE, (vh * 0.62) / RATIO, 450 * SCALE);
-  }
-
-  function sizes(v: View) {
-    const { vw, vh, mobile } = dims();
+  // every view uses the spiral's landscape plates
+  function sizes(v: View): { w: number; h: number; gap: number; radius?: number } {
+    const { vw, mobile } = dims();
     if (v === 'showcase') {
       // the spiral's landscape plates at the size they show at: its front plate sits 2 units nearer a camera 8 units
       // out, so it looks 8/6 of its own size, while the showcase's front card sits at z 0
@@ -182,31 +164,9 @@ export function initWork(
       const w = 1.61 * spiralUnit();
       return { w, h: (w / 1.7) * 1.15, gap: 0 };
     }
-    if (v === 'slider') {
-      const { w, h } = sizes('showcase'); // the same landscape card as the showcase and the spiral
-      return { w, h, gap: cardGap() };
-    }
-    // grid: desktop scrolls vertically (see gridMax); mobile fits everything on one screen
-    const n = Math.max(1, visible().length);
-    if (!mobile) {
-      // desktop: three columns of near-showcase-sized cards that scroll vertically; the row gap holds the hover title
-      const cols = Math.min(3, n);
-      const gap = GRID_GAP_X;
-      const w = Math.min(portraitW() * 0.8, (vw - 120 - gap * (cols - 1)) / cols);
-      return { w, h: w * RATIO, gap, gapY: GRID_TITLE_ROOM, cols, rows: Math.ceil(n / 3) };
-    }
-    const cols = 2;
-    const rows = Math.ceil(n / cols);
-    const gap = cardGap();
-    const availW = vw - 32;
-    const availH = vh - 220;
-    let w = (availW - gap * (cols - 1)) / cols;
-    let h = w * RATIO;
-    if (h * rows + gap * (rows - 1) > availH) {
-      h = (availH - gap * (rows - 1)) / rows;
-      w = h / RATIO;
-    }
-    return { w: Math.min(w, 500 * SCALE), h: Math.min(h, 500 * SCALE * RATIO), gap, gapY: gap, cols, rows };
+    // slider: the same landscape card as the showcase and the spiral, in a row
+    const { w, h } = sizes('showcase');
+    return { w, h, gap: cardGap() };
   }
 
   // everything poseFor needs that is the same for all cards, computed once per frame
@@ -215,20 +175,19 @@ export function initWork(
     sz: ReturnType<typeof sizes>;
     wraps: boolean;
     vh: number;
-    mobile: boolean;
     unit: number; // spiralUnit()
     axis: number; // spiralAxis()
   }
   function frameFor(v: View): Frame {
     const vis = visible();
-    const { vw, vh, mobile } = dims();
+    const { vw, vh } = dims();
     const sz = sizes(v);
-    return { vis, sz, wraps: v === 'slider' && wrapsFor(vis.length, sz, vw), vh, mobile, unit: spiralUnit(), axis: spiralAxis() };
+    return { vis, sz, wraps: v === 'slider' && wrapsFor(vis.length, sz, vw), vh, unit: spiralUnit(), axis: spiralAxis() };
   }
 
-  // idx: the card's place among the visible ones (-1: filtered out)
+  // idx: the card's place among the visible ones (-1: not shown in this view)
   function poseFor(c: Card, idx: number, v: View, f: Frame): Pose {
-    const { vis, sz, wraps, mobile } = f;
+    const { vis, sz, wraps } = f;
     if (idx < 0) {
       const base = c.hiddenPose ?? c.cur;
       return { ...base, z: base.z - 220, s: base.s * 0.7, o: 0 };
@@ -269,49 +228,33 @@ export function initWork(
         lean: 1,
       };
     }
-    if (v === 'slider') {
-      // infinite like avea.studio when the row is wider than the screen, otherwise clamped
-      const rel = wraps ? wrap(idx - offset, n) : idx - offset;
-      return { x: rel * (sz.w + sz.gap), y: 0, z: 0, ry: 0, s: 1, w: sz.w, h: sz.h, o: 1, curl: sz.w * BULGE, lean: 0 };
-    }
-    const cols = sz.cols!;
-    const rows = sz.rows!;
-    const col = idx % cols;
-    const row = Math.floor(idx / cols);
-    const inRow = row === rows - 1 ? n - row * cols : cols; // centre a short last row
-    const x = (col - (inRow - 1) / 2) * (sz.w + sz.gap);
-    const y = mobile
-      ? (row - (rows - 1) / 2) * (sz.h + sz.gapY!) + 10
-      : GRID_TOP_ROOM - f.vh / 2 + GRID_STAGE_BIAS + sz.h / 2 + row * (sz.h + sz.gapY!) - offset;
-    return { x, y, z: 0, ry: 0, s: 1, w: sz.w, h: sz.h, o: 1, curl: 0, lean: 0 };
+    // slider: infinite like avea.studio when the row is wider than the screen, otherwise clamped
+    const rel = wraps ? wrap(idx - offset, n) : idx - offset;
+    return { x: rel * (sz.w + sz.gap), y: 0, z: 0, ry: 0, s: 1, w: sz.w, h: sz.h, o: 1, curl: sz.w * BULGE, lean: 0 };
   }
 
   function wrapsFor(n: number, sz: { w: number; gap: number }, vw: number) {
     return n * (sz.w + sz.gap) > vw + sz.w * 1.2;
   }
-  // desktop grid: how far (px) the page can scroll; 0 when it all fits
-  function gridMax() {
-    const { vh, mobile } = dims();
-    if (mobile) return 0;
-    const sz = sizes('grid');
-    return Math.max(0, GRID_TOP_ROOM + sz.rows! * sz.h + (sz.rows! - 1) * sz.gapY! + GRID_BOTTOM_ROOM - vh);
-  }
   function sliderWraps() {
     return wrapsFor(visible().length, sizes('slider'), dims().vw);
   }
+  // .is-<view> on the stage: the spiral's camera (global.css)
+  function markView() {
+    VIEWS.forEach((v) => stage.classList.toggle(`is-${v}`, v === view));
+  }
 
   // ---------- transitions ----------
-  function retarget(duration: number, easing: string | gsap.EaseFunction, baseDelay = 0) {
+  function retarget() {
     const vis = visible();
-    const center = view === 'grid' ? (vis.length - 1) / 2 : offset;
     cards.forEach((c) => {
       gsap.killTweensOf(c.blend);
       c.from = { ...c.cur };
       c.hiddenPose = { ...c.cur };
       c.blend.v = 0;
       const k = vis.indexOf(c);
-      const order = k < 0 ? 0 : Math.abs(k - center);
-      gsap.to(c.blend, { v: 1, duration, ease: easing, delay: baseDelay + order * stagger.card });
+      const order = k < 0 ? 0 : Math.abs(k - offset);
+      gsap.to(c.blend, { v: 1, duration: dur.layout, ease: ease.inOut, delay: order * stagger.card });
     });
   }
 
@@ -321,20 +264,10 @@ export function initWork(
     // keep the same project in front when moving between views: track the card, the list can change
     const before = visible();
     const front = before[((Math.round(offset) % before.length) + before.length) % before.length];
-    const fromGrid = view === 'grid';
     view = v;
-    stage.classList.remove('is-showcase', 'is-grid', 'is-slider', 'is-spiral');
-    stage.classList.add(`is-${v}`);
-    const at = visible().indexOf(front);
-    offset = target = v === 'grid' || fromGrid ? 0 : Math.max(0, at);
-    retarget(dur.layout, ease.inOut);
-  }
-
-  function setFilter(f: Filter) {
-    if (f === filter) return;
-    filter = f;
-    offset = target = view === 'slider' && !sliderWraps() ? Math.floor((visible().length - 1) / 2) : 0;
-    retarget(0.9, ease.inOut);
+    markView();
+    offset = target = Math.max(0, visible().indexOf(front));
+    retarget();
   }
 
   function intro(delay = 0) {
@@ -382,15 +315,11 @@ export function initWork(
     }
     const box = hovered?.el.getBoundingClientRect(); // the pointer's tilt is measured on it; a focus hover's label sits by it
     if (box && byFocus) label?.follow(box.right, box.top + box.height / 2);
-    dots?.tick(dt);
     // slow endless drift until a project is hovered (showcase ring, spiral / infinite slider)
     // WCAG 2.2.2: the drift stops for anyone navigating by keyboard (focus inside the stage) and under reduced motion
     const canAuto = !reduced && introDone && !hovered && !dragging && now > autoHold && !stage.contains(document.activeElement);
-    if (canAuto && view === 'showcase') target += AUTO.showcase * dt;
-    // spiral: as on the reference, the strip flows top to bottom (0.002 plates a frame)
-    if (canAuto && view === 'spiral') target += AUTO.spiral * dt;
-    if (canAuto && view === 'slider' && frame.wraps) target += AUTO.slider * dt;
-    if (view === 'grid') target = clamp(target, 0, gridMax());
+    // (the spiral's strip flows top to bottom, as on the reference; a slider that fits the screen stays put)
+    if (canAuto && (view !== 'slider' || frame.wraps)) target += AUTO[view] * dt;
     if (view === 'slider' && !frame.wraps) target = clamp(target, 0, Math.max(0, vis.length - 1));
     // reduced motion: the ring and the row jump straight to where they are sent (keys, focus, snap) instead of gliding
     offset = reduced ? target : approach(offset, target, k(dragging ? follow.lerpDrag : follow.lerp));
@@ -404,9 +333,9 @@ export function initWork(
     world3d.x = approach(world3d.x, wtx, k(0.06));
     world3d.y = approach(world3d.y, wty, k(0.06));
     const unit = frame.unit; // px per reference unit, for the spiral's lean and sway
-    // rubber, the same in every view but the grid (its offset is in px): the plates skew, squeeze and their middle
-    // leads their edges (the spiral reference's sway) with the speed, then wobble back flat
-    const rubbery = view !== 'grid' && !reduced;
+    // rubber, the same in every view: the plates skew, squeeze and their middle leads their edges (the spiral
+    // reference's sway) with the speed, then wobble back flat
+    const rubbery = !reduced;
     const rubTo = rubbery ? clamp(vel * 12, -1, 1) : 0;
     rubV += (-(rub - rubTo) * 160 - rubV * 9) * dt;
     rub += rubV * dt;
@@ -436,16 +365,7 @@ export function initWork(
       const to = poseFor(c, idx, view, frame);
       const t = c.blend.v;
       const p = c.cur;
-      p.x = lerp(c.from.x, to.x, t);
-      p.y = lerp(c.from.y, to.y, t);
-      p.z = lerp(c.from.z, to.z, t);
-      p.ry = lerp(c.from.ry, to.ry, t);
-      p.s = lerp(c.from.s, to.s, t);
-      p.w = lerp(c.from.w, to.w, t);
-      p.h = lerp(c.from.h, to.h, t);
-      p.o = lerp(c.from.o, to.o, t);
-      p.curl = lerp(c.from.curl, to.curl, t);
-      p.lean = lerp(c.from.lean, to.lean, t);
+      for (const key of POSE_KEYS) p[key] = lerp(c.from[key], to[key], t);
 
       if (Math.abs(p.w - c.w) > 0.3 || Math.abs(p.h - c.h) > 0.3) {
         c.w = p.w;
@@ -455,8 +375,8 @@ export function initWork(
       }
       const sk = t > 0.98 ? skew : skew * t;
 
-      // levitation: gentle bob + sway, off in grid
-      const lev = view === 'grid' || reduced ? 0 : t;
+      // levitation: gentle bob + sway
+      const lev = reduced ? 0 : t;
       const fy = Math.sin(time * 0.9 + c.i * 1.7) * 7 * lev;
       const fz = Math.sin(time * 0.6 + c.i * 1.1) * 1.2 * lev;
 
@@ -496,7 +416,7 @@ export function initWork(
         dirty = true;
       }
 
-      // the cover goes through WebGL while it is curled (every view but the grid) or warped under the cursor
+      // the cover goes through WebGL while it is curled or warped under the cursor
       const warp = reduced ? 0 : c.warp;
       if (sgl && c.img && !c.tex && c.img.complete && c.img.naturalWidth) {
         c.tex = sgl.texture(c.img);
@@ -556,7 +476,7 @@ export function initWork(
           c.el.style.setProperty('--chip-k', String(ck));
         }
       }
-      // filtered-out cards leave the tab order and the accessibility tree
+      // cards this view does not show leave the tab order and the accessibility tree
       if (isVis !== o.vis) {
         o.vis = isVis;
         c.el.tabIndex = isVis && !c.extra ? 0 : -1;
@@ -593,7 +513,6 @@ export function initWork(
   let dragging = false;
   let dragged = false;
   let startX = 0;
-  let startY = 0;
   let startTarget = 0;
   let idle: number | undefined;
 
@@ -603,41 +522,39 @@ export function initWork(
   };
   const snap = (ms = 140) => {
     clearTimeout(idle);
-    if (view === 'grid') return;
     idle = window.setTimeout(() => (target = Math.round(target)), ms);
   };
 
   const onWheel = (e: WheelEvent) => {
-    if (paused || ambient || (view === 'grid' && !gridMax())) return;
+    if (paused || ambient) return;
     e.preventDefault();
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    target += view === 'grid' ? delta : delta * 0.0016;
+    target += delta * 0.0016;
     autoHold = performance.now() + 2500;
     snap();
   };
   const onDown = (e: PointerEvent) => {
-    if (paused || ambient || (view === 'grid' && !gridMax()) || e.button !== 0) return;
+    if (paused || ambient || e.button !== 0) return;
     dragging = true;
     dragged = false;
     startX = e.clientX;
-    startY = e.clientY;
     startTarget = target;
   };
   const onMove = (e: PointerEvent) => {
     if (!dragging) return;
-    const dx = view === 'grid' ? e.clientY - startY : e.clientX - startX;
+    const dx = e.clientX - startX;
     if (Math.abs(dx) > 6 && !dragged) {
       dragged = true;
       stage.classList.add('is-dragging');
     }
-    if (dragged) target = startTarget - (view === 'grid' ? dx : dx / spacing());
+    if (dragged) target = startTarget - dx / spacing();
   };
   const onUp = () => {
     if (!dragging) return;
     dragging = false;
     autoHold = performance.now() + 2500;
     stage.classList.remove('is-dragging');
-    target = view === 'grid' ? target - vel * 6 : Math.round(target - vel * 6); // grid: px, free
+    target = Math.round(target - vel * 6);
   };
   const onClick = (e: MouseEvent) => {
     const a = (e.target as HTMLElement).closest<HTMLElement>('.card');
@@ -655,7 +572,7 @@ export function initWork(
     opts.onOpen(a.dataset.case!);
   };
   const onKey = (e: KeyboardEvent) => {
-    if (paused || ambient || view === 'grid' || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (paused || ambient || e.altKey || e.metaKey || e.ctrlKey) return;
     if ((e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')) return;
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
@@ -718,7 +635,7 @@ export function initWork(
       focused = c;
       const vis = visible();
       const idx = vis.indexOf(c);
-      if (view !== 'grid' && !paused && idx >= 0) {
+      if (!paused && idx >= 0) {
         const base = Math.round(target);
         // the spiral's plate facing the eye sits FRONT places on: two, at rest
         const front = view === 'spiral' ? Math.round(FRONT) : 0;
@@ -760,13 +677,11 @@ export function initWork(
   stage.addEventListener('click', onClick);
   window.addEventListener('keydown', onKey);
 
-  stage.classList.remove('is-showcase', 'is-grid', 'is-slider', 'is-spiral');
-  stage.classList.add(`is-${view}`);
+  markView();
   gsap.ticker.add(render);
 
   return {
     setView,
-    setFilter,
     intro,
     pause(p) {
       paused = p;
@@ -801,7 +716,6 @@ export function initWork(
       window.removeEventListener('pointercancel', onUp);
       stage.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKey);
-      dots?.destroy();
       tagType?.kill();
       label?.kill();
     },

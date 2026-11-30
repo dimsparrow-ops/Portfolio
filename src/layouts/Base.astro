@@ -67,7 +67,6 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
         <button type="button" data-view="spiral" class="is-active">spiral</button>
         <button type="button" data-view="showcase">circle</button>
         <button type="button" data-view="slider">slider</button>
-        {/* grid hidden for now — restore: <button type="button" data-view="grid">grid</button> */}
       </div>
       <div class="ctrl ctrl--filter" role="group" aria-label="Space">
         <button type="button" class="is-active" aria-current="page">cases</button>
@@ -94,7 +93,6 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
         <div class="case-slot"><slot name="case" /></div>
       </div>
     </div>
-
 
     <script>
       import { boot } from '../scripts/app';
