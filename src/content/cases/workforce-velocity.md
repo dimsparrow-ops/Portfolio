@@ -52,7 +52,7 @@ sections:
       - kind: slides
         alt: "After redesign"
         slides:
-          - { src: "/work/wfv/staffing.webp", alt: "Staffing", caption: "Everyone as a card with photo, branch and status, one search and filters on top. Finding a person no longer means knowing where they live." }
+          - { src: "/work/wfv/staffing.webp", alt: "Staffing", caption: "Applicants and employees in one place, with one search and filters by branch, status and job. Finding a person no longer means knowing where they live." }
           - { src: "/work/wfv/applicant.webp", alt: "Applicant checklist", caption: "Each applicant carries a checklist of what's left before their first shift, so a new recruiter follows the steps instead of learning them first." }
           - { src: "/work/wfv/time-summary.webp", alt: "Time summary", caption: "The week at a glance, with what needs fixing on top. Managers check and correct hours right here, no spreadsheet on the side." }
       - { kind: image, src: "/work/wfv/m6.webp", alt: "Client review" }
