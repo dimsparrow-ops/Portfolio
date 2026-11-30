@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange, RISE, rise, splitWords } from './motion';
+import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange, finePointer, RISE, rise, splitWords } from './motion';
 
 /**
  * Case overlay (leoleo.studio): the panel rises over Work, keeps its own URL.
@@ -19,8 +19,7 @@ const setBackgroundInert = (on: boolean) =>
   BACKGROUND.forEach((s) => document.querySelector<HTMLElement>(s)?.toggleAttribute('inert', on));
 // the story column sits beside the media from 901px (global.css). Stacked above it, it doesn't follow the scroll: its
 // panels would open and close out of sight and shift the media under the reader
-const sideBySide = typeof window !== 'undefined' ? window.matchMedia('(min-width: 901px)') : null;
-const finePointer = typeof window !== 'undefined' ? window.matchMedia('(hover: hover) and (pointer: fine)') : ({ matches: false } as MediaQueryList);
+const sideBySide = window.matchMedia('(min-width: 901px)');
 
 export const caseIsOpen = () => isOpen;
 
@@ -58,7 +57,7 @@ function wire(article: HTMLElement, scroller: HTMLElement) {
   const groups = Array.from(article.querySelectorAll<HTMLElement>('.media-group')).filter((g) => g.dataset.section);
   let current = groups[0]?.dataset.section ?? 'input';
   const sync = () => {
-    if (!groups.length || !sideBySide?.matches) return;
+    if (!groups.length || !sideBySide.matches) return;
     const visible = groups.filter((g) => g.offsetHeight > 0);
     if (!visible.length) return;
     const top = scroller.getBoundingClientRect().top;
@@ -309,7 +308,7 @@ export function openCase(opts: { html?: string; animate?: boolean; onClose: () =
     article.classList.remove('is-scrolling');
   };
   const onMove = (l: Lenis) => {
-    if (!finePointer.matches) return;
+    if (!finePointer()) return;
     if (Math.abs(l.velocity) < 2) return release();
     article.classList.add('is-scrolling');
     clearTimeout(still);

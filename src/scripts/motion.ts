@@ -53,6 +53,10 @@ if (typeof window !== 'undefined') {
   mq.addEventListener('change', apply);
 }
 
+/** Hover-driven effects only make sense with a real pointer (taps fire pointerenter too). */
+const fineMq = typeof window !== 'undefined' ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+export const finePointer = () => !!fineMq?.matches;
+
 /** One reveal language (lorenzodossi.com): words rise out of their own masks. Same timing on About, Services and cases. */
 export const RISE = { dur: 1.1, ease: ease.words, span: 0.6 };
 

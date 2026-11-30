@@ -1,7 +1,4 @@
-import { gsap, ScrollTrigger, ease, dur, stagger, reduced, RISE, rise, splitWords, typer, hoverLabel } from './motion';
-
-// hover-driven effects only make sense with a real pointer (taps fire pointerenter too)
-const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+import { gsap, ScrollTrigger, ease, dur, stagger, reduced, finePointer, RISE, rise, splitWords, typer, hoverLabel } from './motion';
 
 type Destroy = () => void;
 
