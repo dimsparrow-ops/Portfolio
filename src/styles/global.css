@@ -560,7 +560,7 @@ html.is-loaded .loader { display: none; }
 /* "my part" opens the Process panel: a mono role · team line, then one sentence */
 .acc-panel .mine { display: grid; gap: var(--s-2); margin-bottom: var(--s-3); }
 .acc-panel .mine > span { color: var(--ink-2); }
-.acc-panel .mine p { margin: 0; padding: 0; color: var(--ink-body); font-weight: 500; } /* same text as the panel, only bolder; no :last-child padding, so the gap below is the usual paragraph gap */
+.acc-panel .mine p { margin: 0; padding: 0; color: var(--ink-body); } /* same text as the panel; no :last-child padding, so the gap below is the usual paragraph gap */
 .acc-item.is-open .acc-btn { color: var(--ink); }
 .acc-item:not(.is-open) .acc-btn { color: var(--ink-2); }
 @media (max-width: 900px) {
