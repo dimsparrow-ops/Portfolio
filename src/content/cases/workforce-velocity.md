@@ -21,7 +21,7 @@ metrics:
   - { value: "1.5 days", label: "Onboarding", before: "4 days" }
 sections:
   input:
-    text: "Workforce Velocity is an HRTech platform for the whole HR cycle: workforce planning, recruitment, payroll, timekeeping and labour costs. Powerful, and before we showed up, hard to love."
+    text: "A platform that covers everything an HR team does, from hiring to payroll, with a business problem hiding inside it: people had the tool, but the work kept happening around it. Features were hard to find, every new user cost days of one-to-one training, and the numbers that mattered lived in managers' spreadsheets.\n\nThe goal wasn't a facelift. It was to make the product the place where the work actually gets done."
     media:
       - { kind: image, src: "/work/wfv/m8.webp", alt: "After redesign" }
       - kind: slides
@@ -31,7 +31,7 @@ sections:
           - { src: "/work/wfv/before-2.webp", alt: "Projections, before", caption: "Expensive to onboard. Every new user needed four days of one-to-one training, with no shortcuts or guides. That's four days of a trainer's time and four days of a new hire not yet working, again with every hire." }
           - { src: "/work/wfv/before-3.webp", alt: "Weekly time summary, before", caption: "Costly mistakes, shadow tools. Tangled settings made errors easy, so managers redid the math by hand in a spreadsheet. That meant extra manual work, and the numbers the business relied on lived outside the product." }
   approach:
-    text: "The key call: keep every feature and rebuild the structure around people. Nobody was going to retrain a whole company overnight, and one login served very different users, so every role needed a place that fits.\n\nInformation architecture built around how people think, search and filtering, and a role-based model so admins decide who sees what.\n\nBefore handoff, we ran twenty-four sessions on the prototype, with the client's team and in remote user testing, to see whether the new structure holds without a guide."
+    text: "I led design end to end with a small team, a designer and a BA: discovery, client talks, reviews, testing and delivery, plus a few modules I designed myself.\n\nThe biggest call came early: keep every feature and rebuild the structure around people. A redesign that takes things away makes a whole company relearn its job. One that reorganises lets them keep working while everything gets easier.\n\nFrom there, users drove it: interviews that ended on a real task on their own screen, then prototype tests module by module as the design spread across the whole system, 24 sessions before handoff."
     media:
       - { kind: image, src: "/work/wfv/discovery.webp", alt: "User research", caption: "We started with people, not screens: scripted calls that ended with a real task on a shared screen, then patterns per module. Nothing was missing, it was all just buried. The client didn't need new features, it needed people to reach the ones already built." }
       - { kind: image, src: "/work/wfv/benchmarking.webp", alt: "Benchmarking", caption: "Alongside a pile of other research, we looked at who'd already cracked these problems, so we wouldn't pay to reinvent them. Every pick answers something we heard: global search for speed on daily tasks, onboarding to cut training time, roles so people only see what's theirs." }
@@ -62,6 +62,7 @@ sections:
           - { src: "/work/wfv/craft-shifts.webp", alt: "Schedules · Shifts", caption: "Shifts by time of day, one colour per job function, each tile showing how many people it needs and has. A short-staffed shift stands out before the day starts." }
           - { src: "/work/wfv/craft-organizations.webp", alt: "Organizations", caption: "Every client company as a card, its locations one click away, so moving between dozens of organizations stays quick." }
           - { src: "/work/wfv/craft-staffing.webp", alt: "Staffing · mobile", caption: "Staffing on the go: search by name, SSN or phone, and every card carries the role, contacts and branch." }
+      - { kind: text, text: "The redesign paid off where the business feels it: new people get up to speed in a fraction of the time, daily work goes faster with fewer mistakes, and the side spreadsheets are gone. The work finally happens in the product." }
       - { kind: quote, quote: "Without a doubt one of the most talented designers I’ve worked with. Dim took our long list of wants and ideas and quickly found solutions that were visually clean and easy to use. Our users love the new look and feel.", author: "Cheri DeLaVergne · VP, Strategy and Corporate Development, Workforce Velocity", url: "https://www.linkedin.com/in/dimsi/details/recommendations/" }
 link: { label: "visit Workforce Velocity", url: "https://workforce-velocity.com/" }
 ---
