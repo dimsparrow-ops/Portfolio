@@ -9,7 +9,7 @@ services: ["Platform redesign", "Product design"]
 platform: desktop
 product: "B2B platform"
 role: "Lead designer"
-team: "1 designer + 1 BA"
+team: "Lead designer + designer + BA"
 mine: "I led the design process end to end: discovery, client talks, reviews, validation and delivery, plus a few modules of my own."
 summary: "HRTech platform for workforce planning, recruitment, payroll and timekeeping."
 cover: "/work/wfv/cover.webp"
