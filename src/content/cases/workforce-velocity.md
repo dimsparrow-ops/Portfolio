@@ -9,7 +9,7 @@ services: ["Platform redesign", "Product design"]
 platform: desktop
 product: "B2B platform"
 role: "Lead designer"
-team: "Lead designer + designer + BA"
+team: "Designer + BA"
 mine: "I led the design process end to end: discovery, client talks, reviews, validation and delivery, plus a few modules of my own."
 summary: "HRTech platform for workforce planning, recruitment, payroll and timekeeping."
 cover: "/work/wfv/cover.webp"
@@ -31,10 +31,10 @@ sections:
           - { src: "/work/wfv/before-2.webp", alt: "Projections, before", caption: "Expensive to onboard. Every new user needed four days of one-to-one training, with no shortcuts or guides. That's four days of a trainer's time and four days of a new hire not yet working, again with every hire." }
           - { src: "/work/wfv/before-3.webp", alt: "Weekly time summary, before", caption: "Costly mistakes, shadow tools. Tangled settings made errors easy, so managers redid the math by hand in a spreadsheet. That meant extra manual work, and the numbers the business relied on lived outside the product." }
   approach:
-    text: "I led design end to end with a small team, a designer and a BA: discovery, client talks, reviews, testing and delivery, plus a few modules I designed myself.\n\nThe biggest call came early: keep every feature and rebuild the structure around people. A redesign that takes things away makes a whole company relearn its job. One that reorganises lets them keep working while everything gets easier.\n\nFrom there, users drove it: interviews that ended on a real task on their own screen, then prototype tests module by module as the design spread across the whole system, 24 sessions before handoff."
+    text: "The biggest call came early: keep every feature and rebuild the structure around people. A redesign that takes things away makes a whole company relearn its job. One that reorganises lets them keep working while everything gets easier.\n\nFrom there, users drove it: interviews that ended on a real task on their own screen, then prototype tests module by module as the design spread across the whole system, 24 sessions before handoff."
     media:
-      - { kind: image, src: "/work/wfv/discovery.webp", alt: "User research", caption: "We started with people, not screens: scripted calls that ended with a real task on a shared screen, then patterns per module. Nothing was missing, it was all just buried. The client didn't need new features, it needed people to reach the ones already built." }
-      - { kind: image, src: "/work/wfv/benchmarking.webp", alt: "Benchmarking", caption: "Alongside a pile of other research, we looked at who'd already cracked these problems, so we wouldn't pay to reinvent them. Every pick answers something we heard: global search for speed on daily tasks, onboarding to cut training time, roles so people only see what's theirs." }
+      - { kind: image, src: "/work/wfv/discovery.webp", alt: "User research", caption: "Research started with people, not screens: scripted calls that ended with a real task on a shared screen, then patterns per module. Nothing was missing, it was all just buried. The client didn't need new features, it needed people to reach the ones already built." }
+      - { kind: image, src: "/work/wfv/benchmarking.webp", alt: "Benchmarking", caption: "Alongside a pile of other research, a scan of who'd already cracked these problems: no point paying to reinvent them. Every pick answers a problem from the interviews: global search for speed on daily tasks, onboarding to cut training time, roles so people only see what's theirs." }
       - { kind: video, src: "/work/wfv/ia.mp4", alt: "Information architecture", caption: "Structure first. Card sorting with the key stakeholders, backed by a few smaller studies along the way, took nesting from five levels to three: duplicates merged, legacy gone, settings moved away from daily work, everything grouped by branch. Less to maintain and less to explain: each role's nav holds just what that role uses." }
       - { kind: video, src: "/work/wfv/yesno.mp4", alt: "Yes/No map", caption: "Meanwhile, the look. The CEO, the VP and the head of HR each sorted the same references into yes and no, and said why. Leadership agreed on the brief before a single screen was drawn: clean blocks, bold simple type, monochrome." }
       - kind: compare
@@ -44,7 +44,7 @@ sections:
           - { src: "/work/wfv/concept-classic.webp", alt: "Classic Green" }
           - { src: "/work/wfv/concept-mint.webp", alt: "Modern Mint · Client's pick" }
       - { kind: image, src: "/work/wfv/final-dashboard.webp", alt: "Approved direction", caption: "Five rounds of polish: a monochrome base, roomy white cards with soft corners, bold type and one bright green to pop. It finally looks like a product people want to open, not a dull accounting tool." }
-      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "With the direction set, we rolled the design out across the whole system and tested module by module as we went, catching problems before handoff, while fixing them is still cheap. 24 sessions on the prototype: people set up a branch from scratch with no guide and nailed 90% of 240 tasks. Against the live product: success 31 → 90%, right first click 18 → 62%, tasks in about a third of the time, onboarding down from four days to a day and a half." }
+      - { kind: image, src: "/work/wfv/testing.webp", alt: "Usability testing", caption: "With the direction set, the design rolled out across the whole system, tested module by module along the way, so problems got caught before handoff, while fixing them is still cheap. 24 sessions on the prototype: people set up a branch from scratch with no guide and nailed 90% of 240 tasks. Against the live product: success 31 → 90%, right first click 18 → 62%, tasks in about a third of the time, onboarding down from four days to a day and a half." }
   outcomes:
     text: ""
     media:
