@@ -1,28 +1,52 @@
 ---
 title: "Centegix"
-task: "Product design for Centegix. Case details are on their way."
-client: "Centegix"
+task: "Turned seven separate safety products into one platform, run from one place"
 order: 1
-year: 2026
-country: "PT"
-services: ["Product design"]
+year: 2025
+country: "USA"
+services: ["Platform unification", "Product design"]
 platform: desktop
-summary: "Product design for Centegix."
+product: "B2B SaaS platform"
+role: "Lead designer"
+team: "3 designers + BA"
+mine: "Leading the design process, the client relationship, the team's AI workflow, and parts of the platform by hand."
+summary: "Safety platform for schools, hospitals and correctional facilities: seven products built at different times by different people, brought together into one consistent, account-centric platform."
 cover: "/work/centegix/cover.webp"
 hue: 160
 sections:
   input:
-    text: "Placeholder text. Replace with the brief, the client and the problem."
+    text: "CENTEGIX sells safety as a service to schools, hospitals and correctional facilities: wearable panic badges, digital maps, visitor check-in, reunification. Seven products, built at different times by different people, each with its own look, logic and login. A company selling one ecosystem had a product that didn't feel like one.\n\nUnderneath sat a bigger business problem. Everything was set up site by site, so a district with 250 schools meant 250 rounds of the same work, and a new customer took four to five months to go live. The cost landed on CENTEGIX's own teams: onboarding, support and account managers, buried in manual work and customer calls.\n\nThe goal: one platform, run from the account down, built on top of a legacy that couldn't simply be replaced."
     media:
-      - { kind: image, alt: "Placeholder" }
+      - { kind: image, src: "/work/centegix/hero.webp", alt: "After unification" }
+      - kind: slides
+        alt: "Before unification"
+        slides:
+          - { src: "/work/centegix/before-1.webp", alt: "CrisisAlert map, before", caption: "Seven products, seven experiences. Every product opens on its own page, with its own login, navigation and look: this map lives in CrisisAlert, and its twin in Safety Blueprint looks nothing like it. Staff hop between apps to finish one job, and customers see a company that doesn't feel like one." }
+          - { src: "/work/centegix/before-2.webp", alt: "Safety Blueprint sites, before", caption: "Site by site. A district shows up as a long list of separate sites, page 1 of 312, each set up and reported on its own. A change across 250 sites means 250 separate changes." }
+          - { src: "/work/centegix/before-3.webp", alt: "Users, before", caption: "Who's who, per site. Users, roles and badges are managed one site at a time, and people on several sites are hidden by default. Customers can't fix a contact on their own, so every small change becomes a call to CENTEGIX." }
+          - { src: "/work/centegix/before-4.webp", alt: "Installer app, before", caption: "Months to go live. Installation runs in its own app, with statuses that don't talk to the rest of the platform, while site lists and floor plans still arrive by email and spreadsheet. A new customer takes four to five months to go live." }
   approach:
-    text: "Placeholder text. Replace with the key decisions and why they were made.\n\nPlaceholder text. Replace with how the work was done."
+    text: "The first call: don't reskin seven products, change what they're built around. Everything now starts from the account, not the site: global → account → site, one place to create people, roles and settings, and anything set at the top reaches every site below.\n\nResearch started inside CENTEGIX, with the teams doing all that manual work: onboarding, support, account managers, installers. Client workshops turned that into one structure, tested with users along the way. To cover seven products with four designers, I built an AI workflow: after a client meeting, AI turns the transcript into first screens in Figma the same day. It also builds the design system and its docs."
     media:
-      - { kind: image, alt: "Placeholder" }
-      - { kind: image, alt: "Placeholder" }
+      # Placeholders until the visuals exist: swap each for its real kind (noted on the line above it).
+      # image
+      - { kind: image, alt: "Internal users", caption: "Research began inside CENTEGIX. Every team that touches the product, from account managers to mappers and installers, was mapped by what they do and where it hurts. The same pain came up everywhere: one account manager looks after 260–300 accounts, and every change still goes site by site." }
+      # video
+      - { kind: image, alt: "Information architecture", caption: "One structure for seven products. Every page and setting got a home on one of three levels: global, account or site. Create it once at the top and it flows down to every site below, so a district is run as one customer, not a list of schools." }
+      # video
+      - { kind: image, alt: "Yes/No map", caption: "Meanwhile, the look. The client's lead designer sorted references into yes and no and said why, so the visual brief was agreed before a single screen was drawn." }
+      # compare: Concept 1 / Concept 2
+      - { kind: image, alt: "Concepts", caption: "Two very different concepts on the same screen. Rather than pick one, the client took the best of both, and over two rounds of feedback they merged into one direction." }
+      # slides, one caption per slide:
+      #   Global: "Global. One top bar across all seven products. At the top level the sidebar lists every account, and anything set here reaches all of them."
+      #   Account: "Account. Pick an account and the sidebar narrows to it: its details and its sites, managed in one place."
+      #   Site: "Site. One level down, the same bar and sidebar, now for a single site. Wherever you are, you know which level a change applies to."
+      - { kind: image, alt: "Scalable navigation", caption: "Global. One top bar across all seven products. At the top level the sidebar lists every account, and anything set here reaches all of them." }
+      # image (diagram)
+      - { kind: image, alt: "AI workflow", caption: "Same-day screens. Research, transcripts and decisions sit in one repository the whole team feeds and AI reads. After a meeting the first screens are in Figma that day; components and their docs come out of the same decisions and reach developers through Storybook, in a design system run by its own designer." }
   outcomes:
     text: "Placeholder text. Replace with the results."
     media:
       - { kind: image, alt: "Placeholder" }
-link: { label: "visit Centegix", url: "#" }
+link: { label: "visit CENTEGIX", url: "https://www.centegix.com/" }
 ---
