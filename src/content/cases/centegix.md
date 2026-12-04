@@ -13,6 +13,10 @@ mine: "Leading the design process, the client relationship, the team's AI workfl
 summary: "Safety platform for schools, hospitals and correctional facilities: seven products built at different times by different people, brought together into one consistent, account-centric platform."
 cover: "/work/centegix/cover.webp"
 hue: 160
+metrics:
+  - { value: "1 month", label: "Customer onboarding", before: "4–5 months" }
+  - { value: "−48%", label: "Support requests", note: "after the MVP release, against the old figures" }
+  - { value: "+51%", label: "Discoverability", note: "usability test across the whole platform" }
 sections:
   input:
     text: "CENTEGIX sells safety as a service to schools, hospitals and correctional facilities: wearable panic badges, digital maps, visitor check-in, reunification. Seven products, built at different times by different people, each with its own look, logic and login. A company selling one ecosystem had a product that didn't feel like one.\n\nUnderneath sat a bigger business problem. Everything was set up site by site, so a district with 250 schools meant 250 rounds of the same work, and a new customer took four to five months to go live. The cost landed on CENTEGIX's own teams: onboarding, support and account managers, buried in manual work and customer calls.\n\nThe goal: one platform, run from the account down, built on top of a legacy that couldn't simply be replaced."
@@ -42,7 +46,7 @@ sections:
       - { kind: image, src: "/work/centegix/navigation.webp", alt: "Scalable navigation", caption: "Set once, inherited below. Global is for CENTEGIX staff only: they set smart defaults there, so every account starts with the system already set up. Whatever is created at Global is inherited by every account, and whatever an account creates or changes flows down to its sites. That move from site-centric to account-centric closes the business pain the case began with: no more setting up every site by hand." }
       - { kind: image, src: "/work/centegix/ai-workflow.webp", alt: "AI workflow", caption: "Same-day screens. Research, transcripts and decisions sit in one repository the whole team feeds and AI reads. After a meeting the first screens are in Figma that day; components and their docs come out of the same decisions and reach developers through Storybook, in a design system run by its own designer." }
   outcomes:
-    text: "Placeholder text. Replace with the results."
+    text: "One structure for all seven products, built on global → account → site. Set something once at the top and every site below inherits it, so the site-by-site work that kept CENTEGIX's teams busy is gone: new customers go live in a month, and support hears from them far less.\n\nThe client's trust grew with the work. CENTEGIX extended the scope with a design system, branding and one more designer on the team."
     media:
       - { kind: image, alt: "Placeholder" }
 link: { label: "visit CENTEGIX", url: "https://www.centegix.com/" }
