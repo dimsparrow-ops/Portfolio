@@ -1,0 +1,206 @@
+<!doctype html>
+<!-- Centegix case · "set once, at the top" video for Outcomes. One asset type travels down the levels:
+     CENTEGIX staff create Biohazard in Global admin → it appears in an account, its admin switches it on → a site admin places it on the floor map.
+     Plates: plates/*.png (2x of the Figma frames, see parts.mjs). Same recorder contract as the card sort and Yes/No scenes.
+     Preview: node mockups/wfv-workforce-video/serve.mjs → http://localhost:4791/mockups/centegix/cascade/scene.html (space = play/pause)
+     Record:  node mockups/centegix/cascade/record.mjs  (--stills 1,5,10 for checks) -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Geist Mono'; src: url(/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 2000px; height: 1250px; overflow: hidden; }
+body {
+  position: relative; font-family: Geist, sans-serif; color: #161618; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(75% 75% at 8% 0%, #d3def7 0%, rgba(211,222,247,0) 100%),
+              radial-gradient(55% 55% at 100% 100%, #e4e2f1 0%, rgba(228,226,241,0) 100%), #eceef0;
+}
+/* level rail */
+.rail { position: absolute; left: 0; right: 0; top: 44px; height: 64px; }
+.rail .line { position: absolute; top: 31px; height: 2px; border-radius: 2px; background: rgba(28,40,70,.14); }
+.rail .lit { position: absolute; top: 30px; height: 4px; border-radius: 4px; transform-origin: 0 50%;
+             background: linear-gradient(90deg, #4d82f5, #8fb2ff); box-shadow: 0 0 14px rgba(77,130,245,.7); }
+.chip { position: absolute; top: 12px; transform: translateX(-50%); white-space: nowrap; height: 40px; display: flex; align-items: center; gap: 10px;
+        padding: 0 20px 0 16px; border-radius: 999px; font: 500 17px/1 'Geist Mono', monospace; letter-spacing: .05em; text-transform: uppercase;
+        color: #5b6170; background: rgba(255,255,255,.7); border: 1px solid rgba(28,40,70,.1); }
+.chip i { width: 10px; height: 10px; border-radius: 50%; background: #b9c0cf; }
+.chip em { font-style: normal; color: #9aa0ad; }
+.chip.on { color: #fff; background: #1d3266; border-color: rgba(140,175,255,.5); }
+.chip.on i { background: #6f9bff; box-shadow: 0 0 10px 3px rgba(111,155,255,.8); }
+.chip.on em { color: #9fb7ee; }
+/* screens */
+.screen { position: absolute; left: 260px; top: 148px; width: 1480px; height: 1052px; border-radius: 16px; overflow: hidden;
+          background: #f3f4f6; box-shadow: 0 40px 90px rgba(17,24,39,.22), 0 0 0 1px rgba(17,24,39,.06); }
+.screen img.plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.part { position: absolute; display: block; }
+.card { border-radius: 16px; }
+.ring { position: absolute; border-radius: 18px; pointer-events: none; box-shadow: 0 0 0 3px #4d82f5, 0 0 30px 6px rgba(77,130,245,.45); }
+.tag { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 500 15px/1 'Geist Mono', monospace; letter-spacing: .06em;
+       text-transform: uppercase; color: #fff; background: #2f6fed; padding: 9px 14px; border-radius: 999px; box-shadow: 0 8px 20px rgba(47,111,237,.35); }
+.toggle { position: absolute; border-radius: 999px; background: #e2e8f0; }
+.toggle b { position: absolute; top: 2px; left: 2px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.ripple { position: absolute; width: 0; height: 0; z-index: 400; }
+.ripple span { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 3px solid rgba(47,111,237,.7); }
+/* cursors */
+.cursor { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 500; }
+.cursor svg { position: absolute; left: -4px; top: -4px; width: 40px; height: 40px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.cursor b { position: absolute; left: 30px; top: 30px; white-space: nowrap; color: #fff; font-size: 21px; font-weight: 600; padding: 7px 15px; border-radius: 999px; box-shadow: 0 4px 10px rgba(20,30,60,.22); }
+#ui { position: fixed; left: 20px; bottom: 16px; z-index: 999; display: flex; gap: 10px; align-items: center; font: 14px Geist; }
+#ui input { width: 600px; }
+body.record #ui { display: none; }
+</style></head>
+<body>
+  <div class="rail" id="rail"></div>
+  <div id="screens"></div>
+  <div id="fx"></div>
+  <div id="ui"><button id="play">play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="time"></span></div>
+
+<script src="/node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+// ── geometry: screens are the 1440×1024 Figma frames drawn at 1480 px wide ──
+const SX = 260, SY = 148, K = 1480 / 1440;
+const P = (x, y) => [SX + x * K, SY + y * K];            // frame point → stage point
+const box = (el, [x, y, w, h]) => Object.assign(el.style, { left: x * K + 'px', top: y * K + 'px', width: w * K + 'px', height: h * K + 'px' });
+
+const AT = { // points in frame coordinates (1x), measured on the Figma frames
+  createType: [1314, 146], modalCreate: [980, 808],
+  cardG: [662, 468, 373, 140], cardA: [1051, 312, 373, 140], toggle: [1364, 335, 36, 20],
+  eye: [520, 420], row: [289, 400, 283, 40], pins: [[1081, 423], [1221, 576], [1059, 705]],
+};
+const LEVELS = [
+  { key: 'g', chip: 'Global admin', verb: 'create once', who: ['CENTEGIX staff', '#2f6fed'] },
+  { key: 'a', chip: 'Account admin', verb: 'switch on', who: ['Account admin', '#0f8f9c'] },
+  { key: 's', chip: 'Site admin', verb: 'show on map', who: ['Site admin', '#9b51e0'] },
+];
+
+// ── rail ──
+const rail = document.getElementById('rail');
+const CX = [560, 1000, 1440];
+const base = document.createElement('div'); base.className = 'line'; base.style.left = CX[0] + 'px'; base.style.width = (CX[2] - CX[0]) + 'px'; rail.append(base);
+const lit = document.createElement('div'); lit.className = 'lit'; lit.style.left = CX[0] + 'px'; lit.style.width = (CX[2] - CX[0]) + 'px'; rail.append(lit);
+const chips = LEVELS.map((l, i) => { const c = document.createElement('div'); c.className = 'chip'; c.style.left = CX[i] + 'px'; c.innerHTML = `<i></i>${l.chip} <em>· ${l.verb}</em>`; rail.append(c); return c; });
+
+// ── screens ──
+const screens = {}, wrap = document.getElementById('screens');
+const img = (parent, src, cls = 'plate') => { const i = new Image(); i.src = 'plates/' + src + '.png'; i.className = cls; parent.append(i); return i; };
+for (const l of LEVELS) { const s = document.createElement('div'); s.className = 'screen'; wrap.append(s); screens[l.key] = s; }
+const g = screens.g, a = screens.a, s = screens.s;
+const gBefore = img(g, 'global-before'), gAfter = img(g, 'global-after'), gModal = img(g, 'modal');
+const gCard = img(g, 'card-global', 'part card'); box(gCard, AT.cardG);
+const gRing = document.createElement('div'); gRing.className = 'ring'; box(gRing, AT.cardG); g.append(gRing);
+const aBefore = img(a, 'account-before'), aAfter = img(a, 'account-after');
+const aCard = img(a, 'card-account', 'part card'); box(aCard, AT.cardA);
+const aRing = document.createElement('div'); aRing.className = 'ring'; box(aRing, AT.cardA); a.append(aRing);
+const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = 'From Global'; a.append(tag);
+Object.assign(tag.style, { left: (AT.cardA[0] + AT.cardA[2] / 2) * K + 'px', top: (AT.cardA[1] - 14) * K + 'px' });
+const tog = document.createElement('div'); tog.className = 'toggle'; box(tog, AT.toggle); tog.innerHTML = '<b></b>'; a.append(tog);
+Object.assign(tog.firstChild.style, { width: 16 * K + 'px', height: 16 * K + 'px' });
+const sBefore = img(s, 'site-before'), sAfter = img(s, 'site-after');
+const rowOn = img(s, 'row-on', 'part'); box(rowOn, AT.row);
+const pins = AT.pins.map(([x, y], i) => { const el = img(s, 'pin-' + (i + 1), 'part'); box(el, [x - 2, y - 2, 52, 52]); el.style.borderRadius = '50%'; return el; });
+
+// ── cursors + click ripple ──
+const fx = document.getElementById('fx');
+const cursors = LEVELS.map(({ who: [name, colour] }) => {
+  const c = document.createElement('div'); c.className = 'cursor';
+  c.innerHTML = `<svg viewBox="0 0 40 40"><path d="M4 3 L4 31 L12 23.5 L17.5 36 L22.5 34 L17 21.5 L28 21.5 Z" fill="${colour}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><b style="background:${colour}">${name}</b>`;
+  fx.append(c); return c;
+});
+const ripple = () => { const r = document.createElement('div'); r.className = 'ripple'; r.innerHTML = '<span></span>'; fx.append(r); return r; };
+
+// ── timeline ──
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
+const OFF = [2100, 1330];
+gsap.set([gAfter, gModal, gCard, gRing, aAfter, aCard, aRing, tag, tog, sAfter, rowOn, ...pins], { opacity: 0 });
+gsap.set([a, s], { opacity: 0, y: 90 });
+gsap.set(g, { opacity: 0, y: 30 });
+gsap.set(lit, { scaleX: 0 });
+cursors.forEach(c => gsap.set(c, { x: OFF[0], y: OFF[1] }));
+
+const click = (c, [x, y], t) => {
+  const r = ripple(); gsap.set(r, { x, y, opacity: 0 }); gsap.set(r.firstChild, { scale: .3 });
+  tl.to(c, { scale: .86, duration: .08, ease: 'power1.out', transformOrigin: '0 0' }, t)
+    .to(c, { scale: 1, duration: .14, ease: 'power1.out' }, t + .08)
+    .set(r, { opacity: 1 }, t)
+    .to(r.firstChild, { scale: 1, duration: .5, ease: 'power2.out' }, t)
+    .to(r, { opacity: 0, duration: .5, ease: 'power1.in' }, t + .05);
+};
+const chipTo = (i, on, t) => {
+  tl.to(chips[i], { color: on ? '#ffffff' : '#5b6170', backgroundColor: on ? '#1d3266' : 'rgba(255,255,255,0.7)', borderColor: on ? 'rgba(140,175,255,0.5)' : 'rgba(28,40,70,0.1)', duration: .35, ease: 'power1.out' }, t)
+    .to(chips[i].querySelector('i'), { backgroundColor: on ? '#6f9bff' : '#b9c0cf', boxShadow: on ? '0 0 10px 3px rgba(111,155,255,.8)' : '0 0 0px 0px rgba(111,155,255,0)', duration: .35, ease: 'power1.out' }, t)
+    .to(chips[i].querySelector('em'), { color: on ? '#9fb7ee' : '#9aa0ad', duration: .35 }, t);
+};
+const levelIn = (el, t) => tl.to(el, { opacity: 1, y: 0, duration: .8, ease: 'power3.out' }, t);
+const levelOut = (el, t) => tl.to(el, { opacity: 0, y: -60, scale: .97, duration: .45, ease: 'power2.in' }, t);
+
+// 1 · Global: CENTEGIX staff create Biohazard once
+const [cg, ca, cs] = cursors;
+levelIn(g, .1); chipTo(0, true, .2);
+tl.to(cg, { x: P(...AT.createType)[0], y: P(...AT.createType)[1], duration: .9 }, .5);
+click(cg, P(...AT.createType), 1.45);
+tl.to(gModal, { opacity: 1, duration: .35, ease: 'power1.out' }, 1.6);
+tl.to(cg, { x: P(...AT.modalCreate)[0], y: P(...AT.modalCreate)[1], duration: 1.0 }, 1.9);
+click(cg, P(...AT.modalCreate), 3.0);
+tl.to(gModal, { opacity: 0, duration: .35, ease: 'power1.in' }, 3.15);
+tl.fromTo(gCard, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .55, ease: 'back.out(1.6)' }, 3.5)
+  .to(gRing, { opacity: 1, duration: .3 }, 3.6)
+  .set(gAfter, { opacity: 1 }, 4.1)               // count (4) → (5) under the card
+  .to(gRing, { opacity: 0, duration: .6 }, 4.6);
+tl.to(cg, { x: OFF[0], y: OFF[1], duration: .8, ease: 'power2.in' }, 4.3);
+
+// 2 · Account: it is already there, the account admin switches it on
+levelOut(g, 5.0); chipTo(1, true, 5.2);
+tl.to(lit, { scaleX: .5, duration: .8 }, 5.0);
+levelIn(a, 5.45);
+tl.fromTo(aCard, { opacity: 0, y: -46 }, { opacity: 1, y: 0, duration: .7, ease: 'power3.out' }, 6.1)
+  .to(aRing, { opacity: 1, duration: .3 }, 6.3)
+  .fromTo(tag, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, ease: 'power2.out' }, 6.35)
+  .set(aAfter, { opacity: 1 }, 6.8)
+  .set(tog, { opacity: 1 }, 6.8);
+const tc = [AT.toggle[0] + 18, AT.toggle[1] + 10];
+tl.to(ca, { x: P(...tc)[0], y: P(...tc)[1], duration: 1.0 }, 6.7);
+click(ca, P(...tc), 7.8);
+tl.to(tog, { backgroundColor: '#2563eb', duration: .25, ease: 'power1.out' }, 7.85)
+  .to(tog.firstChild, { x: 16 * K, duration: .25, ease: 'power2.out' }, 7.85)
+  .to([aRing, tag], { opacity: 0, duration: .5 }, 8.4);
+tl.to(ca, { x: OFF[0], y: OFF[1], duration: .8, ease: 'power2.in' }, 8.5);
+
+// 3 · Site: Biohazard is already on the site's map list, hidden; the site admin shows it and the pins are there
+levelOut(a, 9.2); chipTo(2, true, 9.4);
+tl.to(lit, { scaleX: 1, duration: .8 }, 9.2);
+levelIn(s, 9.65);
+const eye = P(...AT.eye);
+tl.to(cs, { x: eye[0], y: eye[1], duration: 1.0 }, 10.0);
+click(cs, eye, 11.05);
+tl.to(rowOn, { opacity: 1, duration: .2, ease: 'power1.out' }, 11.1);
+pins.forEach((el, i) => {
+  const t = 11.35 + i * .22, [x, y] = AT.pins[i], c = P(x + 24, y + 24), r = ripple();
+  gsap.set(r, { x: c[0], y: c[1], opacity: 0 }); gsap.set(r.firstChild, { scale: .4 });
+  tl.fromTo(el, { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(2.2)' }, t)
+    .set(r, { opacity: 1 }, t + .05).to(r.firstChild, { scale: 1.3, duration: .6, ease: 'power2.out' }, t + .05).to(r, { opacity: 0, duration: .6, ease: 'power1.in' }, t + .1);
+});
+tl.set(sAfter, { opacity: 1 }, 12.4).set([rowOn, ...pins], { opacity: 0 }, 12.45);  // same pixels, from the real screen
+tl.to(cs, { x: OFF[0], y: OFF[1], duration: .9, ease: 'power2.in' }, 12.5);
+
+// hold, then clear for the loop
+tl.to(s, { opacity: 0, y: -40, duration: .6, ease: 'power2.in' }, 14.6);
+[0, 1, 2].forEach(i => chipTo(i, false, 14.7));
+tl.to(lit, { scaleX: 0, duration: .5, ease: 'power2.in' }, 14.7);
+tl.to({}, { duration: .3 }, 15.3);
+
+// ── preview UI and recorder hooks (same contract as the card sort scene) ──
+const record = location.search.includes('record');
+if (record) document.body.classList.add('record');
+const scrub = document.getElementById('scrub'), time = document.getElementById('time');
+tl.eventCallback('onUpdate', () => { scrub.value = tl.progress() * 1000; time.textContent = tl.time().toFixed(2) + ' / ' + tl.duration().toFixed(2); });
+document.getElementById('play').onclick = () => (tl.paused() ? tl.play() : tl.pause());
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); tl.paused() ? tl.play() : tl.pause(); } });
+scrub.oninput = () => { tl.pause(); tl.progress(scrub.value / 1000); };
+tl.eventCallback('onComplete', () => { if (!record) tl.restart(); });
+Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
+  window.__scene = { duration: tl.duration(), fps: 30, size: [2000, 1250], seek: t => { tl.seek(t, false); } };
+  window.__ready = true;
+  if (!record) tl.play();
+});
+</script>
+</body></html>

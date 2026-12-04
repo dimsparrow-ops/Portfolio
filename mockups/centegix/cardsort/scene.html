@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- Centegix case · card sorting video. Same format as the Yes/No video: features start in piles by product,
+     several stakeholders sort them into the groups of the unified navigation (Figma "Designer's path", section "UNIFIED IA" 1965:195679).
+     Preview: node mockups/wfv-workforce-video/serve.mjs → http://localhost:4791/mockups/centegix/cardsort/scene.html (space = play/pause)
+     Record:  node mockups/centegix/cardsort/record.mjs  (--stills 1,5,10 for checks) -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Geist Mono'; src: url(/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 2000px; height: 1250px; overflow: hidden; }
+body {
+  position: relative; font-family: Geist, sans-serif; color: #161618; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(1100px 760px at 0% 0%, #dce3ec, transparent 70%), radial-gradient(1000px 700px at 100% 100%, #cfdcf7, transparent 70%), #f1f1f1;
+}
+.zone { position: absolute; top: 56px; height: 60px; border-radius: 16px; background: #ffd75e; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 650; letter-spacing: .01em; color: #3a2e00; }
+.colp { position: absolute; top: 136px; width: 272px; height: 560px; border-radius: 20px; background: rgba(255,255,255,.45); border: 2px solid rgba(255,255,255,.75); }
+.colp b { position: absolute; left: 12px; right: 12px; top: 12px; height: 64px; border-radius: 12px; background: #f2603a; color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 22px; font-weight: 650; line-height: 1.1; padding: 0 10px; }
+.pile-label { position: absolute; top: 736px; transform: translateX(-50%); white-space: nowrap; background: #fff; border-radius: 999px; padding: 8px 20px; font-size: 22px; font-weight: 600; box-shadow: 0 2px 8px rgba(20,20,30,.08); }
+.pile-label i { font-style: normal; font-family: 'Geist Mono', monospace; font-size: 18px; color: #6b6b70; margin-left: 8px; }
+.sticky { position: absolute; left: 0; top: 0; width: 248px; height: 82px; border-radius: 8px; padding: 12px 58px 12px 16px; display: flex; align-items: center; font-size: 21px; font-weight: 560; line-height: 1.15; box-shadow: 0 6px 16px rgba(20,20,40,.14), 0 1px 2px rgba(20,20,40,.08); will-change: transform; }
+.sticky s { position: absolute; right: 10px; top: 10px; text-decoration: none; font-family: 'Geist Mono', monospace; font-size: 15px; font-weight: 600; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,.6); }
+.CA { background: #9bd5ff; } .VM { background: #a8e6a3; } .IA { background: #ffe27e; } .SB { background: #cdbcff; }
+.cursor { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 500; }
+.cursor svg { position: absolute; left: -4px; top: -4px; width: 40px; height: 40px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.cursor b { position: absolute; left: 30px; top: 30px; white-space: nowrap; color: #fff; font-size: 21px; font-weight: 600; padding: 7px 15px; border-radius: 999px; box-shadow: 0 4px 10px rgba(20,30,60,.22); }
+#ui { position: fixed; left: 20px; bottom: 16px; z-index: 999; display: flex; gap: 10px; align-items: center; font: 14px Geist; }
+#ui input { width: 600px; }
+body.record #ui { display: none; }
+</style></head>
+<body>
+  <div id="board"></div>
+  <div id="stage"></div>
+  <div id="ui"><button id="play">play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="time"></span></div>
+
+<script src="/node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+// ── content: a slice of the card sort result (Figma "Designer's path", section "UNIFIED IA") ──
+const PRODUCTS = { IA: 'Installer App', CA: 'CrisisAlert', SB: 'Safety Blueprint', VM: 'Visitor Management' };
+const ZONES = [{ name: 'Admin Portal', from: 0, to: 3 }, { name: 'Products in user apps', from: 4, to: 5 }];
+const GROUPS = [
+  { name: 'Site & User Configuration', cards: [['IA', 'Sites, add & import locations'], ['IA', 'Users, add & search'], ['IA', 'Roles & permissions'], ['IA', 'Partners']] },
+  { name: 'Admin Map Dashboard',       cards: [['IA', 'Zigbee gateways'], ['SB', 'Device health'], ['IA', 'Hardware search'], ['SB', 'Map display configuration']] },
+  { name: 'CrisisAlert',               cards: [['CA', 'Drill reporting'], ['CA', 'Badge health'], ['CA', 'Alert types'], ['CA', 'Responders']] },
+  { name: 'Visitor Management',        cards: [['VM', 'Known visitor list'], ['VM', 'Visitor types'], ['VM', 'Watchlist'], ['VM', 'Stations']] },
+  { name: 'Map',                       cards: [['SB', 'Asset list'], ['CA', 'Alert card'], ['SB', 'Site map image'], ['IA', 'View intercoms']] },
+  { name: 'Dashboard',                 cards: [['CA', 'Dashboard'], ['VM', 'Visitor location'], ['CA', 'Drill report'], ['IA', 'Hardware search']] },
+];
+const PEOPLE = [ // who sat in the session (client side + us): [label, colour, where they come in from]
+  ['VP of Software', '#3b74e6', [-80, 640]], ['Architect', '#0f8f9c', [-80, 1000]], ['Lead designer', '#9b51e0', [500, 1330]],
+  ['Product manager', '#e0702e', [1000, 1330]], ['Product manager', '#2f9a55', [1500, 1330]], ['Product manager', '#d23f68', [2080, 1050]],
+  ['Product manager', '#b8860b', [2080, 700]], ['Lead developer', '#4a5568', [2080, 300]],
+];
+const T = { flyIn: 0.2, first: 1.6, gap: 0.25, carry: 0.55, reach: 0.45, hold: 3.2, settle: 250, out: 0.6 };
+
+// ── layout ──
+const CW = 272, GAP = 36, X0 = (2000 - (GROUPS.length * CW + (GROUPS.length - 1) * GAP)) / 2;
+const colX = i => X0 + i * (CW + GAP);
+const slot = (g, k) => [colX(g) + 12, 228 + k * 112];
+const board = document.getElementById('board'), stage = document.getElementById('stage');
+ZONES.forEach(z => { const d = document.createElement('div'); d.className = 'zone'; d.textContent = z.name; d.style.left = colX(z.from) + 'px'; d.style.width = (colX(z.to) + CW - colX(z.from)) + 'px'; board.append(d); });
+GROUPS.forEach((g, i) => { const d = document.createElement('div'); d.className = 'colp'; d.style.left = colX(i) + 'px'; d.innerHTML = `<b>${g.name}</b>`; board.append(d); });
+
+// sort order: one card per group per round, so every column grows at once
+const queue = [];
+for (let k = 0; k < 4; k++) GROUPS.forEach((g, gi) => queue.push({ g: gi, k, p: g.cards[k][0], text: g.cards[k][1] }));
+// piles by product, laid out so the next card to be picked is always on top
+const pileKeys = Object.keys(PRODUCTS), pileW = (GROUPS.length * CW + (GROUPS.length - 1) * GAP) / pileKeys.length;
+const pileCx = j => X0 + pileW * (j + .5);
+const piles = Object.fromEntries(pileKeys.map(p => [p, queue.filter(q => q.p === p)]));
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - .5);
+pileKeys.forEach((p, j) => {
+  const list = piles[p], n = list.length;
+  list.forEach((q, r) => { // r = 0 is picked first → top of the pile, drawn last
+    const depth = n - 1 - r;
+    q.at = [pileCx(j) - 124 + (depth % 2 ? 46 : -46) + rnd() * 30, 790 + depth * 44 + rnd() * 8, rnd() * 7];
+    q.z = 10 + depth;
+  });
+  const l = document.createElement('div'); l.className = 'pile-label'; l.style.left = pileCx(j) + 'px';
+  l.innerHTML = `${PRODUCTS[p]}<i>${p}</i>`; board.append(l); piles[p].label = l;
+});
+queue.forEach(q => {
+  q.el = document.createElement('div'); q.el.className = 'sticky ' + q.p;
+  q.el.innerHTML = `${q.text}<s>${q.p}</s>`; stage.append(q.el);
+});
+const cursors = PEOPLE.map(([name, colour]) => {
+  const c = document.createElement('div'); c.className = 'cursor';
+  c.innerHTML = `<svg viewBox="0 0 40 40"><path d="M4 3 L4 31 L12 23.5 L17.5 36 L22.5 34 L17 21.5 L28 21.5 Z" fill="${colour}" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><b style="background:${colour}">${name}</b>`;
+  stage.append(c); return c;
+});
+
+// ── timeline ──
+const ease = 'power2.inOut', grab = [150, 44];
+const SH = '0 6px 16px rgba(20,20,40,.14), 0 1px 2px rgba(20,20,40,.08)', SH_UP = '0 22px 40px rgba(20,20,40,.24), 0 2px 4px rgba(20,20,40,.1)';
+const tl = gsap.timeline({ paused: true, defaults: { ease } });
+queue.forEach(q => gsap.set(q.el, { x: q.at[0], y: q.at[1] + 240, rotation: q.at[2], opacity: 0, zIndex: q.z }));
+cursors.forEach((c, i) => gsap.set(c, { x: PEOPLE[i][2][0], y: PEOPLE[i][2][1] }));
+board.querySelectorAll('.pile-label').forEach(l => gsap.set(l, { opacity: 0, y: 20 }));
+
+// piles fly in
+tl.to('.pile-label', { opacity: 1, y: 0, duration: .5, ease: 'power3.out', stagger: .06 }, T.flyIn);
+[...queue].sort((a, b) => a.z - b.z).forEach((q, i) => tl.to(q.el, { y: q.at[1], opacity: 1, duration: .7, ease: 'power3.out' }, T.flyIn + .1 + i * .02));
+
+// everyone sorts at once: card i goes to person i % PEOPLE.length
+queue.forEach((q, i) => {
+  const c = cursors[i % cursors.length], t = T.first + i * T.gap;
+  const from = [q.at[0] + grab[0], q.at[1] + grab[1]], [sx, sy] = slot(q.g, q.k), to = [sx + grab[0], sy + grab[1]];
+  tl.to(c, { x: from[0], y: from[1], duration: T.reach }, t - T.reach)
+    .set(q.el, { zIndex: 200 + i }, t)
+    .to(q.el, { scale: 1.05, boxShadow: SH_UP, duration: .12, ease: 'power1.out' }, t)
+    .to(q.el, { x: sx, y: sy, rotation: 0, duration: T.carry }, t + .08)
+    .to(c, { x: to[0], y: to[1], duration: T.carry }, t + .08)
+    .to(q.el, { scale: 1, boxShadow: SH, duration: .16, ease: 'power1.out' }, t + .08 + T.carry)
+    .set(q.el, { zIndex: 100 + i }, t + .3 + T.carry);
+  const pile = piles[q.p]; // a pile's label goes once its last card is taken
+  if (pile[pile.length - 1] === q) tl.to(pile.label, { opacity: 0, y: 12, duration: .4, ease: 'power2.in' }, t + .1);
+});
+
+// piles are gone: the finished map settles into the middle of the frame
+const lastDrop = T.first + (queue.length - 1) * T.gap + .08 + T.carry;
+tl.to(['#board', '#stage'], { y: T.settle, duration: .85 }, lastDrop + .35);
+
+// hold the finished map, then clear for the loop
+const end = T.first + (queue.length - 1) * T.gap + .1 + T.carry + T.hold;
+cursors.forEach((c, i) => tl.to(c, { x: PEOPLE[i][2][0], y: PEOPLE[i][2][1] - T.settle, duration: .8, ease: 'power2.in' }, lastDrop + .15 + i * .06));
+queue.forEach((q, i) => tl.to(q.el, { opacity: 0, scale: .94, duration: T.out, ease: 'power2.in' }, end + i * .015));
+tl.to({}, { duration: .5 }, end + T.out + .35);
+
+// ── preview UI and recorder hooks (same contract as the WFV scene) ──
+const record = location.search.includes('record');
+if (record) document.body.classList.add('record');
+const scrub = document.getElementById('scrub'), time = document.getElementById('time');
+const show = () => { scrub.value = tl.progress() * 1000; time.textContent = tl.time().toFixed(2) + ' / ' + tl.duration().toFixed(2); };
+tl.eventCallback('onUpdate', show);
+document.getElementById('play').onclick = () => (tl.paused() ? tl.play() : tl.pause());
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); tl.paused() ? tl.play() : tl.pause(); } });
+scrub.oninput = () => { tl.pause(); tl.progress(scrub.value / 1000); };
+tl.eventCallback('onComplete', () => { if (!record) tl.restart(); });
+document.fonts.ready.then(() => {
+  window.__scene = { duration: tl.duration(), fps: 30, size: [2000, 1250], seek: t => { tl.seek(t, false); } };
+  window.__ready = true;
+  if (!record) tl.play();
+});
+</script>
+</body></html>

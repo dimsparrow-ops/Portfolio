@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- Centegix IA map in the WFV IA style (pills, elbow lines, coral = duplicated, blue = new home), Centegix background.
+     map.html?before | map.html?after — tree in tree.mjs. Render: node mockups/centegix/ia-compare/render.mjs -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 2000px; height: 1250px; overflow: hidden; }
+body { font-family: Geist, sans-serif; color: #1c1c1e; -webkit-font-smoothing: antialiased; position: relative;
+  background:
+    radial-gradient(1100px 760px at 2% 0%, rgba(168, 196, 236, .75), transparent 70%),
+    radial-gradient(1000px 720px at 100% 100%, rgba(160, 192, 250, .6), transparent 70%),
+    #eff0f2; }
+#fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+:root { --line: #b9bdc4; --drop: 34px; --gap: 22px; }
+
+.col { display: flex; flex-direction: column; align-items: flex-start; position: relative; }
+.pill { position: relative; display: inline-flex; align-items: center; gap: 10px; background: #fff; white-space: nowrap; z-index: 1;
+  box-shadow: 0 1px 2px rgba(28, 28, 30, .05), 0 6px 20px rgba(28, 28, 30, .06); }
+.d0 > .pill { background: #1c1c1e; color: #fff; font: 600 26px/1 Geist; padding: 18px 30px; border-radius: 20px; }
+.d1 > .pill { font: 600 24px/1 Geist; padding: 22px 30px; border-radius: 18px; }
+.d2 > .pill { font: 500 17px/1 Geist; padding: 15px 20px; border-radius: 13px; }
+.col:not(.d0):not(.d1):not(.d2) > .pill { font: 400 14px/1 Geist; padding: 11px 15px; border-radius: 10px; color: #2c2c30; }
+.ghost > .pill { display: none; }
+.ghost > .stack { margin-top: 0; }
+.old > .pill { background: #ffe3de !important; color: #d33c26 !important; }
+.new > .pill { background: #d9e6ff; color: #1d4cc0; box-shadow: 0 0 0 4px rgba(120, 160, 245, .22), 0 6px 20px rgba(28, 28, 30, .06); }
+.pill .m { border-radius: 8px; padding: 4px 8px; margin: -4px -2px; background: #d9e6ff; color: #1d4cc0; }
+.act > .pill { font-size: 13px !important; padding: 9px 13px !important; background: transparent !important; box-shadow: none !important; outline: 1.5px dashed currentColor; outline-offset: -1.5px; }
+.pill .chip { font: 500 13px/1 Geist; padding: 6px 9px; border-radius: 7px; background: #eef1f6; color: #5a6170; margin: -4px -8px -4px 2px; }
+.lvl > .pill { box-shadow: 0 0 0 1.5px #1c1c1e inset, 0 6px 20px rgba(28, 28, 30, .06); }
+.lvl.g > .pill .chip { background: #1c1c1e; color: #fff; }
+.note { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); font: 500 12px/1 Geist; padding: 7px 10px;
+  border-radius: 8px; background: #fff0d4; color: #b0650a; white-space: nowrap; }
+
+/* row: children side by side under a bus line; drops land on each child's pill centre (--c, set by JS) */
+.row { display: flex; align-items: flex-start; gap: var(--gap); margin-top: var(--drop); position: relative; }
+.row::before { content: ''; position: absolute; top: calc(-1 * var(--drop)); left: var(--pc); height: calc(var(--drop) / 2); border-left: 1.5px solid var(--line); }
+.row > .col { padding-top: calc(var(--drop) / 2); }
+.row > .col::before { content: ''; position: absolute; top: 0; left: var(--c); height: calc(var(--drop) / 2); border-left: 1.5px solid var(--line); }
+.row > .col::after { content: ''; position: absolute; top: 0; left: 0; right: calc(-1 * var(--gap)); border-top: 1.5px solid var(--line); }
+.row > .col:first-child::after { left: var(--c); }
+.row > .col:last-child::after { right: auto; width: var(--c); }
+.row > .col:only-child::after { display: none; }
+.row > .col:first-child:not(:only-child)::before { border-top: 1.5px solid var(--line); border-top-left-radius: 10px; width: 10px; }
+.row > .col:last-child:not(:only-child)::before { border-left: 0; border-right: 1.5px solid var(--line); border-top: 1.5px solid var(--line); border-top-right-radius: 10px;
+  width: 10px; left: calc(var(--c) - 10px); }
+.row > .col:first-child:not(:only-child)::after { left: calc(var(--c) + 10px); }
+.row > .col:last-child:not(:only-child)::after { width: calc(var(--c) - 10px); }
+
+/* stack: children down a spine under the parent's left edge */
+.stack { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; margin: 10px 0 0 22px; padding-left: 24px; position: relative; }
+.stack > .col::before { content: ''; position: absolute; left: -24px; top: -19px; width: 20px; height: calc(19px + var(--h, 20px)); border-left: 1.5px solid var(--line);
+  border-bottom: 1.5px solid var(--line); border-bottom-left-radius: 10px; }
+.stack > .col:not(:last-child)::after { content: ''; position: absolute; left: -24px; top: 0; bottom: -9px; border-left: 1.5px solid var(--line); }
+.stack > .col:first-child::before { top: -10px; height: calc(10px + var(--h, 20px)); }
+</style></head>
+<body><div id="fit"></div>
+<script type="module">
+import { before, after, notes } from './tree.mjs';
+const which = location.search.includes('after') ? 'after' : 'before';
+const tree = which === 'after' ? after : before;
+// layout choices: which nodes lay their children out in a row (the rest stack)
+const ROWS = new Set(['Before unification', 'After unification', 'CrisisAlert + Safety Blueprint', 'Installer app',
+  'Safety Platform Admin Portal', '*Account / Site / Role picker']);
+// long flat menus wrap into two columns hanging from the same bus (keeps the map near 16:10)
+const SPLIT = new Set(['Visitor Management']);
+// admin levels split into [picker + configuration] | [the three products]
+const SPLIT_AT = { 'Global configuration': 1, 'Configuration': 2 };
+const noteFor = Object.fromEntries(notes.map(n => [n.between[0], n.text]));
+const el = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
+
+function build(node, depth, parent) {
+  const [raw, kids] = Array.isArray(node) ? node : [node, null];
+  const col = el('div', `col d${depth}`, parent);
+  let label = raw, cls = '';
+  if (label.startsWith('!')) { cls = 'old'; label = label.slice(1); }
+  if (label.startsWith('*')) { cls = 'new'; label = label.slice(1); }
+  if (label.startsWith('^')) { cls = 'lvl'; label = label.slice(1); if (label.startsWith('Global')) col.classList.add('g'); }
+  const [text, chip] = label.split('|'); label = text;
+  if (label.startsWith('+')) col.classList.add('act');
+  if (cls) col.classList.add(cls);
+  const pill = el('div', 'pill', col);
+  if (label.includes('*')) { const [a, b] = label.split('*'); pill.append(a); el('span', 'm', pill).textContent = b; }
+  else pill.textContent = label;
+  if (chip) el('span', 'chip', pill).textContent = chip;
+  if (which === 'before' && noteFor[label] && depth >= 2) el('span', 'note', pill).textContent = '? ' + noteFor[label];
+  const lvlSplit = kids && raw.startsWith('^') ? kids.findIndex(k => (Array.isArray(k) ? k[0] : k) in SPLIT_AT) + 1 : 0;
+  if (kids && ((SPLIT.has(raw) && depth === 1) || lvlSplit)) {
+    const box = el('div', 'row', col), half = lvlSplit || Math.ceil(kids.length / 2);
+    for (const part of [kids.slice(0, half), kids.slice(half)]) {
+      const g = el('div', `col ghost d${depth}`, box); el('div', 'pill', g);
+      const st = el('div', 'stack', g); part.forEach(k => build(k, depth + 1, st));
+    }
+  } else if (kids) { const box = el('div', ROWS.has(raw) ? 'row' : 'stack', col); kids.forEach(k => build(k, depth + 1, box)); }
+  return col;
+}
+const fit = document.getElementById('fit');
+const root = build(tree, 0, fit);
+
+await document.fonts.ready;
+// connector anchors: pill centre for row drops, pill mid-height for stack elbows
+for (const col of document.querySelectorAll('.col')) {
+  const p = col.querySelector(':scope > .pill');
+  col.style.setProperty('--c', col.classList.contains('ghost') ? '22px' : p.offsetWidth / 2 + 'px');
+  col.style.setProperty('--h', p.offsetHeight / 2 + 'px');
+  const row = col.querySelector(':scope > .row'); if (row) row.style.setProperty('--pc', p.offsetWidth / 2 + 'px');
+}
+// centre the root pill over its row like the WFV maps
+const rootRow = root.querySelector(':scope > .row'), rp = root.querySelector(':scope > .pill');
+const firstC = rootRow.firstElementChild, lastC = rootRow.lastElementChild;
+const a = firstC.offsetLeft + firstC.offsetWidth * 0 + parseFloat(getComputedStyle(firstC).getPropertyValue('--c'));
+const b = lastC.offsetLeft + parseFloat(getComputedStyle(lastC).getPropertyValue('--c'));
+const mid = (a + b) / 2; rp.style.marginLeft = mid - rp.offsetWidth / 2 + 'px'; rootRow.style.setProperty('--pc', mid + 'px');
+// fit into 2000×1250, clear of the compare chips at the top corners
+const W = 2000, H = 1250, top = 120, pad = 70;
+const w = root.scrollWidth, h = root.scrollHeight, s = Math.min((W - 2 * pad) / w, (H - top - pad) / h, 1);
+fit.style.transform = `translate(${(W - w * s) / 2}px, ${top + (H - top - pad - h * s) / 2}px) scale(${s})`;
+document.title = `${which} ${w}x${h} s=${s.toFixed(3)}`;
+window.__done = true;
+</script>
+</body></html>
