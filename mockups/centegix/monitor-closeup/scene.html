@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Centegix Outcomes: Site admin "Create new asset" (Figma 2028:21367) on a close-up monitor, CSS 3D.
+     Camera low and to the right: screen bleeds off top/left, black edge on the right and bottom, stand below.
+     Render: node mockups/centegix/monitor-closeup/render.mjs -->
+<html><head><meta charset="utf-8">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 2000px; height: 1500px; overflow: hidden; }
+body { position: relative; background: radial-gradient(1400px 1000px at 70% 30%, #e4e4e6, #cfcfd2 70%, #c4c4c7); }
+.cam { position: absolute; inset: 0; perspective: var(--p, 2000px); perspective-origin: var(--po, 75% 85%); }
+.mon { position: absolute; left: var(--x, 0px); top: var(--y, 0px); width: 1468px; height: 1052px; transform-style: preserve-3d;
+  transform: scale(var(--s, 1.6)) rotateX(var(--rx, 9deg)) rotateY(var(--ry, -32deg)) rotateZ(var(--rz, 0deg)); transform-origin: 100% 100%; }
+.f { position: absolute; backface-visibility: hidden; }
+.front { inset: 0; background: #0a0a0b; border-radius: 10px; padding: 14px; }
+.front img { display: block; width: 1440px; height: 1024px; border-radius: 2px; }
+.front::after { content: ''; position: absolute; inset: 14px; border-radius: 2px;
+  background: linear-gradient(118deg, rgba(255,255,255,.10), rgba(255,255,255,0) 38%), linear-gradient(0deg, rgba(0,0,0,.05), transparent 30%); }
+/* thickness: right side and bottom, a dark matte shell with a soft highlight on the edge */
+.right { left: 1468px; top: 4px; width: var(--d, 46px); height: 1044px; transform-origin: 0 0; transform: rotateY(90deg);
+  background: linear-gradient(90deg, #2a2a2d, #141416 30%, #0c0c0d); border-radius: 0 10px 10px 0; }
+.bottom { left: 4px; top: 1052px; width: 1460px; height: var(--d, 46px); transform-origin: 0 0; transform: rotateX(-90deg);
+  background: linear-gradient(180deg, #232326, #101012 40%, #08080a); border-radius: 0 0 10px 10px; }
+/* stand: neck plate behind the monitor, a hinge, then the base far below */
+.neck { left: 880px; top: 640px; width: 280px; height: 900px; transform: translateZ(calc(-1 * var(--d, 46px) - 60px));
+  background: linear-gradient(90deg, #121214, #1e1e21 60%, #2b2b2f); border-radius: 18px; }
+.neckside { left: 1160px; top: 640px; width: 60px; height: 900px; transform-origin: 0 0; transform: translateZ(calc(-1 * var(--d, 46px) - 60px)) rotateY(90deg);
+  background: #0b0b0c; }
+.hinge { left: 910px; top: 1010px; width: 220px; height: 90px; transform: translateZ(calc(-1 * var(--d, 46px) - 20px)); border-radius: 45px;
+  background: linear-gradient(180deg, #3a3a3e, #121214 55%, #050506); }
+.dof { position: absolute; inset: 0; pointer-events: none; --glass: blur(var(--b, 5px)); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+  -webkit-mask-image: var(--m, linear-gradient(140deg, #000 0%, transparent 28%)); mask-image: var(--m, linear-gradient(140deg, #000 0%, transparent 28%)); }
+.fg { position: absolute; left: -200px; right: -200px; bottom: -160px; height: 360px; background: linear-gradient(180deg, #2a2a2d, #141416); filter: blur(26px); border-radius: 50%; opacity: var(--fgo, .0); }
+</style></head>
+<body>
+  <div class="cam">
+    <div class="mon" id="mon">
+      <div class="f neck"></div><div class="f neckside"></div><div class="f hinge"></div>
+      <div class="f front"><img src="ui3x.png" alt=""></div>
+      <div class="f right"></div>
+      <div class="f bottom"></div>
+    </div>
+  </div>
+  <div class="fg"></div>
+  <div class="dof"></div>
+<script>
+// tuning from the query string: ?x=..&y=..&s=..&rx=..&ry=..
+const q = new URLSearchParams(location.search), st = document.documentElement.style;
+for (const [k, v] of q) st.setProperty('--' + k, v);
+</script>
+</body></html>
