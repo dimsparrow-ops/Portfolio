@@ -48,7 +48,7 @@ sections:
   outcomes:
     text: "One structure for all seven products, built on global → account → site. Set something once at the top and every site below inherits it, so the site-by-site work that kept CENTEGIX's teams busy is gone: new customers go live in a month, and support hears from them far less.\n\nThe client's trust grew with the work. CENTEGIX extended the scope with a design system, branding and one more designer on the team."
     media:
-      - { kind: text, text: "CENTEGIX sells one ecosystem, and now ships one platform. Setup that used to be repeated school by school is done once, at the top, so a district runs as one customer and the teams behind it spend their time on customers, not on settings." }
+      - { kind: text, text: "CENTEGIX sells one ecosystem, and now ships one platform. Setup that used to be repeated site by site is done once, at the top, so a school district, a hospital network or a corrections department runs as one account, and the teams behind it spend their time on customers, not on settings." }
       - { kind: quote, quote: "I have worked with Dim for a year and counting, and have been extremely impressed with his work. His design skills allow him to address familiar problems with industry best practices, as well as solve novel problems with creativity and pragmatism. And his collaboration skills and temperament are perfect for the complex negotiation of product design, with product managers, developers, and stakeholders alike.", author: "Jason Vacare · VP, Software Development, CENTEGIX", url: "https://www.linkedin.com/in/dimsi/details/recommendations/" }
 link: { label: "visit CENTEGIX", url: "https://www.centegix.com/" }
 ---
