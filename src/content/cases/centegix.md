@@ -29,8 +29,7 @@ sections:
     text: "The first call: don't reskin seven products, change what they're built around. Everything now starts from the account, not the site: global → account → site, one place to create people, roles and settings, and anything set at the top reaches every site below.\n\nResearch started inside CENTEGIX, with the teams doing all that manual work: onboarding, support, account managers, installers. Client workshops turned that into one structure, tested with users along the way. To cover seven products with four designers, I built an AI workflow: after a client meeting, AI turns the transcript into first screens in Figma the same day. It also builds the design system and its docs."
     media:
       # Placeholders until the visuals exist: swap each for its real kind (noted on the line above it).
-      # image
-      - { kind: image, alt: "Internal users", caption: "Research began inside CENTEGIX. Every team that touches the product, from account managers to mappers and installers, was mapped by what they do and where it hurts. The same pain came up everywhere: one account manager looks after 260–300 accounts, and every change still goes site by site." }
+      - { kind: image, src: "/work/centegix/internal-users.webp", alt: "Internal users", caption: "Research began inside CENTEGIX. Every team that touches the product, from account managers to mappers and installers, was mapped by what they do and where it hurts. The same pain came up everywhere: one account manager looks after 260–300 accounts, and every change still goes site by site." }
       # video
       - { kind: image, alt: "Information architecture", caption: "One structure for seven products. Every page and setting got a home on one of three levels: global, account or site. Create it once at the top and it flows down to every site below, so a district is run as one customer, not a list of schools." }
       # video

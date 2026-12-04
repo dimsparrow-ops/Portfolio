@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- Centegix case, Approach media "Internal users". Render: node mockups/centegix/internal-users/render.mjs -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: GeistMono; src: url(../../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 800px; height: 500px; background: #fff; }
+body { font-family: Geist, sans-serif; color: #1c1c1e; padding: 32px; display: flex; flex-direction: column; gap: 20px; -webkit-font-smoothing: antialiased; }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
+.kicker { font: 500 11px/1.2 GeistMono, monospace; letter-spacing: .06em; text-transform: uppercase; color: #8a8a8f; }
+h1 { white-space: nowrap; font-weight: 600; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; margin-top: 8px; }
+.stats { display: flex; gap: 28px; }
+.stat b { display: block; font-weight: 600; font-size: 28px; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.stat span { display: block; margin-top: 8px; font-size: 12px; line-height: 1.2; color: #6b6b70; max-width: 132px; }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; }
+.card { background: #f4f4f5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
+.card .kicker { color: #1c1c1e; }
+.who { margin-top: 4px; font-size: 12px; line-height: 1.2; color: #8a8a8f; }
+.pain { margin-top: auto; padding-top: 12px; font-size: 16px; line-height: 1.4; color: #3a3a3e; }
+mark { background: #ffe14d; color: #1c1c1e; padding: 0 3px; white-space: nowrap; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+</style></head>
+<body>
+  <div class="top">
+    <div>
+      <div class="kicker">Internal users · 6 groups</div>
+      <h1>Different jobs, <mark>one pain</mark></h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>260–300+</b><span>accounts per account manager</span></div>
+      <div class="stat"><b>4</b><span>engineers, 2–3K projects a year</span></div>
+      <div class="stat"><b>60+</b><span>report rows for one person on 20 sites</span></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="kicker">Leadership &amp; strategy</div>
+      <div class="who">Executives, product, operations</div>
+      <p class="pain">No view of a whole account. Nobody can tell if a change hits <mark>one site or all of them</mark>.</p>
+    </div>
+    <div class="card">
+      <div class="kicker">Sales &amp; partners</div>
+      <div class="who">Sales, partners, resellers, consultants</div>
+      <p class="pain">To find anything about a customer, they go <mark>site by site</mark>. Three products with a wall between them.</p>
+    </div>
+    <div class="card">
+      <div class="kicker">Account managers</div>
+      <div class="who">Customer engagement team</div>
+      <p class="pain">No account-level data: every look-up goes <mark>site by site</mark>, and incident reports never reach them.</p>
+    </div>
+    <div class="card">
+      <div class="kicker">Onboarding &amp; training</div>
+      <div class="who">Onboarding PMs, trainers</div>
+      <p class="pain">Every setting is made by hand, <mark>per site</mark>, and copying settings can’t be undone.</p>
+    </div>
+    <div class="card">
+      <div class="kicker">Field teams</div>
+      <div class="who">Installers, mappers, command center</div>
+      <p class="pain">Contacts out of date <mark>at each site</mark>; four tools to manage one gateway.</p>
+    </div>
+    <div class="card">
+      <div class="kicker">Support &amp; delivery</div>
+      <div class="who">Support, service delivery engineers</div>
+      <p class="pain">To help a customer, they add themselves <mark>to each site</mark>, then log out and back in.</p>
+    </div>
+  </div>
+</body></html>
