@@ -1,50 +1,62 @@
 <!DOCTYPE html>
-<!-- Centegix Outcomes: Site admin "Create new asset" (Figma 2028:21367) on a close-up monitor, CSS 3D.
-     Camera low and to the right: screen bleeds off top/left, black edge on the right and bottom, stand below.
+<!-- Centegix Outcomes: Site admin "Create new asset" (Figma 2028:21367) on a close-up monitor.
+     Laid out point by point after ref/reference.webp: screen corners by homography (matrix3d), body faces, stand and base as flat shapes.
      Render: node mockups/centegix/monitor-closeup/render.mjs -->
 <html><head><meta charset="utf-8">
 <style>
 * { box-sizing: border-box; margin: 0; }
 html, body { width: 2000px; height: 1500px; overflow: hidden; }
-body { position: relative; background: radial-gradient(1400px 1000px at 70% 30%, #e4e4e6, #cfcfd2 70%, #c4c4c7); }
-.cam { position: absolute; inset: 0; perspective: var(--p, 2000px); perspective-origin: var(--po, 75% 85%); }
-.mon { position: absolute; left: var(--x, 0px); top: var(--y, 0px); width: 1468px; height: 1052px; transform-style: preserve-3d;
-  transform: scale(var(--s, 1.6)) rotateX(var(--rx, 9deg)) rotateY(var(--ry, -32deg)) rotateZ(var(--rz, 0deg)); transform-origin: 100% 100%; }
-.f { position: absolute; backface-visibility: hidden; }
-.front { inset: 0; background: #0a0a0b; border-radius: 10px; padding: 14px; }
-.front img { display: block; width: 1440px; height: 1024px; border-radius: 2px; }
-.front::after { content: ''; position: absolute; inset: 14px; border-radius: 2px;
-  background: linear-gradient(118deg, rgba(255,255,255,.10), rgba(255,255,255,0) 38%), linear-gradient(0deg, rgba(0,0,0,.05), transparent 30%); }
-/* thickness: right side and bottom, a dark matte shell with a soft highlight on the edge */
-.right { left: 1468px; top: 4px; width: var(--d, 46px); height: 1044px; transform-origin: 0 0; transform: rotateY(90deg);
-  background: linear-gradient(90deg, #2a2a2d, #141416 30%, #0c0c0d); border-radius: 0 10px 10px 0; }
-.bottom { left: 4px; top: 1052px; width: 1460px; height: var(--d, 46px); transform-origin: 0 0; transform: rotateX(-90deg);
-  background: linear-gradient(180deg, #232326, #101012 40%, #08080a); border-radius: 0 0 10px 10px; }
-/* stand: neck plate behind the monitor, a hinge, then the base far below */
-.neck { left: 880px; top: 640px; width: 280px; height: 900px; transform: translateZ(calc(-1 * var(--d, 46px) - 60px));
-  background: linear-gradient(90deg, #121214, #1e1e21 60%, #2b2b2f); border-radius: 18px; }
-.neckside { left: 1160px; top: 640px; width: 60px; height: 900px; transform-origin: 0 0; transform: translateZ(calc(-1 * var(--d, 46px) - 60px)) rotateY(90deg);
-  background: #0b0b0c; }
-.hinge { left: 910px; top: 1010px; width: 220px; height: 90px; transform: translateZ(calc(-1 * var(--d, 46px) - 20px)); border-radius: 45px;
-  background: linear-gradient(180deg, #3a3a3e, #121214 55%, #050506); }
-.dof { position: absolute; inset: 0; pointer-events: none; --glass: blur(var(--b, 5px)); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
-  -webkit-mask-image: var(--m, linear-gradient(140deg, #000 0%, transparent 28%)); mask-image: var(--m, linear-gradient(140deg, #000 0%, transparent 28%)); }
-.fg { position: absolute; left: -200px; right: -200px; bottom: -160px; height: 360px; background: linear-gradient(180deg, #2a2a2d, #141416); filter: blur(26px); border-radius: 50%; opacity: var(--fgo, .0); }
+body { position: relative; background: linear-gradient(180deg, #e2e6ea 0%, #d6d8da 50%, #c6c8c9 100%); }
+svg { position: absolute; left: 0; top: 0; }
+.scr { position: absolute; left: 0; top: 0; width: 4320px; height: 3072px; transform-origin: 0 0; }
+.scr img { display: block; width: 100%; height: 100%; }
+.scr::after { content: ''; position: absolute; inset: 0; background: linear-gradient(155deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%), linear-gradient(0deg, rgba(0,0,0,.03), transparent 25%); }
+.dof { position: absolute; inset: 0; pointer-events: none; --glass: blur(var(--b, 3px)); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); }
+.dof.far { -webkit-mask-image: linear-gradient(100deg, #000 0%, rgba(0,0,0,.6) 14%, transparent 34%); mask-image: linear-gradient(100deg, #000 0%, rgba(0,0,0,.6) 14%, transparent 34%); }
+.dof.near { --b: 7px; -webkit-mask-image: linear-gradient(180deg, transparent 80%, #000 97%); mask-image: linear-gradient(180deg, transparent 80%, #000 97%); }
 </style></head>
 <body>
-  <div class="cam">
-    <div class="mon" id="mon">
-      <div class="f neck"></div><div class="f neckside"></div><div class="f hinge"></div>
-      <div class="f front"><img src="ui3x.png" alt=""></div>
-      <div class="f right"></div>
-      <div class="f bottom"></div>
-    </div>
-  </div>
-  <div class="fg"></div>
-  <div class="dof"></div>
+  <!-- behind the monitor: stand neck with its hinge cap, and the base on the desk -->
+  <svg width="2000" height="1500" viewBox="0 0 2000 1500">
+    <defs>
+      <linearGradient id="neck" x1="1" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#060606"/><stop offset="1" stop-color="#262626"/></linearGradient>
+      <radialGradient id="cap" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#55555a"/><stop offset="1" stop-color="#202022"/></radialGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+      <filter id="base"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <path d="M-40 980 L580 1100 L580 1520 L-40 1520 Z" fill="url(#neck)"/>
+    <path d="M-40 1290 C 120 1300, 260 1330, 420 1400 L 580 1470 L580 1520 L-40 1520 Z" fill="#2a2a2b" opacity=".55" filter="url(#base)"/>
+    <ellipse cx="262" cy="1152" rx="72" ry="46" transform="rotate(12 262 1152)" fill="url(#cap)" filter="url(#soft)"/>
+    <path d="M640 1520 L705 1452 C 760 1440, 900 1446, 1000 1458 L1185 1482 L1240 1520 Z" fill="#141414" filter="url(#base)"/>
+  </svg>
+  <!-- monitor body: underside band and the right side, then a thin black bezel -->
+  <svg width="2000" height="1500" viewBox="0 0 2000 1500" id="body"></svg>
+  <div class="scr" id="scr"><img src="ui3x.png" alt=""></div>
+  <div class="dof far"></div>
+  <div class="dof near"></div>
 <script>
-// tuning from the query string: ?x=..&y=..&s=..&rx=..&ry=..
-const q = new URLSearchParams(location.search), st = document.documentElement.style;
-for (const [k, v] of q) st.setProperty('--' + k, v);
+// screen corners on the 2000×1500 frame, measured from the reference (TL, TR, BR, BL); TL/BL sit off frame
+const Q = [[-560, -430], [1696, -40], [1774.5, 1373], [-500, 888]];
+const OFF = [25.5, 76];                         // body depth as seen from below: underside band ~75px, right side ~12–25px
+function solve(A, b) { const n = b.length; for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]]; for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } } const x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; } return x; }
+function homog(from, to) { const A = [], b = []; for (let i = 0; i < 4; i++) { const [x, y] = from[i], [u, v] = to[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); } return [...solve(A, b), 1]; }
+const W = 4320, H = 3072, h = homog([[0, 0], [W, 0], [W, H], [0, H]], Q);
+document.getElementById('scr').style.transform = `matrix3d(${[h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, h[8]].join(',')})`;
+
+// body: the right face widens downward (11px at the top → 25px at the bottom), the underside is a ~75px band
+const [TL, TR, BR, BL] = Q, add = (p, d) => [p[0] + d[0], p[1] + d[1]];
+const TRo = [TR[0] + 11, TR[1] + 8], BRo = add(BR, OFF), BLo = add(BL, OFF);
+const pts = a => a.map(p => p.join(' ')).join(' L');
+// a thin bezel: the screen quad pushed out ~6px
+const c = [(TL[0] + BR[0]) / 2, (TL[1] + BR[1]) / 2], grow = (p, d) => { const v = [p[0] - c[0], p[1] - c[1]], l = Math.hypot(...v); return [p[0] + v[0] / l * d, p[1] + v[1] / l * d]; };
+document.getElementById('body').innerHTML = `
+  <defs>
+    <linearGradient id="under" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="2000" y2="0"><stop offset="0" stop-color="#3c3c3e"/><stop offset=".16" stop-color="#1b1b1c"/><stop offset=".3" stop-color="#070707"/><stop offset="1" stop-color="#050505"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050505"/><stop offset=".7" stop-color="#121213"/><stop offset="1" stop-color="#3a3a3c"/></linearGradient>
+  </defs>
+  <path d="M${pts([BL, BR, BRo, BLo])} Z" fill="url(#under)"/>
+  <path d="M${pts([BLo, BRo])}" stroke="#4a4a4c" stroke-width="1.5" fill="none" opacity=".6"/>
+  <path d="M${pts([TR, TRo, BRo, BR])} Z" fill="url(#side)"/>
+  <path d="M${pts([TL, TR, BR, BL].map(p => grow(p, 6)))} Z" fill="#000"/>`;
 </script>
 </body></html>
