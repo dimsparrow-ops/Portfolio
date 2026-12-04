@@ -41,8 +41,7 @@ sections:
       #   Account: "Account. Pick an account and the sidebar narrows to it: its details and its sites, managed in one place."
       #   Site: "Site. One level down, the same bar and sidebar, now for a single site. Wherever you are, you know which level a change applies to."
       - { kind: image, alt: "Scalable navigation", caption: "Global. One top bar across all seven products. At the top level the sidebar lists every account, and anything set here reaches all of them." }
-      # image (diagram)
-      - { kind: image, alt: "AI workflow", caption: "Same-day screens. Research, transcripts and decisions sit in one repository the whole team feeds and AI reads. After a meeting the first screens are in Figma that day; components and their docs come out of the same decisions and reach developers through Storybook, in a design system run by its own designer." }
+      - { kind: image, src: "/work/centegix/ai-workflow.webp", alt: "AI workflow", caption: "Same-day screens. Research, transcripts and decisions sit in one repository the whole team feeds and AI reads. After a meeting the first screens are in Figma that day; components and their docs come out of the same decisions and reach developers through Storybook, in a design system run by its own designer." }
   outcomes:
     text: "Placeholder text. Replace with the results."
     media:

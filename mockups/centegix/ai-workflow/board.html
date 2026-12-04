@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- Centegix case, Approach media "AI workflow". WFV board style, blue accent. Render: node mockups/centegix/ai-workflow/render.mjs -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: GeistMono; src: url(../../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+:root { --accent: #a8c8ff; --accent-ink: #1d4fd8; --ink: #161618; --body: #55555a; --mute: #8a8a8f; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 800px; height: 500px; }
+body {
+  font-family: Geist, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(420px 300px at 0% 0%, #dce3ec, transparent 70%),
+    radial-gradient(380px 280px at 100% 100%, #cfdcf7, transparent 70%),
+    #f1f1f1;
+  padding: 32px; display: flex; flex-direction: column; gap: 20px;
+}
+h1 { font-weight: 600; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; }
+mark { background: var(--accent); color: var(--ink); padding: 0 4px; border-radius: 6px; }
+.mono { font: 500 9px/1.2 GeistMono, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 168px 16px 1fr 1fr; gap: 0 12px; }
+.repo { background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; }
+.repo b { display: block; margin-top: 8px; font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.repo p { margin-top: auto; font-size: 12px; line-height: 1.4; color: var(--body); }
+.feeds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.feeds span { font-size: 11px; line-height: 1.2; color: var(--body); background: #f1f1f1; border-radius: 6px; padding: 4px 6px; }
+.join { display: flex; align-items: center; justify-content: center; color: var(--mute); font-size: 14px; }
+.lane { display: flex; flex-direction: column; min-height: 0; }
+.lane > .mono { color: var(--ink); padding: 0 4px 4px; }
+.step { position: relative; background: #fff; border-radius: 12px; padding: 8px 84px 8px 12px; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.step p { font-size: 13px; line-height: 1.25; }
+.step p small { display: block; font-size: 10px; line-height: 1.3; color: var(--mute); margin-top: 2px; }
+.tag { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); font: 500 8px/1 GeistMono, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 3px 5px; border-radius: 4px; background: #f1f1f1; color: var(--mute); }
+.tag.ai { background: #e8efff; color: var(--accent-ink); }
+.tag.human { background: var(--ink); color: #fff; }
+.step.human { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.step.out { background: var(--accent); }
+.step.out .tag { background: rgba(255,255,255,.6); color: var(--ink); }
+.step.out p { font-weight: 600; } .step.out small { color: #3d4a66; font-weight: 400; }
+.arrow { height: 14px; display: flex; justify-content: center; align-items: center; color: var(--mute); font-size: 9px; line-height: 1; }
+</style></head>
+<body>
+  <div>
+    <div class="mono">AI workflow</div>
+    <h1 style="margin-top:6px">Meeting today, <mark>screens today</mark></h1>
+  </div>
+  <div class="grid">
+    <div class="repo">
+      <div class="mono">GitHub</div>
+      <b>One research repo</b>
+      <div class="feeds"><span>Client materials</span><span>Interviews</span><span>Meeting transcripts</span><span>Decisions</span></div>
+      <p>The whole team feeds it. AI reads all of it before it drafts anything.</p>
+    </div>
+    <div class="join">→</div>
+    <div class="lane">
+      <div class="mono">Product screens</div>
+      <div class="step"><span class="tag">Input</span><p>Client meeting<small>Recorded and transcribed</small></p></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="tag ai">AI</span><p>Claude drafts the flow<small>From transcript and research</small></p></div>
+      <div class="arrow">↓</div>
+      <div class="step human"><span class="tag human">Human check</span><p>Designers review it<small>What stays and what changes</small></p></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="tag ai">AI</span><p>Screens built in Figma<small>Through MCP, from the system</small></p></div>
+      <div class="arrow">↓</div>
+      <div class="step out"><span class="tag">Result</span><p>Screens the same day<small>After a last pass by the team</small></p></div>
+    </div>
+    <div class="lane">
+      <div class="mono">Design system</div>
+      <div class="step"><span class="tag">Input</span><p>Design decisions<small>From meetings and reviews</small></p></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="tag ai">AI</span><p>Claude builds components<small>And writes their docs</small></p></div>
+      <div class="arrow">↓</div>
+      <div class="step human"><span class="tag human">Human check</span><p>System designer reviews<small>Approves before anything ships</small></p></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="tag ai">AI</span><p>Figma to Storybook<small>Through MCP</small></p></div>
+      <div class="arrow">↓</div>
+      <div class="step out"><span class="tag">Result</span><p>Developers build from Storybook<small>Same components as in Figma</small></p></div>
+    </div>
+  </div>
+</body></html>
