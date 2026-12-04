@@ -34,13 +34,13 @@ sections:
       - { kind: image, alt: "Information architecture", caption: "One structure for seven products. Every page and setting got a home on one of three levels: global, account or site. Create it once at the top and it flows down to every site below, so a district is run as one customer, not a list of schools." }
       # video
       - { kind: image, alt: "Yes/No map", caption: "Meanwhile, the look. The client's lead designer sorted references into yes and no and said why, so the visual brief was agreed before a single screen was drawn." }
-      # compare: Concept 1 / Concept 2
-      - { kind: image, alt: "Concepts", caption: "Two very different concepts on the same screen. Rather than pick one, the client took the best of both, and over two rounds of feedback they merged into one direction." }
-      # slides, one caption per slide:
-      #   Global: "Global. One top bar across all seven products. At the top level the sidebar lists every account, and anything set here reaches all of them."
-      #   Account: "Account. Pick an account and the sidebar narrows to it: its details and its sites, managed in one place."
-      #   Site: "Site. One level down, the same bar and sidebar, now for a single site. Wherever you are, you know which level a change applies to."
-      - { kind: image, alt: "Scalable navigation", caption: "Global. One top bar across all seven products. At the top level the sidebar lists every account, and anything set here reaches all of them." }
+      - kind: compare
+        alt: "Concepts"
+        caption: "Two very different concepts on the same screen. Rather than pick one, the client took the best of both, and over two rounds of feedback they merged into one direction."
+        compare:
+          - { src: "/work/centegix/concept-1.webp", alt: "Concept 1" }
+          - { src: "/work/centegix/concept-2.webp", alt: "Concept 2" }
+      - { kind: image, src: "/work/centegix/navigation.webp", alt: "Scalable navigation", caption: "Set once, inherited below. Global is for CENTEGIX staff only: they set smart defaults there, so every account starts with the system already set up. Whatever is created at Global is inherited by every account, and whatever an account creates or changes flows down to its sites. That move from site-centric to account-centric closes the business pain the case began with: no more setting up every site by hand." }
       - { kind: image, src: "/work/centegix/ai-workflow.webp", alt: "AI workflow", caption: "Same-day screens. Research, transcripts and decisions sit in one repository the whole team feeds and AI reads. After a meeting the first screens are in Figma that day; components and their docs come out of the same decisions and reach developers through Storybook, in a design system run by its own designer." }
   outcomes:
     text: "Placeholder text. Replace with the results."
