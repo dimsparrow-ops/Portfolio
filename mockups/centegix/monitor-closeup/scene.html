@@ -41,18 +41,18 @@ document.getElementById('scr').style.transform = `matrix3d(${[h[0], h[3], 0, h[6
 
 // body: the right face widens downward (11px at the top → 25px at the bottom), the underside is a ~75px band
 const [TL, TR, BR, BL] = Q, add = (p, d) => [p[0] + d[0], p[1] + d[1]];
-const TRo = [TR[0] + 11, TR[1] + 8], BRo = add(BR, OFF), BLo = add(BL, OFF);
+// outer silhouette measured on the reference: the side ends at S, the underside at U; between them the back corner is cut, not a spike
+const TRo = [TR[0] + 11, TR[1] + 8], S = [1797, 1395], U = [1720, 1435], BLo = [-490, 971];
 const pts = a => a.map(p => p.join(' ')).join(' L');
 // a thin bezel: the screen quad pushed out ~6px
 const c = [(TL[0] + BR[0]) / 2, (TL[1] + BR[1]) / 2], grow = (p, d) => { const v = [p[0] - c[0], p[1] - c[1]], l = Math.hypot(...v); return [p[0] + v[0] / l * d, p[1] + v[1] / l * d]; };
 document.getElementById('body').innerHTML = `
   <defs>
     <linearGradient id="under" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="2000" y2="0"><stop offset="0" stop-color="#3c3c3e"/><stop offset=".16" stop-color="#1b1b1c"/><stop offset=".3" stop-color="#070707"/><stop offset="1" stop-color="#050505"/></linearGradient>
-    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050505"/><stop offset=".7" stop-color="#121213"/><stop offset="1" stop-color="#3a3a3c"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050505"/><stop offset="1" stop-color="#111112"/></linearGradient>
   </defs>
-  <path d="M${pts([BL, BR, BRo, BLo])} Z" fill="url(#under)"/>
-  <path d="M${pts([BLo, BRo])}" stroke="#4a4a4c" stroke-width="1.5" fill="none" opacity=".6"/>
-  <path d="M${pts([TR, TRo, BRo, BR])} Z" fill="url(#side)"/>
+  <path d="M${pts([BL, BR, S, U, BLo])} Z" fill="url(#under)"/>
+  <path d="M${pts([TR, TRo, S, BR])} Z" fill="url(#side)"/>
   <path d="M${pts([TL, TR, BR, BL].map(p => grow(p, 6)))} Z" fill="#000"/>`;
 </script>
 </body></html>
