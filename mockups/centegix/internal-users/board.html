@@ -1,58 +1,58 @@
 <!DOCTYPE html>
-<!-- Centegix case, Approach media "Internal users". Render: node mockups/centegix/internal-users/render.mjs -->
+<!-- Centegix case, Approach media "Internal users". Same style as ai-workflow (Qubstudio "one repo" slide). Render: node mockups/centegix/internal-users/render.mjs -->
 <html><head><meta charset="utf-8">
 <style>
 @font-face { font-family: Geist; src: url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
 @font-face { font-family: GeistMono; src: url(../../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
 * { box-sizing: border-box; margin: 0; }
 html, body { width: 800px; height: 500px; background: #fff; }
-body { font-family: Geist, sans-serif; color: #1c1c1e; padding: 32px; display: flex; flex-direction: column; gap: 20px; -webkit-font-smoothing: antialiased; }
-.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; }
-.kicker { font: 500 11px/1.2 GeistMono, monospace; letter-spacing: .06em; text-transform: uppercase; color: #8a8a8f; }
-h1 { white-space: nowrap; font-weight: 600; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; margin-top: 8px; }
-.grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; }
-.card { background: #f4f4f5; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
-.card .kicker { color: #1c1c1e; }
-.who { margin-top: 4px; font-size: 12px; line-height: 1.2; color: #8a8a8f; }
-.pain { margin-top: auto; padding-top: 12px; font-size: 16px; line-height: 1.4; color: #3a3a3e; }
-mark { background: #ffe14d; color: #1c1c1e; padding: 0 3px; white-space: nowrap; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+body { font-family: Geist, sans-serif; color: #161618; padding: 32px 40px 40px; display: flex; flex-direction: column; gap: 20px; -webkit-font-smoothing: antialiased; }
+.mono { font: 500 9px/1.2 GeistMono, monospace; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8f; }
+h1 { margin-top: 6px; font-weight: 700; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
+.grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 12px; }
+.card { background: #f2f1f6; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; gap: 12px; }
+.ic { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 2px solid var(--c); display: grid; place-items: center; }
+.ic svg { width: 22px; height: 22px; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.name { font-weight: 700; font-size: 14px; line-height: 1.2; }
+.who { margin-top: 2px; font-size: 10.5px; line-height: 1.3; color: #8a8a8f; }
+.pain { margin-top: auto; font-size: 14px; line-height: 1.5; color: #3a3a3e; }
+mark { background: #f9d77e; color: #161618; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
 </style></head>
 <body>
-  <div class="top">
-    <div>
-      <div class="kicker">Internal users · 6 groups</div>
-      <h1>Different jobs, <mark>one pain</mark></h1>
-    </div>
+  <div>
+    <div class="mono">Internal users · 6 groups</div>
+    <h1>Different jobs, one pain</h1>
   </div>
   <div class="grid">
-    <div class="card">
-      <div class="kicker">Leadership &amp; strategy</div>
-      <div class="who">Executives, product, operations</div>
-      <p class="pain">No view of a whole account. Nobody can tell if a change hits <mark>one site or all of them</mark>.</p>
+    <div class="card" style="--c:#5b8def">
+      <div class="top"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <div><div class="name">Leadership &amp; strategy</div><div class="who">Executives, product, operations</div></div></div>
+      <p class="pain">No view of a whole account. Nobody can tell if a change hits <mark>one site or all</mark>.</p>
     </div>
-    <div class="card">
-      <div class="kicker">Sales &amp; partners</div>
-      <div class="who">Sales, partners, resellers, consultants</div>
+    <div class="card" style="--c:#e07a52">
+      <div class="top"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg></div>
+        <div><div class="name">Sales &amp; partners</div><div class="who">Sales, partners, resellers, consultants</div></div></div>
       <p class="pain">To find anything about a customer, they go <mark>site by site</mark>. Three products with a wall between them.</p>
     </div>
-    <div class="card">
-      <div class="kicker">Account managers</div>
-      <div class="who">Customer engagement team</div>
+    <div class="card" style="--c:#a259ff">
+      <div class="top"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 6h12M9 3h6"/></svg></div>
+        <div><div class="name">Account managers</div><div class="who">Customer engagement team</div></div></div>
       <p class="pain">No account-level data: every look-up goes <mark>site by site</mark>, and incident reports never reach them.</p>
     </div>
-    <div class="card">
-      <div class="kicker">Onboarding &amp; training</div>
-      <div class="who">Onboarding PMs, trainers</div>
+    <div class="card" style="--c:#0aa36b">
+      <div class="top"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M13 7h7M13 14h7M4 20h16"/></svg></div>
+        <div><div class="name">Onboarding &amp; training</div><div class="who">Onboarding PMs, trainers</div></div></div>
       <p class="pain">Every setting is made by hand, <mark>per site</mark>, and copying settings can’t be undone.</p>
     </div>
-    <div class="card">
-      <div class="kicker">Field teams</div>
-      <div class="who">Installers, mappers, command center</div>
+    <div class="card" style="--c:#d97757">
+      <div class="top"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+        <div><div class="name">Field teams</div><div class="who">Installers, mappers, command center</div></div></div>
       <p class="pain">Contacts out of date <mark>at each site</mark>; four tools to manage one gateway.</p>
     </div>
-    <div class="card">
-      <div class="kicker">Support &amp; delivery</div>
-      <div class="who">Support, service delivery engineers</div>
+    <div class="card" style="--c:#ff4785">
+      <div class="top"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></div>
+        <div><div class="name">Support &amp; delivery</div><div class="who">Support, service delivery engineers</div></div></div>
       <p class="pain">To help a customer, they add themselves <mark>to each site</mark>, then log out and back in.</p>
     </div>
   </div>
