@@ -1,10 +1,11 @@
-// Centegix Outcomes: the Responder view screen (Figma 2028:20017, cropped 16:9) on the green screen of an AI-generated monitor scene.
+// Centegix Outcomes: the Responder view screen (Figma 2028:20017, cropped to the screen's aspect) on the green screen of an AI-generated monitor scene.
 // Corners are fitted from the green mask's edges, the UI is warped with a homography (3×3 supersampling) and keyed in by greenness.
 // Run from the project root: node mockups/centegix/monitor/warp.cjs  →  public/work/centegix/final-monitor.webp
 const sharp = require('sharp');
 const D = 'mockups/centegix/monitor/';
 const OUT_W = 2000, OUT_H = 1500;
-const CW = 4320, CH = 2430;                       // UI crop, 16:9 like the generated display
+const K = +(process.env.K || 0.84);               // horizontal squash: the generated monitor reads too wide
+const CW = 4320, CH = Math.min(3072, Math.round(2430 / K));   // UI crop follows the squashed screen (16:9 / K)
 
 function solve(A, b) { const n = b.length; for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]]; for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } } const x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; } return x; }
 function homog(from, to) { const A = [], b = []; for (let i = 0; i < 4; i++) { const [x, y] = from[i], [u, v] = to[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); } return [...solve(A, b), 1]; }
@@ -12,7 +13,10 @@ const fit = pts => { const n = pts.length; let sx = 0, sy = 0, sxx = 0, sxy = 0;
 const X = (V, Hh) => { const [a, b] = V, [m, c] = Hh; const y = (m * b + c) / (1 - m * a); return [a * y + b, y]; };
 
 (async () => {
-  const { data: S, info } = await sharp(D + 'scene.png').resize(OUT_W, OUT_H, { kernel: 'lanczos3' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  // squash the scene horizontally, then fill the sides by repeating the edge columns (plain wall + blurred foreground)
+  const SW = Math.round(OUT_W * K), padL = Math.floor((OUT_W - SW) / 2);
+  const squashed = await sharp(D + 'scene.png').resize(SW, OUT_H, { kernel: 'lanczos3', fit: 'fill' }).removeAlpha().png().toBuffer();
+  const { data: S, info } = await sharp(squashed).extend({ left: padL, right: OUT_W - SW - padL, extendWith: 'copy' }).raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, C = info.channels;
   const g = (x, y) => { const i = (y * W + x) * C; return S[i + 1] - Math.max(S[i], S[i + 2]) > 60; };
   // rough corners from the extremes of the green area, then each edge fitted only along its own span
