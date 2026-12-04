@@ -32,8 +32,7 @@ sections:
       - { kind: image, src: "/work/centegix/internal-users.webp", alt: "Internal users", caption: "Research began inside CENTEGIX. Every team that touches the product, from account managers to mappers and installers, was mapped by what they do and where it hurts. The same pain came up everywhere: one account manager looks after 260–300 sites, and every change still goes site by site." }
       # video
       - { kind: image, alt: "Information architecture", caption: "One structure for seven products. Every page and setting got a home on one of three levels: global, account or site. Create it once at the top and it flows down to every site below, so a district is run as one customer, not a list of schools." }
-      # video
-      - { kind: image, alt: "Yes/No map", caption: "Meanwhile, the look. The client's lead designer sorted references into yes and no and said why, so the visual brief was agreed before a single screen was drawn." }
+      - { kind: video, src: "/work/centegix/yesno.mp4", alt: "Yes/No map", caption: "Meanwhile, the look. The client's lead designer sorted references into yes and no and said why, so the visual brief was agreed before a single screen was drawn." }
       - kind: compare
         alt: "Concepts"
         caption: "Two very different concepts on the same screen. Rather than pick one, the client took the best of both, and over two rounds of feedback they merged into one direction."

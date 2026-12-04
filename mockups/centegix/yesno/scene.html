@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- Centegix case · Yes/No map video. Same format as the WFV yes/no video, one participant (the client's lead designer).
+     Preview: node mockups/wfv-workforce-video/serve.mjs → http://localhost:4791/mockups/centegix/yesno/scene.html (space = play/pause)
+     Record:  node mockups/centegix/yesno/record.mjs  (--stills 2,6,12 for checks) -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 2000px; height: 1250px; overflow: hidden; }
+body {
+  position: relative; font-family: Geist, sans-serif; color: #161618; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(1100px 760px at 0% 0%, #dce3ec, transparent 70%), radial-gradient(1000px 700px at 100% 100%, #cfdcf7, transparent 70%), #f1f1f1;
+}
+.col { position: absolute; top: 82px; width: 550px; height: 1080px; border-radius: 30px; border: 2px solid rgba(255,255,255,.7); }
+.col.no { left: 88px; background: rgba(250, 214, 204, .55); }
+.col.yes { left: 1362px; background: rgba(205, 236, 214, .6); }
+.col span { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); background: #fff; border-radius: 999px; padding: 10px 26px; font-size: 26px; font-weight: 600; letter-spacing: .06em; }
+.col.no span { color: #d4483b; } .col.yes span { color: #2f9a55; }
+.card { position: absolute; left: 0; top: 0; width: 238px; height: 180px; background: #fff; padding: 6px; border-radius: 14px; box-shadow: 0 10px 28px rgba(20,20,30,.14), 0 1px 3px rgba(20,20,30,.08); will-change: transform; }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 9px; }
+.note { position: absolute; left: 0; top: 0; width: 236px; padding: 14px 18px; background: #ffe58a; border-radius: 6px; font-size: 22px; line-height: 1.25; font-weight: 500; box-shadow: 0 6px 16px rgba(60,50,0,.14); transform-origin: 10% 10%; }
+.cursor { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; }
+.cursor svg { position: absolute; left: -4px; top: -4px; width: 40px; height: 40px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.cursor b { position: absolute; left: 30px; top: 30px; white-space: nowrap; background: #3b74e6; color: #fff; font-size: 22px; font-weight: 600; padding: 8px 16px; border-radius: 999px; box-shadow: 0 4px 10px rgba(30,60,140,.25); }
+#ui { position: fixed; left: 20px; bottom: 16px; z-index: 99; display: flex; gap: 10px; align-items: center; font: 14px Geist; }
+#ui input { width: 600px; }
+body.record #ui { display: none; }
+</style></head>
+<body>
+  <div class="col no"><span>NO</span></div>
+  <div class="col yes"><span>YES</span></div>
+  <div id="stage"></div>
+  <div class="cursor" id="cursor">
+    <svg viewBox="0 0 40 40"><path d="M4 3 L4 31 L12 23.5 L17.5 36 L22.5 34 L17 21.5 L28 21.5 Z" fill="#3b74e6" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <b>Lead designer</b>
+  </div>
+  <div id="ui"><button id="play">play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="time"></span></div>
+
+<script src="/node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+// ── content: references from the client's Yes/No board (Figma "Designer's path", section "Yes no map") ──
+const CARDS = [
+  // side, image, note (the lead designer's sticky, shortened), start position on the pile [left, top, rotation]
+  { side: 'no',  img: 'refs/no-1.png',  note: 'Too many colours. Distracts from what matters', at: [720, 150, -4] },
+  { side: 'yes', img: 'refs/yes-1.png', note: 'Calm background, colour only where it matters', at: [1040, 130, 5] },
+  { side: 'no',  img: 'refs/no-2.png',  note: 'Great for a website, not for a UI',             at: [760, 420, 3] },
+  { side: 'yes', img: 'refs/yes-2.png', note: 'Node view: see how entities link',               at: [1070, 400, -3] },
+  { side: 'no',  img: 'refs/no-3.png',  note: 'Glow steals focus from the content',            at: [700, 690, -5] },
+  { side: 'yes', img: 'refs/yes-3.png', note: 'Clear hierarchy, colour-coded cards',            at: [1000, 660, 4] },
+  { side: 'no',  img: 'refs/no-4.png',  note: 'More like ads',                                  at: [800, 920, 2] },
+  { side: 'yes', img: 'refs/yes-4.png', note: 'Draggable cards, less colour',                  at: [1080, 900, -4] },
+  { side: 'no',  img: 'refs/no-5.png',  note: 'Too gaming. Not what we do',                     at: [880, 280, -2] },
+  { side: 'yes', img: 'refs/yes-5.png', note: 'Restrained: white, grey and blue',               at: [900, 560, 6] },
+];
+const COLX = { no: [115, 385], yes: [1389, 1659] }, ROWY = [180, 450, 720];
+const T = { flyIn: 0.3, first: 1.7, step: 1.0, hold: 1.1, out: 0.6 };
+
+const stage = document.getElementById('stage'), cursor = document.getElementById('cursor');
+const count = { no: 0, yes: 0 };
+const items = CARDS.map((c, i) => {
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<img src="${c.img}" alt="">`;
+  const note = document.createElement('div'); note.className = 'note'; note.textContent = c.note;
+  stage.append(card); stage.append(note);
+  const k = count[c.side]++, slot = [COLX[c.side][k % 2], ROWY[Math.floor(k / 2)]];
+  return { ...c, card, note, slot, z: i };
+});
+
+const ease = 'power2.inOut', grab = [150, 110];
+const tl = gsap.timeline({ paused: true, defaults: { ease } });
+// start: everything off, columns empty
+items.forEach(it => {
+  gsap.set(it.card, { x: it.at[0], y: it.at[1] + 260, rotation: it.at[2], opacity: 0, scale: .9, zIndex: 10 + it.z });
+  gsap.set(it.note, { x: it.slot[0] + 70, y: it.slot[1] + 128, rotation: -2, opacity: 0, scale: .6, zIndex: 40 });
+});
+gsap.set(cursor, { x: 1700, y: 1350 });
+
+// the pile flies in
+items.forEach((it, i) => tl.to(it.card, { y: it.at[1], opacity: 1, scale: 1, duration: .7, ease: 'power3.out' }, T.flyIn + i * .06));
+tl.to(cursor, { x: it0()[0], y: it0()[1], duration: .7, ease: 'power3.out' }, T.first - .7);
+function it0() { const it = items[0]; return [it.at[0] + grab[0], it.at[1] + grab[1]]; }
+
+// the lead designer sorts them one by one
+items.forEach((it, i) => {
+  const t = T.first + i * T.step;
+  const from = [it.at[0] + grab[0], it.at[1] + grab[1]], to = [it.slot[0] + grab[0], it.slot[1] + grab[1]];
+  if (i) tl.to(cursor, { x: from[0], y: from[1], duration: .34 }, t - .34);
+  tl.set(it.card, { zIndex: 30 }, t)
+    .to(it.card, { scale: 1.04, boxShadow: '0 24px 48px rgba(20,20,30,.22), 0 2px 4px rgba(20,20,30,.1)', duration: .12, ease: 'power1.out' }, t)
+    .to(it.card, { x: it.slot[0], y: it.slot[1], rotation: 0, duration: .46 }, t + .1)
+    .to(cursor, { x: to[0], y: to[1], duration: .46 }, t + .1)
+    .to(it.card, { scale: 1, boxShadow: '0 10px 28px rgba(20,20,30,.14), 0 1px 3px rgba(20,20,30,.08)', duration: .14, ease: 'power1.out' }, t + .56)
+    .set(it.card, { zIndex: 20 }, t + .7)
+    .to(it.note, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)' }, t + .58);
+});
+
+// hold, then clear the columns for the loop
+const end = T.first + items.length * T.step + T.hold;
+tl.to(cursor, { x: 1700, y: 1350, duration: .6, ease: 'power2.in' }, end - .7);
+items.forEach((it, i) => tl.to([it.card, it.note], { opacity: 0, scale: .92, duration: T.out, ease: 'power2.in' }, end + i * .025));
+tl.to({}, { duration: .5 }, end + T.out + .25);
+
+// ── preview UI and recorder hooks (same contract as the WFV scene) ──
+const record = location.search.includes('record');
+if (record) document.body.classList.add('record');
+const scrub = document.getElementById('scrub'), time = document.getElementById('time');
+const show = () => { scrub.value = tl.progress() * 1000; time.textContent = tl.time().toFixed(2) + ' / ' + tl.duration().toFixed(2); };
+tl.eventCallback('onUpdate', show);
+document.getElementById('play').onclick = () => (tl.paused() ? tl.play() : tl.pause());
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); tl.paused() ? tl.play() : tl.pause(); } });
+scrub.oninput = () => { tl.pause(); tl.progress(scrub.value / 1000); };
+tl.eventCallback('onComplete', () => { if (!record) tl.restart(); });
+Promise.all([...document.images].map(im => im.decode().catch(() => {})).concat(document.fonts.ready)).then(() => {
+  window.__scene = { duration: tl.duration(), fps: 30, size: [2000, 1250], seek: t => { tl.seek(t, false); } };
+  window.__ready = true;
+  if (!record) tl.play();
+});
+</script>
+</body></html>
