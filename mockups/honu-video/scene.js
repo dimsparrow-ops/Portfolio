@@ -57,6 +57,8 @@ const mets = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => plate('m' + i));
 // kpis view
 const PK = [564, 546];                                       // wheel centre
 const side = ['prod', 'sugtoday', 'suggs'].map(n => plate(n));
+const detail = ['kdetail', 'kother'].map(n => plate(n));       // KPI side panel after a click on a segment
+const pop = plate('kpop'); Object.assign(pop.style, { transformOrigin: '80% 100%', zIndex: 5 });
 const kpis = [0, 1, 2].map(i => plate('kpi' + i));
 const base = origin(plate('base'), ...PK), tracks = origin(plate('tracks'), ...PK);
 const kGlow = oKeys.map(k => origin(plate('k_' + k + '_glow'), ...PK)), kSl = oKeys.map(k => origin(plate('k_' + k), ...PK));
@@ -86,13 +88,13 @@ const st = { tog: 0, card: 0, sweep: 0, hover: 0, cur: { x: 1180, y: 860, o: 0, 
 const S = (el, v) => gsap.set(el, v);
 
 // initial (hidden)
-S([nav, date, avatar, showside, hideside, search, toggle, card, otabs, ring, well, ...oGlow, ...oSl, oHub, oLogo, ...stems, ...pills, ...titles, ...mets,
+S([pop, ...detail, nav, date, avatar, showside, hideside, search, toggle, card, otabs, ring, well, ...oGlow, ...oSl, oHub, oLogo, ...stems, ...pills, ...titles, ...mets,
   ...side, ...kpis, base, tracks, ...kGlow, ...kSl, wedge, ...lbls, kHub, kLogo], { opacity: 0 });
 S(frame, { x: FX, y: FY + 70, scale: SCALE * .97, opacity: 0, transformOrigin: '50% 50%' });
 
 // ── timeline ──
 const tl = gsap.timeline({ paused: true });
-const T = { intro: 0, toK: 4.55, hover: 8.0, toO: 9.85, out: 12.7, end: 13.4 };
+const T = { intro: 0, toK: 4.55, hover: 8.0, click: 8.75, toO: 11.75, out: 14.6, end: 15.3 };
 
 // intro: frame rises, chrome, card
 tl.to(frame, { y: FY, scale: SCALE, opacity: 1, duration: 1.0, ease: E.out }, .05);
@@ -143,13 +145,13 @@ function kpisIn(t) {
     tl.fromTo(numEls.find(n => n.n.item === 'kpi' + i), { p: 0 }, { p: 1, duration: 1.2, ease: E.out }, at); });
 }
 function kpisOut(t) {
-  tl.to(side, { x: 60, opacity: 0, duration: .4, ease: E.in, stagger: .05 }, t);
+  tl.to([...detail, ...side], { x: 60, opacity: 0, duration: .4, ease: E.in, stagger: .05 }, t);
   tl.to([search, hideside], { opacity: 0, duration: .25, ease: E.in }, t);
   tl.to(kpis, { y: 12, opacity: 0, duration: .3, ease: E.in, stagger: .04 }, t);
   tl.to([kLogo, kHub], { scale: .4, opacity: 0, duration: .3, ease: E.in }, t + .05);
   tl.to(st, { sweep: 0, duration: .55, ease: E.in }, t + .05);
   tl.to([tracks, base], { scale: .9, opacity: 0, duration: .4, ease: E.in }, t + .25);
-  tl.set([...side, ...kpis, tracks, base, ...kSl, ...kGlow], { x: 0, y: 0, scale: 1, opacity: 0 }, t + .75);
+  tl.set([...side, ...detail, ...kpis, tracks, base, ...kSl, ...kGlow], { x: 0, y: 0, scale: 1, opacity: 0 }, t + .75);
 }
 const toggleTo = (t, k) => { tl.to(st, { tog: k, duration: .7, ease: E.io }, t); tl.to(st, { card: k, duration: .8, ease: E.io }, t + .2); };
 const move = (t, x, y, d = .9) => tl.to(st.cur, { x, y, duration: d, ease: E.io }, t);
@@ -168,6 +170,14 @@ move(T.toK + .35, 760, 300, 1.4);
 // hover one KPI segment
 move(T.hover - .8, 708, 438, .8);
 tl.to(st, { hover: 1, duration: .45, ease: E.ui }, T.hover);
+// click: popover by the segment, side panel swaps to this KPI
+click(T.click);
+tl.fromTo(pop, { y: 10, scale: .92 }, { y: 0, scale: 1, opacity: 1, duration: .55, ease: E.pop }, T.click + .05);
+tl.to(side, { x: 50, opacity: 0, duration: .3, ease: E.in, stagger: .04 }, T.click + .05);
+detail.forEach((d, i) => tl.fromTo(d, { x: 70 }, { x: 0, opacity: 1, duration: .9, ease: E.out }, T.click + .5 + i * .12));
+tl.set(side, { x: 0 }, T.click + .7);
+move(T.click + .8, 1150, 640, 1.3);
+tl.to(pop, { y: 6, opacity: 0, duration: .3, ease: E.in }, T.toO - 1.1);
 tl.to(st, { hover: 0, duration: .35, ease: E.ui }, T.toO - 1.1);
 // → back to Overview
 move(T.toO - 1.0, 504, 52);
