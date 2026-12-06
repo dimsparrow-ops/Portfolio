@@ -8,8 +8,7 @@ services: ["Product design", "Research"]
 platform: desktop
 product: "B2B SaaS · E-commerce analytics"
 role: "Senior product designer"
-team: "Founder as main stakeholder, a product owner and the client's developers"
-mine: "I ran research and design end to end: benchmarking, prototypes, testing with store owners, and the UI that went to development sprint by sprint."
+mine: "Research and design end to end, from the benchmark to the UI that shipped sprint by sprint."
 summary: "An advisor for Shopify and WooCommerce stores: it spots problems and opportunities and turns them into a plan."
 cover: "/work/honu-ai/cover.svg"
 hue: 175
@@ -22,7 +21,7 @@ sections:
       - { kind: image, src: "/work/honu-ai/hero.webp", alt: "Business cockpit" }
       - { kind: image, alt: "Benchmarking", caption: "Before the first sprint: 18 tools in seven categories, from finance planning to commerce AI. Most showed numbers; few said what to do with them. That gap became the product." }
   approach:
-    text: "We worked in two-week design sprints with the client's product owner and developers, six months in all. Each sprint: a hypothesis, a clickable prototype, a test with real store owners, changes. What passed went to development while the next loop started.\n\nOne loop changed onboarding: nobody would connect and set up every tool by hand. So Honu pulls most of the data through the Shopify or WooCommerce API, and the owner only fills the gaps.\n\nAnother took longer: the founder wanted a dashboard unlike anyone else's but couldn't describe it. We got there sprint by sprint: the business as one wheel split into finance, sales and operations, every KPI a segment you can open."
+    text: "Two-week design sprints with the client's product owner and developers: a hypothesis, a clickable prototype, a test with real store owners, changes. What passed went to development while the next loop started.\n\nOne loop changed onboarding: owners wouldn't set up every tool by hand, so Honu pulls most data through the Shopify or WooCommerce API and asks only for the gaps.\n\nAnother shaped the dashboard the founder couldn't describe: the business as one wheel of finance, sales and operations, every KPI a segment you can open."
     media:
       - { kind: image, alt: "Business diagnosis" }
       - { kind: image, alt: "Overview and KPIs view", caption: "Two views of one business: the overview for a quick read, the wheel to open any KPI." }
