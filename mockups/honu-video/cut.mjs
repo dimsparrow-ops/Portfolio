@@ -1,7 +1,7 @@
 // Cut the Figma atlases into transparent plates.
 // Each atlas is screenshotted twice: on Figma's #F5F5F5 canvas (a*.png) and on black (b*.png);
 // alpha comes from the difference, so soft shadows and glows keep their transparency.
-// node mockups/honu-video/cut.mjs <dir with a0..a2.png, b0..b2.png>
+// node mockups/honu-video/cut.mjs <dir with a0..aN.png, b0..bN.png>
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const sharp = createRequire(new URL('../../package.json', import.meta.url))('sharp');
@@ -11,7 +11,8 @@ const { manifest } = JSON.parse(readFileSync(here + 'atlas.json', 'utf8'));
 const BG = 245;
 const load = async f => sharp(f).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const A = [], B = [];
-for (let i = 0; i < 3; i++) { A[i] = await load(`${dir}/a${i}.png`); B[i] = await load(`${dir}/b${i}.png`); }
+const N = Math.max(...manifest.map(m => m.atlas)) + 1;
+for (let i = 0; i < N; i++) { A[i] = await load(`${dir}/a${i}.png`); B[i] = await load(`${dir}/b${i}.png`); }
 for (const m of manifest) {
   const a = A[m.atlas], b = B[m.atlas], W = a.info.width;
   const w = Math.min(m.aw, W - m.ax), h = Math.min(m.ah, a.info.height - m.ay);

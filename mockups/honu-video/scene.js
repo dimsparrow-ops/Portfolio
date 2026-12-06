@@ -50,7 +50,7 @@ const otabs = plate('otabs'), ring = origin(plate('ring'), ...PO), well = origin
 const oKeys = ['fin', 'sal', 'ops'];
 const oGlow = oKeys.map(k => origin(plate('o_' + k + '_glow'), ...PO)), oSl = oKeys.map(k => origin(plate('o_' + k), ...PO));
 const oHub = origin(plate('o_hub'), ...PO), oLogo = origin(plate('o_logo'), ...PO);
-const stems = [0, 1, 2].map(i => { const s = plate(`pin${i}_stem`); s.style.transformOrigin = '50% 0'; return s; });
+const stems = [0, 1, 2].map(i => { const s = plate(`pin${i}_stem`); s.style.transformOrigin = '50% 47px'; return s; });   // stem starts under the pill (pill 49 px, overlaps 2)
 const pills = [0, 1, 2].map(i => plate(`pin${i}_pill`));
 const titles = ['fin_title', 'sal_title', 'ops_title'].map(n => plate(n));
 const mets = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => plate('m' + i));
