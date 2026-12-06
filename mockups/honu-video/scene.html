@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Honu · cockpit video</title>
+<style>
+  @font-face { font-family: 'Urbanist'; font-weight: 100 900; font-style: normal; font-display: block;
+    src: url('fonts/urbanist-latin-wght-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #e9ecf1; overflow: hidden; }
+  body.preview { background: #1b1b1d; }
+  #stage { position: relative; overflow: hidden; transform-origin: 0 0; background: #e9ecf1;
+    font-family: 'Urbanist', sans-serif; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); }
+  #frame { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; transform-origin: 0 0; }
+  #glass { position: absolute; inset: -14px; border-radius: 50px; background: rgba(255,255,255,.38);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), 0 40px 120px rgba(36,48,80,.16), 0 8px 24px rgba(36,48,80,.06); }
+  #screen { position: absolute; inset: 0; border-radius: 36px; overflow: hidden; background: #f0f0f1;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.9); }
+  .el { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+  .el img { display: block; width: 100%; height: 100%; }
+  .card { position: absolute; background: #fff; border-radius: 40px; box-shadow: 0 16px 40px rgba(0,0,0,.04); }
+  .num { position: absolute; white-space: nowrap; font-weight: 400; color: #1c1c1e; font-variant-numeric: tabular-nums; }
+  #toggle { position: absolute; top: 24px; width: 244px; height: 50px; border-radius: 24px; background: #e9e9eb;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), inset 0 2px 2px rgba(255,255,255,.9), 0 6px 14px rgba(0,0,0,.05); }
+  #pill { position: absolute; top: 5px; height: 40px; border-radius: 20px; background: linear-gradient(180deg, #7db6ff, #3f7ff3);
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.45), 0 6px 14px rgba(63,127,243,.25); }
+  #toggle span { position: absolute; top: 5px; height: 40px; line-height: 40px; text-align: center; font-size: 16px; }
+  .cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; opacity: 0; --ring: 0;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.18)); pointer-events: none; }
+  .cursor svg { position: absolute; left: 0; top: 0; }
+  .cursor .ring { position: absolute; left: 9px; top: 5px; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+    border: 2px solid #3f7ff3; transform: scale(calc(.3 + var(--ring) * .9)); opacity: calc((1 - var(--ring)) * min(1, var(--ring) * 8)); }
+  #bar { display: none; }
+  .preview #bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 56px; align-items: center; gap: 16px;
+    padding: 0 16px; background: #111; color: #ddd; font: 13px/1 ui-monospace, monospace; }
+  #bar input { flex: 1; } #bar button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 0; background: #7db6ff; color: #111; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"><button>Pause</button><input type="range" min="0" step="0.01" value="0"><span></span></div>
+<script type="module" src="scene.js"></script>
+</body>
+</html>

@@ -24,7 +24,7 @@ sections:
     text: "Two-week design sprints with the client's product owner and developers: a hypothesis, a clickable prototype, a test with real store owners, changes. What passed went to development while the next loop started.\n\nOne loop changed onboarding: owners wouldn't set up every tool by hand, so Honu pulls most data through the Shopify or WooCommerce API and asks only for the gaps.\n\nAnother shaped the dashboard the founder couldn't describe: the business as one wheel of finance, sales and operations, every KPI a segment you can open."
     media:
       - { kind: image, alt: "Business diagnosis" }
-      - { kind: image, alt: "Overview and KPIs view", caption: "Two views of one business: the overview for a quick read, the wheel to open any KPI." }
+      - { kind: video, src: "/work/honu-ai/cockpit.mp4", alt: "Overview and KPIs view", caption: "Two views of one business: the overview for a quick read, the wheel to open any KPI." }
       - { kind: image, alt: "Onboarding" }
   outcomes:
     text: "A working product: diagnosis, a cockpit, a month-by-month plan to the goal, and financing options. The founders used it as the demo to raise pre-seed from Chalfen Ventures and business angels."
