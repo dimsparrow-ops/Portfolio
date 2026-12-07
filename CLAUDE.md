@@ -34,7 +34,7 @@ Full detail per file: `docs/architecture.md`. **Read its section before editing 
 - Add a case = add an `.md` + its images. No layout work needed.
 - Ila Bank and Sidekick are content-pending: placeholder copy (like Centegix), year 2026 and platform desktop as stand-ins,
   generated gradient covers with the name (`public/work/<case>/cover.svg`) until real media arrive.
-- Honu is complete: v2 restyles (Honu UI style, N-mark instead of client logos, neutral lenders, £) rendered from `mockups/honu-*/`; cover = "What to do next, not just what happened." + the cockpit wheel (`mockups/honu-cover/`).
+- Honu is complete: v2 restyles (Honu UI style, N-mark instead of client logos, neutral lenders, £) rendered from `mockups/honu-*/`; cover = the KPIs view (Figma 2119:6411) on a monitor at an angle with a viewer silhouette (`mockups/honu-cover/`).
 - About "Listening to" deck: list `records` in `src/data/site.ts` (artist, track, meta, sleeve in `public/player/`, optional `vinyl` texture or `disc` colour, `label` colour).
   One is picked at random per visit (never the same twice in a row), see `initDeck` in `pages.ts`. Add a record = add an entry + its sleeve image.
 

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Honu · cover</title>
+<!-- Honu card cover, 1600×1200. Text and wheel stay inside the centre 1000px so the 10:11 spiral crop and the wide slider crop both keep them.
+     Render: node mockups/honu-cover/render.mjs -->
+<style>
+  @font-face { font-family: 'Urbanist'; font-weight: 100 900; font-style: normal; font-display: block;
+    src: url('../honu-video/fonts/urbanist-latin-wght-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 1200px; overflow: hidden; }
+  body { position: relative; background: #e9ecf1; font-family: 'Urbanist', sans-serif; -webkit-font-smoothing: antialiased; }
+  .blob { position: absolute; border-radius: 50%; }
+  h1 { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 88px; line-height: 1.08; font-weight: 600;
+    letter-spacing: -2px; color: #1c1c1e; }
+  h1 span { color: #8a8f99; } h1 em { font-style: normal; }
+  /* wheel: plates in cockpit screen coordinates (centre 772,512), scaled into place */
+  #wheel { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; transform-origin: 772px 512px;
+    transform: translate(28px, 222px) scale(.92); }
+  #wheel img { position: absolute; display: block; }
+  #wheel .pin { display: none; }
+
+  /* variants: ?v=b … ?v=e (a = the base above) */
+  /* b · dark: night background, white type, wheel glows */
+  .v-b body { background: #0d0d0e; }
+  .v-b .blob { opacity: .35; }
+  .v-b h1 { color: #fff; } .v-b h1 span { color: #8a8f99; } h1 em { font-style: normal; }
+  .v-b #wheel { filter: drop-shadow(0 0 80px rgba(154,134,246,.45)); }
+  /* c · big wheel rising from the bottom edge, type above */
+  .v-c #wheel, .v-f #wheel { transform: translate(28px, 560px) scale(1.9); }
+  .v-c h1, .v-f h1 { top: 130px; }
+  /* f = c with the suggestion pins */
+  /* d · the wheel answers: suggestion pins on, type tighter */
+  .v-d #wheel .pin, .v-f #wheel .pin { display: block; }
+  .v-d #wheel { transform: translate(28px, 210px) scale(1.06); }
+  .v-d h1 { top: 110px; font-size: 80px; }
+  /* e · one colour of type, gradient on "next", wheel larger */
+  .v-e h1 span { color: #1c1c1e; }
+  .v-e h1 em { font-style: normal; background: linear-gradient(90deg, #6fa2f2, #9a86f6 40%, #e35bc0 75%, #f78a57); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .v-e #wheel { transform: translate(28px, 250px) scale(1.12); opacity: .95; }
+</style>
+<script>document.documentElement.className = 'v-' + (new URLSearchParams(location.search).get('v') || 'a');</script>
+</head>
+<body>
+<div class="blob" style="left:-360px;top:-420px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(127,213,178,.45), rgba(233,236,241,0) 70%)"></div>
+<div class="blob" style="left:950px;top:-480px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(108,169,240,.40), rgba(233,236,241,0) 70%)"></div>
+<div class="blob" style="left:1000px;top:560px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(220,169,240,.45), rgba(233,236,241,0) 70%)"></div>
+<div class="blob" style="left:-480px;top:600px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(251,211,176,.50), rgba(233,236,241,0) 70%)"></div>
+
+<h1>What to do <em>next</em>,<br><span>not just what happened.</span></h1>
+
+<div id="wheel">
+  <img src="../honu-video/plates/o_fin.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
+  <img src="../honu-video/plates/o_sal.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
+  <img src="../honu-video/plates/o_ops.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
+  <img src="../honu-video/plates/o_hub.png" style="left:702px;top:450px;width:140px;height:140px" alt="">
+  <img src="../honu-video/plates/o_logo.png" style="left:746px;top:486px;width:52px;height:52px" alt="">
+  <img class="pin" src="../honu-video/plates/pin0_stem.png" style="left:510.09px;top:319px;width:232px;height:139px" alt="">
+  <img class="pin" src="../honu-video/plates/pin0_pill.png" style="left:490.09px;top:307px;width:272px;height:139px" alt="">
+  <img class="pin" src="../honu-video/plates/pin1_stem.png" style="left:792.91px;top:319px;width:250px;height:139px" alt="">
+  <img class="pin" src="../honu-video/plates/pin1_pill.png" style="left:772.91px;top:307px;width:290px;height:139px" alt="">
+  <img class="pin" src="../honu-video/plates/pin2_stem.png" style="left:673.5px;top:588px;width:198px;height:115px" alt="">
+  <img class="pin" src="../honu-video/plates/pin2_pill.png" style="left:653.5px;top:576px;width:238px;height:115px" alt="">
+</div>
+</body>
+</html>

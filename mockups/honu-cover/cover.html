@@ -3,38 +3,64 @@
 <head>
 <meta charset="utf-8">
 <title>Honu · cover</title>
-<!-- Honu card cover, 1600×1200. Text and wheel stay inside the centre 1000px so the 10:11 spiral crop and the wide slider crop both keep them.
-     Render: node mockups/honu-cover/render.mjs -->
+<!-- Honu card cover, 1600×1200: the KPIs view (Figma 2119:6411) on a monitor seen at an angle, a viewer's silhouette in front.
+     Plate: plates/kpis.png. Render: node mockups/honu-cover/render.mjs. The earlier type-led cover with its variants: cover-type.html -->
 <style>
-  @font-face { font-family: 'Urbanist'; font-weight: 100 900; font-style: normal; font-display: block;
-    src: url('../honu-video/fonts/urbanist-latin-wght-normal.woff2') format('woff2'); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1600px; height: 1200px; overflow: hidden; }
-  body { position: relative; background: #e9ecf1; font-family: 'Urbanist', sans-serif; -webkit-font-smoothing: antialiased; }
-  .blob { position: absolute; border-radius: 50%; }
-  h1 { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 88px; line-height: 1.08; font-weight: 600;
-    letter-spacing: -2px; color: #1c1c1e; }
-  h1 span { color: #8a8f99; }
-  /* wheel: plates in cockpit screen coordinates (centre 772,512), scaled into place */
-  #wheel { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; transform-origin: 772px 512px;
-    transform: translate(28px, 222px) scale(.92); }
-  #wheel img { position: absolute; display: block; }
+  body { position: relative; background: linear-gradient(100deg, #7d7d7e 0%, #6c6e70 55%, #5b5f62 100%); }
+  #mon { position: absolute; left: 0; top: 0; width: 1468px; height: 1052px; transform-origin: 0 0; border-radius: 22px; background: #1b1c1e;
+    padding: 14px; box-shadow: 0 0 0 2px #2c2d30; }
+  #mon .scr { position: relative; width: 1440px; height: 1024px; border-radius: 10px; overflow: hidden; }
+  #mon img { display: block; width: 100%; height: 100%; filter: blur(.6px) contrast(.92); }
+  /* glass: soft haze from the room, stronger towards the bottom left */
+  #mon .glare { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(200deg, rgba(255,255,255,0) 30%, rgba(214,222,226,.16) 60%, rgba(200,210,214,.34) 100%),
+      linear-gradient(180deg, rgba(40,42,46,.16), rgba(40,42,46,.06) 40%, rgba(40,42,46,0) 70%),
+      rgba(96,100,104,.12); }
+  #sil { position: absolute; left: 0; top: 0; }
+  .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(130% 110% at 35% 35%, rgba(0,0,0,0) 55%, rgba(0,0,0,.28) 100%); }
 </style>
 </head>
 <body>
-<div class="blob" style="left:-360px;top:-420px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(127,213,178,.45), rgba(233,236,241,0) 70%)"></div>
-<div class="blob" style="left:950px;top:-480px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(108,169,240,.40), rgba(233,236,241,0) 70%)"></div>
-<div class="blob" style="left:1000px;top:560px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(220,169,240,.45), rgba(233,236,241,0) 70%)"></div>
-<div class="blob" style="left:-480px;top:600px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(251,211,176,.50), rgba(233,236,241,0) 70%)"></div>
+<div id="mon"><div class="scr"><img src="plates/kpis.png" alt=""><div class="glare"></div></div></div>
+<div class="vig"></div>
+<svg id="sil" width="1600" height="1200" viewBox="0 0 1600 1200"></svg>
 
-<h1>What to do next,<br><span>not just what happened.</span></h1>
+<script>
+// ── monitor: map its four corners onto a quad (homography → matrix3d), so the screen recedes to the right
+const W = 1468, H = 1052;
+const quad = [[39, 112], [1154, 189], [1154, 1214], [39, 1262]];   // TL TR BR BL in cover px (from the reference, ×2.424)
+function homography(src, dst) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  for (let c = 0; c < 8; c++) {                       // gaussian elimination
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  const h = b.map((v, i) => v / A[i][i]);
+  return [h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, 1];
+}
+document.getElementById('mon').style.transform = `matrix3d(${homography([[0, 0], [W, 0], [W, H], [0, H]], quad).join(',')})`;
 
-<div id="wheel">
-  <img src="../honu-video/plates/o_fin.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
-  <img src="../honu-video/plates/o_sal.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
-  <img src="../honu-video/plates/o_ops.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
-  <img src="../honu-video/plates/o_hub.png" style="left:702px;top:450px;width:140px;height:140px" alt="">
-  <img src="../honu-video/plates/o_logo.png" style="left:746px;top:486px;width:52px;height:52px" alt="">
-</div>
+// ── silhouette: a head in profile facing the screen, shoulder running out at the bottom (points in a 660×494 frame, ×2.424)
+const P = [[516,-14],[519,6],[514,12],[512,18],[514,24],[520,30],[523,36],[524,42],[525,48],[528,54],[528,60],[523,66],[537,72],[538,78],
+  [536,84],[534,90],[532,96],[529,102],[526,108],[521,114],[517,120],[515,126],[516,132],[519,138],[527,144],[542,150],[542,156],[541,162],
+  [539,168],[538,174],[538,180],[540,186],[543,192],[544,198],[542,204],[541,210],[544,216],[548,222],[553,228],[559,234],[562,240],[563,246],
+  [562,258],[565,270],[573,278],[596,284],[620,292],[616,300],[608,312],[598,330],[589,348],[580,366],[569,378],[550,390],[528,402],[512,414],
+  [500,426],[490,438],[480,450],[470,462],[461,474],[457,490],[455,510]].map(([x, y]) => [x * 2.424, y * 2.424]);
+let d = `M${P[0][0]} ${P[0][1]}`;
+for (let i = 0; i < P.length - 1; i++) {
+  const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+  d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`;
+}
+d += ' L1700 1300 L1700 -40 Z';
+document.getElementById('sil').innerHTML = `<defs><filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter></defs><path d="${d}" fill="#050506" filter="url(#soft)"/>`;
+</script>
 </body>
 </html>
