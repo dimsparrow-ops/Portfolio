@@ -31,5 +31,6 @@ sections:
     media:
       - { kind: image, src: "/work/honu-ai/plan.webp", alt: "Plan to the goal", caption: "From the cockpit to a plan. The owner sets a goal and Honu breaks it into months: each month a short list of actions tied to KPIs, each KPI showing where it started and where it is now." }
       - { kind: image, src: "/work/honu-ai/financing.webp", alt: "Financing options", caption: "Financing stops being guesswork. Honu shows the offers the business qualifies for today and the ones it unlocks as the plan moves, and simulates any of them on the revenue forecast before the owner applies." }
+      - { kind: text, text: "Owners used to grow by trial and error, paying for every guess. Honu turned their own data into a next step, a plan and a way to fund it, and gave the founders a working product to raise pre-seed on." }
 link: { label: "visit Honu", url: "https://www.linkedin.com/company/honu-ai/about/" }
 ---
