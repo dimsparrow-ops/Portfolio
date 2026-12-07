@@ -31,14 +31,15 @@
 
   /* scanned area + scan line (inside the card) */
   .scan { position: absolute; left: 0; top: 0; bottom: 0; width: var(--sx);
-    background: linear-gradient(90deg, rgba(125,182,255,0) 0%, rgba(125,182,255,.07) 55%, rgba(125,182,255,.20) 100%); }
+    background: linear-gradient(180deg, rgba(122,186,255,.30), rgba(112,176,255,.04) 62%),
+      linear-gradient(90deg, rgba(125,182,255,0) 30%, rgba(125,182,255,.12) 100%); }
   .scanline { position: absolute; top: 0; bottom: 0; left: calc(var(--sx) - 1px); width: 2px;
     background: linear-gradient(180deg, rgba(63,127,243,0), #3f7ff3 18%, #7db6ff 82%, rgba(125,182,255,0));
     box-shadow: 0 0 24px 4px rgba(63,127,243,.25); }
 
   /* nodes */
   .node { position: absolute; transform: translate(-50%, -50%); }
-  .pending { opacity: .42; filter: saturate(.6); }
+  .pending { opacity: .62; filter: saturate(.75); }
   .tile { width: 148px; height: 148px; border-radius: 40px; background: #fff; display: flex; flex-direction: column; align-items: center;
     justify-content: center; gap: 12px; font-size: 17px; line-height: 1.2; text-align: center; color: #5b6170;
     box-shadow: 0 0 0 1px #f0f1f3, 0 16px 34px rgba(36,48,80,.08); }
@@ -51,6 +52,8 @@
   .pill { height: 72px; padding: 0 26px 0 10px; border-radius: 36px; background: #fff; display: flex; align-items: center; gap: 14px;
     font-size: 19px; font-weight: 500; white-space: nowrap; box-shadow: 0 0 0 1px #f0f1f3, 0 16px 34px rgba(36,48,80,.08); }
   .pill .ico { width: 52px; height: 52px; }
+  .pill-f { color: #fff; box-shadow: inset 0 2px 2px rgba(255,255,255,.35), 0 16px 34px rgba(36,48,80,.10); }
+  .ico.w { background: rgba(255,255,255,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
   .src { width: 112px; height: 112px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 12px rgba(255,255,255,.5), 0 16px 34px rgba(36,48,80,.10);
     overflow: hidden; }
   .logo { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; overflow: visible; }
@@ -107,15 +110,20 @@ rib.innerHTML = `<defs>
   <linearGradient id="r-sal" gradientUnits="userSpaceOnUse" x1="1160" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#fbd3b0"/><stop offset=".4" stop-color="#f78a57"/><stop offset="1" stop-color="#e35bc0"/></linearGradient>
   <linearGradient id="r-ops" gradientUnits="userSpaceOnUse" x1="1160" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#dca9f0"/><stop offset=".5" stop-color="#9a86f6"/><stop offset="1" stop-color="#6fa2f2"/></linearGradient>
 </defs>`;
-const ribbon = (d, grad, cls = '') => {
-  for (const [w, o] of [[14, .16], [4, 1]]) {
-    const p = document.createElementNS(svgNS, 'path');
-    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', `url(#${grad})`);
-    p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', o);
-    if (cls) p.setAttribute('class', cls);
-    rib.appendChild(p);
-  }
+// thick flows (as in the original), v2 gradients; chevrons show the direction into the hub
+const ribbon = (d, grad, op = .38) => {
+  const p = document.createElementNS(svgNS, 'path');
+  p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', `url(#${grad})`);
+  p.setAttribute('stroke-width', 28); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', op);
+  rib.appendChild(p); return p;
 };
+const chev = (x, y, deg, op = 1) => {
+  const g = document.createElementNS(svgNS, 'g');
+  g.setAttribute('transform', `translate(${x} ${y}) rotate(${deg})`); g.setAttribute('opacity', op);
+  g.innerHTML = '<path d="M-9 -6 L-3 0 L-9 6 M1 -6 L7 0 L1 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  rib.appendChild(g);
+};
+const dashed = (x, y, w, h, op = 1) => el(`<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:48px;border:2px dashed rgba(125,182,255,.55);opacity:${op}"></div>`);
 
 // icons (white glyphs, 26px)
 const I = {
@@ -129,9 +137,10 @@ const I = {
 const icon = (k, g, size = 56) => `<span class="ico ${g}" style="width:${size}px;height:${size}px"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg></span>`;
 
 // ── integrations (left, already read) ──
-const W = [312, 440]; // well centre
-el(`<div class="well" style="left:${W[0] - 196}px;top:${W[1] - 196}px;width:392px;height:392px"></div>`);
-// logo svgs from Figma: [file, viewBox w, circle cx, cy, r] → shown at diameter d
+const D = [300, 452];   // disc centre
+el(`<div class="abs" style="left:${D[0] - 190}px;top:${D[1] - 190}px;width:380px;height:380px;border-radius:50%;
+  background:linear-gradient(90deg, rgba(125,182,255,.06), rgba(125,182,255,.42));box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)"></div>`);
+el(`<div class="abs" style="left:${D[0] + 128}px;top:${D[1]}px;transform:translate(-50%,-50%) rotate(-90deg);font-size:15px;letter-spacing:.4px;color:#fff;opacity:.95">Integrations</div>`);
 const LOGOS = {
   xero: ['xero', 146.867, 73.2, 68.7, 34], quickbooks: ['quickbooks', 147, 73.5, 69.5, 34], mailchimp: ['mailchimp', 165, 82.5, 78.5, 41],
   trello: ['trello', 131, 65.5, 61.5, 24], shopify: ['shopify', 180, 90, 86, 50], woo: ['woo', 180, 90, 86, 50],
@@ -141,37 +150,46 @@ const logo = (k, x, y, d, cls = '') => {
   el(`<div class="logo ${cls}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px"><img src="plates/${f}.svg" alt="" style="width:${vb * s}px;height:${vb * s}px;left:${d / 2 - cx * s}px;top:${d / 2 - cy * s}px"></div>`);
 };
 const glyph = (f, x, y, d, gw, gh) => el(`<div class="logo" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;background:#fff;box-shadow:0 8px 20px rgba(193,196,214,.45)"><img src="plates/${f}.svg" alt="" style="width:${gw}px;height:${gh}px;left:${(d - gw) / 2}px;top:${(d - gh) / 2}px"></div>`);
-logo('mailchimp', 290, 462, 96);
-logo('xero', 214, 362, 80);
-logo('quickbooks', 364, 330, 80);
-logo('trello', 420, 440, 56);
-glyph('slack', 196, 506, 52, 26, 26);
-glyph('ga4', 394, 548, 48, 20, 22);
-el(`<span class="tag" style="left:${W[0]}px;top:${W[1] - 222}px">Integrations</span>`);
-ribbon(`M 516 ${H[1]} L ${H[0] - 76} ${H[1]}`, 'r-int');
+logo('xero', 150, 400, 80);
+logo('quickbooks', 262, 350, 80);
+logo('mailchimp', 230, 488, 96);
+logo('trello', 360, 440, 56);
+glyph('slack', 124, 512, 44, 22, 22);
+glyph('ga4', 350, 534, 40, 16, 18);
+ribbon(`M ${D[0] + 190} ${H[1]} L ${H[0] - 60} ${H[1]}`, 'r-int', .5);
+chev(540, H[1], 0);
 
-// ── business model (top) ──
-el(`<div class="node tile" style="left:${H[0]}px;top:148px">${icon('model', 'g-acc')}Business model</div>`);
-ribbon(`M ${H[0]} 226 L ${H[0]} ${H[1] - 76}`, 'r-acc');
+// ── business model (top): three lanes merge into one ──
+const BT = 128;
+dashed(H[0] - 98, BT - 98, 196, 196);
+el(`<div class="node tile" style="left:${H[0]}px;top:${BT}px">${icon('model', 'g-acc')}Business model</div>`);
+for (const dx of [-40, 0, 40]) ribbon(`M ${H[0] + dx} ${BT + 74} C ${H[0] + dx} 290, ${H[0]} 300, ${H[0]} 360 L ${H[0]} ${H[1] - 60}`, 'r-acc', .3);
+for (const dx of [-40, 0, 40]) chev(H[0] + dx, BT + 112, 90);
 
-// ── finances (bottom) ──
-const F = [[452, 'info', 'Financial info'], [644, 'platforms', 'Financial platforms'], [836, 'capital', 'Working capital']];
-for (const [x, k, t] of F) el(`<div class="node tile${x > 752 ? ' pending' : ''}" style="left:${x}px;top:748px">${icon(k, 'g-fin')}${t.replace(' ', '<br>')}</div>`);
-ribbon(`M 452 670 C 452 580, ${H[0] - 30} 600, ${H[0] - 40} ${H[1] + 64}`, 'r-fin');
-ribbon(`M ${H[0]} 670 L ${H[0]} ${H[1] + 76}`, 'r-fin');
-ribbon(`M 836 670 C 836 580, ${H[0] + 30} 600, ${H[0] + 40} ${H[1] + 64}`, 'r-fin', 'pend');
+// ── finances (bottom): three tiles, lanes curve up into the hub ──
+const FT = 760;
+dashed(H[0] - 296, FT - 98, 592, 196);
+const F = [[H[0] - 196, 'info', 'Financial info'], [H[0], 'platforms', 'Financial platforms'], [H[0] + 196, 'capital', 'Working capital']];
+for (const [x, k, t] of F) el(`<div class="node tile${x > 752 ? ' pending' : ''}" style="left:${x}px;top:${FT}px">${icon(k, 'g-fin')}${t.replace(' ', '<br>')}</div>`);
+ribbon(`M ${H[0] - 196} ${FT - 74} C ${H[0] - 196} 600, ${H[0] - 20} 600, ${H[0] - 16} ${H[1] + 60}`, 'r-fin', .36);
+ribbon(`M ${H[0]} ${FT - 74} L ${H[0]} ${H[1] + 60}`, 'r-fin', .36);
+ribbon(`M ${H[0] + 196} ${FT - 74} C ${H[0] + 196} 600, ${H[0] + 20} 600, ${H[0] + 16} ${H[1] + 60}`, 'r-fin', .22);
+for (const dx of [-196, 0]) chev(H[0] + dx, FT - 104, -90);
+chev(H[0] + 196, FT - 104, -90, .6);
 
-// ── store (right, not read yet) ──
-const S1 = 300, S2 = 604;
-el(`<div class="node pill pending" style="left:968px;top:${S1}px">${icon('journey', 'g-sal', 52)}Customer journey</div>`);
-el(`<div class="node pill pending" style="left:968px;top:${S2}px">${icon('chain', 'g-ops', 52)}Supply chain</div>`);
-logo('shopify', 1176, S1, 112, 'pending');
-logo('woo', 1176, S2, 112, 'pending');
-ribbon(`M 1118 ${S1} L 1080 ${S1}`, 'r-sal', 'pend');
-ribbon(`M 1118 ${S2} L 1080 ${S2}`, 'r-ops', 'pend');
-ribbon(`M 856 ${S1} C 770 ${S1}, 760 ${H[1] - 40}, ${H[0] + 70} ${H[1] - 26}`, 'r-sal', 'pend');
-ribbon(`M 856 ${S2} C 770 ${S2}, 760 ${H[1] + 40}, ${H[0] + 70} ${H[1] + 26}`, 'r-ops', 'pend');
-rib.querySelectorAll('.pend').forEach(p => p.setAttribute('opacity', p.getAttribute('opacity') * .45));
+// ── store (right, not read yet): Shopify → Customer journey, WooCommerce → Supply chain, fork into the hub ──
+const S1 = 352, S2 = 552, PX = 966, LX = 1190;
+dashed(PX - 140, S1 - 96, 1272 - (PX - 140), S2 - S1 + 192, .7);
+ribbon(`M ${H[0] + 60} ${H[1]} C ${H[0] + 140} ${H[1]}, ${H[0] + 140} ${S1}, ${PX - 120} ${S1}`, 'r-sal', .26);
+ribbon(`M ${H[0] + 60} ${H[1]} C ${H[0] + 140} ${H[1]}, ${H[0] + 140} ${S2}, ${PX - 120} ${S2}`, 'r-ops', .26);
+ribbon(`M ${LX - 50} ${S1} L ${PX + 100} ${S1}`, 'r-sal', .3);
+ribbon(`M ${LX - 50} ${S2} L ${PX + 100} ${S2}`, 'r-ops', .3);
+for (const y of [S1, S2]) { chev(PX - 150, y, 180, .8); chev(LX - 74, y, 180, .8); }
+el(`<div class="node pill pill-f pending" style="left:${PX}px;top:${S1}px;background:linear-gradient(135deg, #fbd3b0, #f78a57 40%, #e35bc0 75%, #e88ae4)">${icon('journey', 'w', 52)}Customer journey</div>`);
+el(`<div class="node pill pill-f pending" style="left:${PX}px;top:${S2}px;background:linear-gradient(135deg, #6fa2f2, #9a86f6 55%, #dca9f0)">${icon('chain', 'w', 52)}Supply chain</div>`);
+el(`<div class="node pending" style="left:${PX}px;top:${(S1 + S2) / 2}px;font-size:15px;color:#8a8f99">Store data</div>`);
+logo('shopify', LX, S1, 100, 'pending');
+logo('woo', LX, S2, 100, 'pending');
 
 // ── hub ──
 el(`<div class="abs plate" style="left:${H[0] - 70}px;top:${H[1] - 70}px;width:140px;height:140px"><img src="../honu-video/plates/o_hub.png" alt=""></div>`);
