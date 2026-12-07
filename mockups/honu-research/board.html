@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Honu · research</title>
+<!-- Honu case, Input slot 2. 2000×1250, Honu v2 style. Render: node mockups/honu-research/render.mjs -->
+<style>
+  @font-face { font-family: 'Urbanist'; font-weight: 100 900; font-style: normal; font-display: block;
+    src: url('../honu-video/fonts/urbanist-latin-wght-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 1250px; overflow: hidden; }
+  body { position: relative; background: #e9ecf1; font-family: 'Urbanist', sans-serif; color: #1c1c1e;
+    -webkit-font-smoothing: antialiased; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(120px); }
+
+  h1 { position: absolute; left: 120px; top: 132px; font-size: 104px; line-height: 1; font-weight: 600; letter-spacing: -2px; }
+
+  .cards { position: absolute; left: 120px; top: 312px; display: flex; gap: 40px; }
+  .card { position: relative; width: 560px; height: 720px; padding: 40px; border-radius: 48px; background: #fff;
+    box-shadow: 0 24px 60px rgba(36,48,80,.07), 0 4px 12px rgba(36,48,80,.03); display: flex; flex-direction: column; }
+  .tag { align-self: flex-start; height: 44px; padding: 0 20px; border-radius: 22px; line-height: 44px; font-size: 20px; font-weight: 500;
+    background: #eef0f3; color: #5b6170; box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), inset 0 2px 2px #fff; }
+  .tag b { font-weight: 600; color: #1c1c1e; margin-right: 8px; }
+  .big { margin-top: 32px; display: flex; align-items: baseline; gap: 14px; }
+  .big .n { font-size: 112px; line-height: .9; font-weight: 400; letter-spacing: -3px; }
+  .big .u { font-size: 32px; font-weight: 500; }
+  .sub { margin-top: 12px; font-size: 24px; line-height: 1.4; color: #8a8f99; }
+  .well { position: relative; margin-top: 28px; height: 280px; border-radius: 32px; background: #f2f3f5; overflow: hidden; }
+  .find { margin-top: auto; min-height: 73px; font-size: 26px; line-height: 1.4; font-weight: 500; }
+  .find span { color: #8a8f99; font-weight: 400; }
+
+  /* 1 · categories */
+  .cats { position: absolute; inset: 28px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 12px; }
+  .cat { height: 56px; padding: 0 10px 0 22px; border-radius: 28px; background: #fff; display: flex; align-items: center; gap: 12px;
+    font-size: 21px; font-weight: 500; box-shadow: 0 6px 14px rgba(36,48,80,.05); }
+  .cat i { font-style: normal; min-width: 36px; height: 36px; border-radius: 18px; background: #f0f1f4; text-align: center; line-height: 36px;
+    font-size: 18px; color: #5b6170; }
+  .cat.hot i { background: linear-gradient(180deg, #7db6ff, #3f7ff3); color: #fff; }
+
+  /* 2 · connect */
+  .src { position: absolute; left: 28px; width: 232px; height: 64px; border-radius: 32px; background: #fff; display: flex; align-items: center;
+    gap: 12px; padding-left: 12px; font-size: 21px; font-weight: 500; box-shadow: 0 6px 14px rgba(36,48,80,.05); }
+  .src s { text-decoration: none; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; color: #5b6170; background: #eef0f3; font-size: 18px; font-weight: 700; }
+  .hub { position: absolute; right: 40px; top: 60px; width: 136px; height: 136px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 14px rgba(255,255,255,.55), 0 16px 32px rgba(36,48,80,.10); display: grid; place-items: center; }
+  .hub img { width: 64px; height: 64px; }
+  .gap { position: absolute; right: 24px; bottom: 22px; height: 40px; padding: 0 16px; border-radius: 20px; background: #fff; font-size: 18px;
+    line-height: 40px; color: #5b6170; box-shadow: 0 6px 14px rgba(36,48,80,.05); }
+  .gap::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: 10px; vertical-align: 1px;
+    background: linear-gradient(135deg, #fbd3b0, #f78a57 40%, #e35bc0); }
+
+  /* 3 · before / after */
+  .lbl { position: absolute; left: 32px; font-size: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: #9ba0a9; font-weight: 600; }
+  .prob { position: absolute; left: 32px; top: 56px; width: 432px; height: 72px; border-radius: 36px; background: #fff; display: flex; align-items: center;
+    gap: 14px; padding: 0 24px; font-size: 22px; box-shadow: 0 6px 14px rgba(36,48,80,.05); }
+  .prob .dot { width: 12px; height: 12px; border-radius: 6px; background: linear-gradient(135deg, #6fa2f2, #9a86f6, #dca9f0); }
+  .prob .v { margin-left: auto; font-size: 30px; }
+  .prob .q { width: 32px; height: 32px; border-radius: 16px; border: 2px dashed #c9ccd3; color: #a3a7b0; font-size: 18px; text-align: center; line-height: 28px; font-weight: 700; }
+  .sug { position: absolute; left: 32px; top: 172px; width: 432px; height: 88px; border-radius: 44px; padding: 3px;
+    background: linear-gradient(90deg, #d6e3ff, #f7d2ea 55%, #d4efe4); box-shadow: 0 16px 30px rgba(36,48,80,.10); }
+  .sug div { width: 100%; height: 100%; border-radius: 42px; background: #fff; display: flex; align-items: center; gap: 16px; padding: 0 20px 0 14px; }
+  .sug svg { flex: none; }
+  .sug p { font-size: 23px; line-height: 1.2; }
+  .sug p span { display: block; font-size: 18px; color: #8a8f99; }
+
+  /* loop between 2 and 3 */
+  .loop { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .pace { position: absolute; left: 1220px; top: 1094px; transform: translateX(-50%); height: 52px; padding: 0 24px; border-radius: 26px;
+    background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 8px 20px rgba(36,48,80,.08);
+    font-size: 21px; line-height: 52px; white-space: nowrap; color: #5b6170; }
+  .pace b { font-weight: 600; color: #1c1c1e; }
+  .once { position: absolute; left: 400px; top: 1094px; transform: translateX(-50%); height: 52px; line-height: 52px; font-size: 21px; color: #8a8f99; }
+</style>
+</head>
+<body>
+<div class="blob" style="left:-260px;top:-300px;width:900px;height:760px;background:#c9dcff;opacity:.75"></div>
+<div class="blob" style="left:1480px;top:860px;width:760px;height:620px;background:#f7c7d8;opacity:.55"></div>
+<div class="blob" style="left:1200px;top:-280px;width:700px;height:520px;background:#d6f0e4;opacity:.6"></div>
+
+<h1>How research ran</h1>
+
+<div class="cards">
+  <!-- 1 · benchmark -->
+  <section class="card">
+    <div class="tag"><b>01</b>Benchmark</div>
+    <div class="big"><span class="n">18</span><span class="u">tools</span></div>
+    <p class="sub">in seven categories, before the first sprint</p>
+    <div class="well">
+      <div class="cats">
+        <div class="cat hot">Finance planning <i>6</i></div>
+        <div class="cat">Commerce AI <i>3</i></div>
+        <div class="cat">Finance AI <i>2</i></div>
+        <div class="cat">Analytics <i>2</i></div>
+        <div class="cat">Automation <i>2</i></div>
+        <div class="cat">Strategy &amp; ops <i>2</i></div>
+        <div class="cat">Banking <i>1</i></div>
+      </div>
+    </div>
+    <p class="find">Most showed numbers. <span>Few said what to do with them.</span></p>
+  </section>
+
+  <!-- 2 · interviews -->
+  <section class="card">
+    <div class="tag"><b>02</b>Interviews</div>
+    <div class="big"><span class="n">23</span><span class="u">interviews</span></div>
+    <p class="sub">with e-commerce store owners</p>
+    <div class="well">
+      <svg class="loop" width="472" height="300" viewBox="0 0 472 300">
+        <defs><linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#c3c8d2"/><stop offset="1" stop-color="#7db6ff"/></linearGradient></defs>
+        <path d="M262 98 C 300 98, 286 128, 316 128" fill="none" stroke="url(#ln)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+        <path d="M262 168 C 300 168, 286 128, 316 128" fill="none" stroke="url(#ln)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+      </svg>
+      <div class="src" style="top:66px"><s>S</s>Shopify</div>
+      <div class="src" style="top:136px"><s>W</s>WooCommerce</div>
+      <div class="hub"><img src="../honu-video/plates/o_logo.png" alt=""></div>
+      <div class="gap">asks only for the gaps</div>
+    </div>
+    <p class="find">Owners won’t set up tools by hand. <span>So most data comes through the store’s API.</span></p>
+  </section>
+
+  <!-- 3 · moderated tests -->
+  <section class="card">
+    <div class="tag"><b>03</b>Moderated tests</div>
+    <div class="big"><span class="n">2</span><span class="u">weeks a loop</span></div>
+    <p class="sub">on the live product, with store owners</p>
+    <div class="well">
+      <p class="lbl" style="top:26px">Early builds</p>
+      <div class="prob"><span class="dot"></span>Stock-outs<span class="v">3</span><span class="q">?</span></div>
+      <p class="lbl" style="top:140px">After the tests</p>
+      <div class="sug"><div>
+        <svg width="56" height="56" viewBox="0 0 56 56"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient></defs>
+          <circle cx="28" cy="28" r="28" fill="url(#sg)"/><path d="M28 19 C 29 25, 31 27, 37 28 C 31 29, 29 31, 28 37 C 27 31, 25 29, 19 28 C 25 27, 27 25, 28 19 Z" fill="#fff"/></svg>
+        <p>Reorder 3 best-sellers<span>Sales lost to stock-outs</span></p>
+      </div></div>
+    </div>
+    <p class="find">A problem without a fix didn’t help. <span>So every problem got a suggestion.</span></p>
+  </section>
+</div>
+
+<!-- loop: card 3 back to card 2 -->
+<svg class="loop" width="2000" height="1250" viewBox="0 0 2000 1250">
+  <defs>
+    <linearGradient id="lp" x1="1" x2="0"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient>
+    <marker id="ah" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1 1 L 10 6 L 1 11" fill="none" stroke="#3f7ff3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <path d="M1600 1044 C 1600 1120, 1560 1120, 1430 1120" fill="none" stroke="url(#lp)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M1010 1120 C 880 1120, 840 1120, 840 1050" fill="none" stroke="url(#lp)" stroke-width="3" stroke-linecap="round" marker-end="url(#ah)"/>
+</svg>
+<div class="pace"><b>Every two weeks</b> · hypothesis, build, test, change</div>
+</body>
+</html>
