@@ -94,7 +94,7 @@ S(frame, { x: FX, y: FY + 70, scale: SCALE * .97, opacity: 0, transformOrigin: '
 
 // ── timeline ──
 const tl = gsap.timeline({ paused: true });
-const T = { intro: 0, toK: 4.55, hover: 8.0, click: 8.75, toO: 11.75, out: 14.6, end: 15.3 };
+const T = { intro: 0, toK: 4.55, hover: 8.0, click: 8.75, details: 9.75, toO: 12.7, out: 15.55, end: 16.25 };
 
 // intro: frame rises, chrome, card
 tl.to(frame, { y: FY, scale: SCALE, opacity: 1, duration: 1.0, ease: E.out }, .05);
@@ -170,14 +170,16 @@ move(T.toK + .35, 760, 300, 1.4);
 // hover one KPI segment
 move(T.hover - .8, 708, 438, .8);
 tl.to(st, { hover: 1, duration: .45, ease: E.ui }, T.hover);
-// click: popover by the segment, side panel swaps to this KPI
+// click a segment: its popover; click "See details": the side panel swaps to this KPI
 click(T.click);
 tl.fromTo(pop, { y: 10, scale: .92 }, { y: 0, scale: 1, opacity: 1, duration: .55, ease: E.pop }, T.click + .05);
-tl.to(side, { x: 50, opacity: 0, duration: .3, ease: E.in, stagger: .04 }, T.click + .05);
-detail.forEach((d, i) => tl.fromTo(d, { x: 70 }, { x: 0, opacity: 1, duration: .9, ease: E.out }, T.click + .5 + i * .12));
-tl.set(side, { x: 0 }, T.click + .7);
-move(T.click + .8, 1150, 640, 1.3);
-tl.to(pop, { y: 6, opacity: 0, duration: .3, ease: E.in }, T.toO - 1.1);
+move(T.click + .35, 478, 399, .6);
+click(T.details);
+tl.to(pop, { scale: .96, opacity: 0, duration: .3, ease: E.in }, T.details + .12);
+tl.to(side, { x: 50, opacity: 0, duration: .3, ease: E.in, stagger: .04 }, T.details + .05);
+detail.forEach((d, i) => tl.fromTo(d, { x: 70 }, { x: 0, opacity: 1, duration: .9, ease: E.out }, T.details + .45 + i * .12));
+tl.set(side, { x: 0 }, T.details + .7);
+move(T.details + .6, 1150, 640, 1.3);
 tl.to(st, { hover: 0, duration: .35, ease: E.ui }, T.toO - 1.1);
 // → back to Overview
 move(T.toO - 1.0, 504, 52);
