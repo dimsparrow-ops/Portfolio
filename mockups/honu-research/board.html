@@ -65,8 +65,8 @@
 
   /* loop between 2 and 3 */
   .loop { position: absolute; left: 0; top: 0; pointer-events: none; }
-  .pace { position: absolute; left: 1220px; top: 1094px; transform: translateX(-50%); height: 52px; padding: 0 24px; border-radius: 26px;
-    background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 8px 20px rgba(36,48,80,.08);
+  .pace { position: absolute; left: 1600px; top: 1074px; transform: translateX(-50%); height: 52px; padding: 0 24px; border-radius: 26px;
+    background: rgba(255,255,255,.94); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 8px 20px rgba(36,48,80,.08);
     font-size: 21px; line-height: 52px; white-space: nowrap; color: #5b6170; }
   .pace b { font-weight: 600; color: #1c1c1e; }
   .once { position: absolute; left: 400px; top: 1094px; transform: translateX(-50%); height: 52px; line-height: 52px; font-size: 21px; color: #8a8f99; }
@@ -80,28 +80,9 @@
 <h1>How research ran</h1>
 
 <div class="cards">
-  <!-- 1 · benchmark -->
-  <section class="card">
-    <div class="tag"><b>01</b>Benchmark</div>
-    <div class="big"><span class="n">18</span><span class="u">tools</span></div>
-    <p class="sub">in seven categories, before the first sprint</p>
-    <div class="well">
-      <div class="cats">
-        <div class="cat hot">Finance planning <i>6</i></div>
-        <div class="cat">Commerce AI <i>3</i></div>
-        <div class="cat">Finance AI <i>2</i></div>
-        <div class="cat">Analytics <i>2</i></div>
-        <div class="cat">Automation <i>2</i></div>
-        <div class="cat">Strategy &amp; ops <i>2</i></div>
-        <div class="cat">Banking <i>1</i></div>
-      </div>
-    </div>
-    <p class="find">Most showed numbers. <span>Few said what to do with them.</span></p>
-  </section>
-
   <!-- 2 · interviews -->
   <section class="card">
-    <div class="tag"><b>02</b>Interviews</div>
+    <div class="tag">Interviews</div>
     <div class="big"><span class="n">23</span><span class="u">interviews</span></div>
     <p class="sub">with e-commerce store owners</p>
     <div class="well">
@@ -118,9 +99,28 @@
     <p class="find">Owners won’t set up tools by hand. <span>So most data comes through the store’s API.</span></p>
   </section>
 
+  <!-- 1 · benchmark -->
+  <section class="card">
+    <div class="tag">Benchmark</div>
+    <div class="big"><span class="n">18</span><span class="u">tools</span></div>
+    <p class="sub">in seven categories</p>
+    <div class="well">
+      <div class="cats">
+        <div class="cat hot">Finance planning <i>6</i></div>
+        <div class="cat">Commerce AI <i>3</i></div>
+        <div class="cat">Finance AI <i>2</i></div>
+        <div class="cat">Analytics <i>2</i></div>
+        <div class="cat">Automation <i>2</i></div>
+        <div class="cat">Strategy &amp; ops <i>2</i></div>
+        <div class="cat">Banking <i>1</i></div>
+      </div>
+    </div>
+    <p class="find">Most showed numbers. <span>Few said what to do with them.</span></p>
+  </section>
+
   <!-- 3 · moderated tests -->
   <section class="card">
-    <div class="tag"><b>03</b>Moderated tests</div>
+    <div class="tag">Moderated tests</div>
     <div class="big"><span class="n">2</span><span class="u">weeks a loop</span></div>
     <p class="sub">on the live product, with store owners</p>
     <div class="well">
@@ -144,9 +144,10 @@
     <marker id="ah" viewBox="0 0 12 12" refX="6" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
       <path d="M1 1 L 10 6 L 1 11" fill="none" stroke="#3f7ff3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></marker>
   </defs>
-  <path d="M1600 1044 C 1600 1120, 1560 1120, 1430 1120" fill="none" stroke="url(#lp)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M1010 1120 C 880 1120, 840 1120, 840 1050" fill="none" stroke="url(#lp)" stroke-width="3" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M1840 1044 C 1840 1100, 1830 1100, 1780 1100 L 1420 1100 C 1370 1100, 1360 1100, 1360 1052" fill="none" stroke="url(#lp)" stroke-width="3" stroke-linecap="round" marker-end="url(#ah)"/>
+  <path d="M160 1052 L 160 1100 L 1240 1100 L 1240 1052" fill="none" stroke="#c3c8d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div class="pace"><b>Every two weeks</b> · hypothesis, build, test, change</div>
+<div class="pace" style="left:700px"><b>Before the first sprint</b> · side by side</div>
+<div class="pace"><b>Every two weeks</b> · build, test, change</div>
 </body>
 </html>
