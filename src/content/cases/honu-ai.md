@@ -10,7 +10,7 @@ product: "B2B SaaS · E-commerce analytics"
 role: "Senior product designer"
 mine: "Research and design end to end, from the first interviews to the UI that shipped sprint by sprint."
 summary: "An advisor for Shopify and WooCommerce stores: it spots problems and opportunities and turns them into a plan."
-cover: "/work/honu-ai/cover.svg"
+cover: "/work/honu-ai/cover.webp"
 hue: 175
 metrics:
   - { value: "$3.2M", label: "Raised by Honu to date", note: "Tracxn · pre-seed raised on this product" }
