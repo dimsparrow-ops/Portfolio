@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Honu · financing options v2</title>
+<!-- Honu case, Outcomes slot "Financing options". v2 restyle of Figma 2108:59477.
+     Same stage as the plan: 2000×1250, screen 1440×1024 at ×1.1. Demo data only; lenders are neutral marks, no real banks.
+     Render: node mockups/honu-financing/render.mjs -->
+<style>
+  @font-face { font-family: 'Urbanist'; font-weight: 100 900; font-style: normal; font-display: block;
+    src: url('../honu-video/fonts/urbanist-latin-wght-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 1250px; overflow: hidden; background: #e9ecf1; }
+  #stage { position: relative; width: 2000px; height: 1250px; overflow: hidden; background: #e9ecf1;
+    font-family: 'Urbanist', sans-serif; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
+  .blob { position: absolute; border-radius: 50%; }
+  #frame { position: absolute; left: 280px; top: 113px; width: 1440px; height: 1024px; transform: scale(1.1); transform-origin: 50% 50%; }
+  #glass { position: absolute; inset: -14px; border-radius: 50px; background: rgba(255,255,255,.38);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), 0 40px 120px rgba(36,48,80,.16), 0 8px 24px rgba(36,48,80,.06); }
+  #screen { position: absolute; inset: 0; border-radius: 36px; overflow: hidden; background: #f0f0f1; box-shadow: 0 0 0 1px rgba(255,255,255,.9); }
+  .abs { position: absolute; }
+  .plate img { display: block; width: 100%; height: 100%; }
+  .card { position: absolute; background: #fff; border-radius: 40px; box-shadow: 0 16px 40px rgba(0,0,0,.04); }
+  .g-fin { background: linear-gradient(135deg, #a6e37c, #7fd5b2 45%, #6ca9f0); }
+  .g-sal { background: linear-gradient(135deg, #fbd3b0, #f78a57 40%, #e35bc0 75%, #e88ae4); }
+  .g-ops { background: linear-gradient(135deg, #6fa2f2, #9a86f6 55%, #dca9f0); }
+  .g-acc { background: linear-gradient(180deg, #7db6ff, #3f7ff3); }
+
+  .top { position: absolute; left: 128px; top: 22px; height: 56px; display: flex; align-items: center; gap: 14px; }
+  .top h1 { font-size: 30px; font-weight: 600; letter-spacing: -.3px; }
+  .goal { height: 36px; padding: 0 14px; border-radius: 18px; background: #fff; font-size: 15px; color: #5b6170; line-height: 36px;
+    box-shadow: 0 6px 14px rgba(0,0,0,.04); }
+
+  .hd { position: absolute; left: 28px; right: 28px; top: 26px; display: flex; align-items: center; gap: 12px; }
+  .hd h2 { font-size: 22px; font-weight: 600; }
+  .hd p { font-size: 15px; color: #8a8f99; }
+  .lg { margin-left: auto; display: flex; gap: 18px; font-size: 14px; color: #5b6170; }
+  .lg span { display: flex; align-items: center; gap: 8px; }
+  .lg i { width: 22px; height: 4px; border-radius: 2px; }
+  .sub { position: absolute; left: 28px; top: 58px; font-size: 15px; color: #8a8f99; }
+
+  /* offers */
+  .offers { position: absolute; left: 16px; right: 16px; top: 96px; display: flex; flex-direction: column; gap: 10px; }
+  .of { position: relative; border-radius: 28px; background: #f7f7f8; padding: 20px 20px 18px 88px; }
+  .of .mk { position: absolute; left: 18px; top: 18px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.45), 0 8px 16px rgba(36,48,80,.12); }
+  .of h3 { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 500; letter-spacing: -.2px; }
+  .of .ty { height: 26px; padding: 0 10px; border-radius: 13px; background: #fff; font-size: 12px; font-weight: 600; letter-spacing: .6px;
+    text-transform: uppercase; color: #5b6170; line-height: 26px; }
+  .of .who { margin-top: 2px; font-size: 14px; color: #8a8f99; }
+  .terms { margin-top: 14px; display: flex; gap: 40px; align-items: flex-end; }
+  .terms div { font-size: 14px; color: #8a8f99; white-space: nowrap; }
+  .terms div b { display: block; margin-top: 2px; font-size: 19px; color: #1c1c1e; font-weight: 600; }
+  .acts { margin-left: auto; display: flex; gap: 8px; white-space: nowrap; }
+  .b { height: 44px; padding: 0 20px; border-radius: 22px; font-size: 16px; font-weight: 600; line-height: 44px; }
+  .b.ghost { background: #fff; color: #1c1c1e; box-shadow: 0 4px 10px rgba(0,0,0,.05); }
+  .b.pri { color: #fff; box-shadow: 0 10px 20px rgba(63,127,243,.25); }
+  .of.on { background: linear-gradient(135deg, #7db6ff, #3f7ff3); color: #fff; box-shadow: 0 18px 36px rgba(63,127,243,.28); }
+  .of.on .ty { background: rgba(255,255,255,.22); color: #fff; }
+  .of.on .who, .of.on .terms div { color: rgba(255,255,255,.75); }
+  .of.on .terms div b { color: #fff; }
+  .of.on .mk { background: #fff; }
+  .sim { margin-left: 10px; vertical-align: 1px; color: #fff; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border-radius: 13px; background: rgba(255,255,255,.22);
+    font-size: 13px; font-weight: 600; }
+  .sim::before { content: ''; width: 8px; height: 8px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.3); }
+  .lock { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 16px; background: #fff;
+    font-size: 14px; color: #5b6170; box-shadow: 0 4px 10px rgba(0,0,0,.04); }
+  .lock b { color: #1c1c1e; font-weight: 600; }
+  .locked h3, .locked .terms div b { color: #5b6170; }
+  .locked .mk { filter: grayscale(.6) opacity(.75); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="left:-260px;top:-320px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(127,213,178,.42), rgba(255,255,255,0) 70%)"></div>
+  <div class="blob" style="left:1250px;top:-420px;width:1150px;height:1150px;background:radial-gradient(circle, rgba(108,169,240,.34), rgba(255,255,255,0) 70%)"></div>
+  <div class="blob" style="left:1300px;top:640px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(220,169,240,.40), rgba(255,255,255,0) 70%)"></div>
+  <div class="blob" style="left:-300px;top:700px;width:1000px;height:1000px;background:radial-gradient(circle, rgba(251,211,176,.42), rgba(255,255,255,0) 70%)"></div>
+
+  <div id="frame">
+    <div id="glass"></div>
+    <div id="screen">
+      <div class="abs plate" style="left:-16px;top:0;width:168px;height:1056px"><img src="plates/nav.png" alt=""></div>
+      <div class="abs plate" style="left:1358px;top:18px;width:68px;height:68px"><img src="../honu-video/plates/avatar.png" alt=""></div>
+
+      <div class="top"><h1>Financing options</h1><span class="goal">For the goal · Double revenue in 9 months</span></div>
+
+      <!-- forecast -->
+      <div class="card" style="left:128px;top:96px;width:840px;height:400px">
+        <div class="hd"><h2>Revenue forecast</h2>
+          <div class="lg"><span><i style="background:#c3c8d2"></i>Without financing</span><span><i style="background:linear-gradient(90deg,#7db6ff,#3f7ff3)"></i>With the £60k loan</span></div></div>
+        <p class="sub">Monthly revenue, simulated</p>
+        <svg id="fc" class="abs" style="left:0;top:96px" width="840" height="290" viewBox="0 0 840 290"></svg>
+      </div>
+
+      <!-- radar -->
+      <div class="card" style="left:984px;top:96px;width:432px;height:400px">
+        <div class="hd"><h2>KPIs</h2>
+          <div class="lg" style="flex-direction:column;gap:4px;align-items:flex-end"><span><i style="background:#c3c8d2"></i>Now</span><span><i style="background:linear-gradient(90deg,#a6e37c,#6ca9f0)"></i>With the loan</span></div></div>
+        <svg id="rd" class="abs" style="left:0;top:76px" width="432" height="316" viewBox="0 0 432 316"></svg>
+      </div>
+
+      <!-- eligible now -->
+      <div class="card" style="left:128px;top:512px;width:636px;height:496px">
+        <div class="hd"><h2>Eligible now</h2></div>
+        <p class="sub" style="top:58px">Offers the business qualifies for today</p>
+        <div class="offers">
+          <div class="of on">
+            <span class="mk"><svg width="26" height="26" viewBox="0 0 26 26"><defs><linearGradient id="la" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd5b2"/><stop offset="1" stop-color="#6ca9f0"/></linearGradient></defs>
+              <path d="M3 10 L13 4 L23 10 Z" fill="url(#la)"/><rect x="5" y="12" width="3" height="8" rx="1" fill="url(#la)"/><rect x="11.5" y="12" width="3" height="8" rx="1" fill="url(#la)"/><rect x="18" y="12" width="3" height="8" rx="1" fill="url(#la)"/><rect x="3" y="21" width="20" height="2.5" rx="1" fill="url(#la)"/></svg></span>
+            <h3>Borrow up to £60,000 <span class="ty">Unsecured loan</span></h3>
+            <p class="who">Lender A <span class="sim">Simulated on the forecast</span></p>
+            <div class="terms"><div>Term<b>up to 5 years</b></div><div>APR<b>up to 7%</b></div>
+              <span class="acts"><span class="b ghost">Cancel simulation</span></span></div>
+          </div>
+          <div class="of">
+            <span class="mk g-ops"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="6" width="20" height="14" rx="3"/><path d="M3 11h20M7 16h5" stroke-linecap="round"/></svg></span>
+            <h3>Credit limit up to £4,500 <span class="ty">Credit card</span></h3>
+            <p class="who">Lender B</p>
+            <div class="terms"><div>APR<b>up to 3.5%</b></div>
+              <span class="acts"><span class="b ghost">Simulate</span><span class="b pri g-acc">Apply</span></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- upcoming -->
+      <div class="card" style="left:780px;top:512px;width:636px;height:496px">
+        <div class="hd"><h2>Unlocks next</h2></div>
+        <p class="sub" style="top:58px">Offers that open up as the plan moves</p>
+        <div class="offers">
+          <div class="of locked">
+            <span class="mk g-fin"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 10 L13 4 L23 10 Z" fill="#fff"/><rect x="5" y="12" width="3" height="8" rx="1" fill="#fff"/><rect x="11.5" y="12" width="3" height="8" rx="1" fill="#fff"/><rect x="18" y="12" width="3" height="8" rx="1" fill="#fff"/><rect x="3" y="21" width="20" height="2.5" rx="1" fill="#fff"/></svg></span>
+            <h3>Borrow up to £80,000 <span class="ty">Unsecured loan</span></h3>
+            <p class="who">Lender A</p>
+            <div class="terms"><div>Term<b>up to 5 years</b></div><div>APR<b>up to 7%</b></div></div>
+            <span class="lock"><svg width="14" height="16" viewBox="0 0 14 16"><rect x="1" y="7" width="12" height="8" rx="2" fill="#a3a7b0"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#a3a7b0" stroke-width="2"/></svg>Unlocks when revenue is <b>up 5%</b></span>
+          </div>
+          <div class="of locked">
+            <span class="mk g-ops"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="6" width="20" height="14" rx="3"/><path d="M3 11h20M7 16h5" stroke-linecap="round"/></svg></span>
+            <h3>Credit limit up to £5,500 <span class="ty">Credit card</span></h3>
+            <p class="who">Lender B</p>
+            <div class="terms"><div>APR<b>up to 3.5%</b></div></div>
+            <span class="lock"><svg width="14" height="16" viewBox="0 0 14 16"><rect x="1" y="7" width="12" height="8" rx="2" fill="#a3a7b0"/><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#a3a7b0" stroke-width="2"/></svg>Unlocks when revenue is <b>up 5%</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── forecast (demo): Jul → Nov, £k a month; goal £80k by Nov (as in the plan)
+const M = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov'], base = [60, 62, 64, 66, 68], loan = [60, 64, 70, 75, 81];
+const fc = document.getElementById('fc');
+const X0 = 84, X1 = 800, Y0 = 236, Y1 = 20, lo = 50, hi = 85;
+const xs = i => X0 + i * (X1 - X0) / (M.length - 1), ys = v => Y0 - (v - lo) / (hi - lo) * (Y0 - Y1);
+const curve = a => { // catmull-rom → bezier
+  const p = a.map((v, i) => [xs(i), ys(v)]); let d = `M${p[0][0]} ${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) { const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`; }
+  return d; };
+let g = `<defs><linearGradient id="fl" gradientUnits="userSpaceOnUse" x1="${X0}" x2="${X1}" y1="0" y2="0"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient>
+  <linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7db6ff" stop-opacity=".22"/><stop offset="1" stop-color="#7db6ff" stop-opacity="0"/></linearGradient></defs>`;
+for (const v of [50, 60, 70, 80]) g += `<line x1="${X0}" x2="${X1}" y1="${ys(v)}" y2="${ys(v)}" stroke="#f0f1f3" stroke-width="1.5"/><text x="${X0 - 18}" y="${ys(v) + 5}" text-anchor="end" font-size="14" fill="#a3a7b0">£${v}k</text>`;
+M.forEach((m, i) => g += `<text x="${xs(i)}" y="${Y0 + 34}" text-anchor="middle" font-size="14" fill="${i ? '#a3a7b0' : '#1c1c1e'}" font-weight="${i ? 400 : 600}">${i ? m : 'Now'}</text>`);
+// goal line
+g += `<line x1="${X0}" x2="${X1}" y1="${ys(80)}" y2="${ys(80)}" stroke="#9a86f6" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="${X0 + 8}" y="${ys(80) - 30}" width="104" height="26" rx="13" fill="#f1edfe"/><text x="${X0 + 60}" y="${ys(80) - 12}" text-anchor="middle" font-size="13" font-weight="600" fill="#7b62e8">Goal · £80k</text>`;
+// loan moment
+g += `<line x1="${xs(1)}" x2="${xs(1)}" y1="${Y1}" y2="${Y0}" stroke="#d5d8de" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <rect x="${xs(1) + 10}" y="${ys(52) - 13}" width="118" height="26" rx="13" fill="#eef4ff"/><text x="${xs(1) + 69}" y="${ys(52) + 5}" text-anchor="middle" font-size="13" font-weight="600" fill="#3f7ff3">£60k arrives</text>`;
+g += `<path d="${curve(loan)} L${X1} ${Y0} L${X0} ${Y0} Z" fill="url(#fa)"/>`;
+g += `<path d="${curve(base)}" fill="none" stroke="#c3c8d2" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>`;
+g += `<path d="${curve(loan)}" fill="none" stroke="url(#fl)" stroke-width="5" stroke-linecap="round"/>`;
+g += `<circle cx="${xs(4)}" cy="${ys(68)}" r="6" fill="#fff" stroke="#c3c8d2" stroke-width="3"/><text x="${xs(4) - 14}" y="${ys(68) + 26}" text-anchor="end" font-size="15" fill="#8a8f99">£68k</text>`;
+g += `<circle cx="${xs(4)}" cy="${ys(81)}" r="8" fill="#fff" stroke="#3f7ff3" stroke-width="4"/><text x="${xs(4) - 16}" y="${ys(81) - 14}" text-anchor="end" font-size="17" font-weight="600" fill="#1c1c1e">£81k</text>`;
+g += `<circle cx="${xs(0)}" cy="${ys(60)}" r="6" fill="#3f7ff3" stroke="#fff" stroke-width="3"/>`;
+fc.innerHTML = g;
+
+// ── radar (demo): now vs with the loan, 0–1
+const A = ['Revenue', 'Gross margin', 'Cash runway', 'Stock cover', 'Returning\ncustomers', 'Ad spend\nreturn'];
+const now = [.55, .5, .35, .4, .5, .45], wl = [.8, .52, .78, .72, .56, .6];
+const rd = document.getElementById('rd'), C = [216, 160], R = 104;
+const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / A.length; return [C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r]; };
+let r = `<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6e37c"/><stop offset=".5" stop-color="#7fd5b2"/><stop offset="1" stop-color="#6ca9f0"/></linearGradient></defs>`;
+for (const k of [.25, .5, .75, 1]) r += `<polygon points="${A.map((_, i) => pt(i, R * k).join(',')).join(' ')}" fill="${k === 1 ? '#f7f7f8' : 'none'}" stroke="#eceef2" stroke-width="1.5"/>`;
+A.forEach((a, i) => { const [x, y] = pt(i, R), [lx, ly] = pt(i, R + 30); r += `<line x1="${C[0]}" y1="${C[1]}" x2="${x}" y2="${y}" stroke="#eceef2" stroke-width="1.5"/>`;
+  const lines = a.split('\n'), anc = Math.abs(lx - C[0]) < 8 ? 'middle' : lx > C[0] ? 'start' : 'end';
+  lines.forEach((t, j) => r += `<text x="${lx + (anc === 'start' ? -6 : anc === 'end' ? 6 : 0)}" y="${ly + 5 + (j - (lines.length - 1) / 2) * 16}" text-anchor="${anc}" font-size="13" fill="#8a8f99">${t}</text>`); });
+const poly = v => v.map((k, i) => pt(i, R * k).join(',')).join(' ');
+r += `<polygon points="${poly(now)}" fill="rgba(163,167,176,.14)" stroke="#b9bdc6" stroke-width="2.5" stroke-linejoin="round"/>`;
+r += `<polygon points="${poly(wl)}" fill="rgba(127,213,178,.20)" stroke="url(#rg)" stroke-width="3.5" stroke-linejoin="round"/>`;
+wl.forEach((k, i) => { const [x, y] = pt(i, R * k); r += `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#7fd5b2" stroke-width="3"/>`; });
+rd.innerHTML = r;
+window.__ready = document.fonts.ready;
+</script>
+</body>
+</html>
