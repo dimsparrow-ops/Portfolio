@@ -1,6 +1,6 @@
 ---
 title: "Honu"
-task: "Built a business cockpit from scratch that tells e-commerce owners what to do next, not just what happened"
+task: "From store data to next steps: an advisor for e-commerce owners, built from zero"
 order: 6
 year: 2022
 country: "UK"
