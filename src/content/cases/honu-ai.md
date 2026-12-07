@@ -19,9 +19,9 @@ sections:
     text: "Honu is a UK startup. Its first product was an advisor for small e-commerce businesses: connect a Shopify or WooCommerce store, and Honu reads it end to end, finds problems and opportunities, and builds a plan towards the owner's goal within their budget.\n\nOwners grew by trial and error. Their data sat in five tools and none of them said what to do next. Every risky idea was paid for with their own money, often before anyone else had tested it, and a consultant was out of reach for a small shop. Financing was guesswork: you didn't know what you qualified for until you applied.\n\nSix months, a product from zero, and a working version the founders could show to investors."
     media:
       - { kind: image, src: "/work/honu-ai/hero.webp", alt: "Business cockpit", caption: "The whole business on one screen. The wheel shows balance: while finance, sales and operations are healthy, the slices stay full. When one slips, its slice shrinks, and Honu flags the problem with a way to fix it. In 2022, before AI copilots, the product already did the analysis for the owner." }
-      - { kind: image, alt: "Benchmarking", caption: "Before the first sprint: 18 tools in seven categories, from finance planning to commerce AI. Most showed numbers; few said what to do with them. That gap became the product." }
+      - { kind: image, src: "/work/honu-ai/research.webp", alt: "Research", caption: "Research ran all six months: 18 tools benchmarked, 23 interviews with store owners, then moderated tests on the live product every two weeks. Early builds only flagged problems. Owners asked what that was worth without a fix, so every problem got a suggestion." }
   approach:
-    text: "Two-week design sprints with the client's product owner and developers: a hypothesis, a clickable prototype, a test with real store owners, changes. What passed went to development while the next loop started.\n\nOne loop changed onboarding: owners wouldn't set up every tool by hand, so Honu pulls most data through the Shopify or WooCommerce API and asks only for the gaps.\n\nAnother shaped the dashboard the founder couldn't describe: the business as one wheel of finance, sales and operations, every KPI a segment you can open."
+    text: "Two-week design sprints with the client's product owner and developers: a hypothesis, a build of the live product, a moderated test with store owners, changes. What passed went to development while the next loop started.\n\nOne loop changed onboarding: owners wouldn't set up every tool by hand, so Honu pulls most data through the Shopify or WooCommerce API and asks only for the gaps.\n\nAnother shaped the dashboard the founder couldn't describe: the business as one wheel of finance, sales and operations, every KPI a segment you can open."
     media:
       - { kind: image, alt: "Business diagnosis" }
       - { kind: video, src: "/work/honu-ai/cockpit.mp4", alt: "Overview and KPIs view", caption: "Two views of one business: the overview for a quick read, the wheel to open any KPI." }
@@ -31,6 +31,5 @@ sections:
     media:
       - { kind: image, alt: "Plan to the goal" }
       - { kind: image, alt: "Financing options" }
-      - { kind: image, alt: "Cockpit in motion" }
 link: { label: "visit Honu", url: "https://www.linkedin.com/company/honu-ai/about/" }
 ---
