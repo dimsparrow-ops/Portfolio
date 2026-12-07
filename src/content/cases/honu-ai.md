@@ -7,6 +7,7 @@ country: "UK"
 services: ["Product design", "Research"]
 platform: desktop
 product: "B2B SaaS · E-commerce analytics"
+chip: "E-commerce"
 role: "Senior product designer"
 mine: "Research and design end to end, from the first interviews to the UI that shipped sprint by sprint."
 summary: "An advisor for Shopify and WooCommerce stores: it spots problems and opportunities and turns them into a plan."

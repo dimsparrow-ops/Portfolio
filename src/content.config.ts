@@ -44,6 +44,7 @@ const cases = defineCollection({
     cover: z.string().optional(), // empty = placeholder
     hue: z.number().default(220), // placeholder tint until real covers exist
     product: z.string().optional(), // product type, e.g. "B2B platform"; replaces the platform chip on the card and joins the header tags
+    chip: z.string().optional(), // short card chip when `product` is too long for one row of chips, e.g. "E-commerce"
     role: z.string().optional(), // "Lead Product Designer" — shown in the header row
     team: z.string().optional(), // "Team of 6" — shown in the header row
     mine: z.string().optional(), // one sentence: what exactly was mine (no "we did")
