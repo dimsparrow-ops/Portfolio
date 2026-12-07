@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Honu · business diagnosis v2</title>
+<!-- Honu case, Approach slot "Business diagnosis". v2 restyle of Figma 2108:55838 ("Business is Diagnosing").
+     Stage 2000×1250, screen 1440×1024 at ×1.1 like the cockpit video. Render: node mockups/honu-diagnosis/render.mjs -->
+<style>
+  @font-face { font-family: 'Urbanist'; font-weight: 100 900; font-style: normal; font-display: block;
+    src: url('../honu-video/fonts/urbanist-latin-wght-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 1250px; overflow: hidden; background: #e9ecf1; }
+  #stage { position: relative; width: 2000px; height: 1250px; overflow: hidden; background: #e9ecf1;
+    font-family: 'Urbanist', sans-serif; color: #1c1c1e; -webkit-font-smoothing: antialiased; }
+  .blob { position: absolute; border-radius: 50%; }
+  #frame { position: absolute; left: 280px; top: 113px; width: 1440px; height: 1024px; transform: scale(1.1); transform-origin: 50% 50%; }
+  #glass { position: absolute; inset: -14px; border-radius: 50px; background: rgba(255,255,255,.38);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.75), 0 40px 120px rgba(36,48,80,.16), 0 8px 24px rgba(36,48,80,.06); }
+  #screen { position: absolute; inset: 0; border-radius: 36px; overflow: hidden; background: #f0f0f1; box-shadow: 0 0 0 1px rgba(255,255,255,.9); }
+  .abs { position: absolute; }
+  .plate img, img.plate { display: block; width: 100%; height: 100%; }
+
+  .card { position: absolute; left: 128px; top: 96px; width: 1288px; height: 904px; background: #fff; border-radius: 40px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.04); overflow: hidden; }
+
+  /* title pill */
+  .title { position: absolute; left: 128px; top: 24px; height: 50px; padding: 0 22px 0 8px; border-radius: 25px; background: #f4f4f5;
+    display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.85), inset 0 2px 2px rgba(255,255,255,.9), 0 6px 14px rgba(0,0,0,.05); }
+  .title .pct { color: #8a8f99; font-weight: 400; font-variant-numeric: tabular-nums; }
+
+  /* scanned area + scan line (inside the card) */
+  .scan { position: absolute; left: 0; top: 0; bottom: 0; width: var(--sx);
+    background: linear-gradient(90deg, rgba(125,182,255,0) 0%, rgba(125,182,255,.07) 55%, rgba(125,182,255,.20) 100%); }
+  .scanline { position: absolute; top: 0; bottom: 0; left: calc(var(--sx) - 1px); width: 2px;
+    background: linear-gradient(180deg, rgba(63,127,243,0), #3f7ff3 18%, #7db6ff 82%, rgba(125,182,255,0));
+    box-shadow: 0 0 24px 4px rgba(63,127,243,.25); }
+
+  /* nodes */
+  .node { position: absolute; transform: translate(-50%, -50%); }
+  .pending { opacity: .42; filter: saturate(.6); }
+  .tile { width: 148px; height: 148px; border-radius: 40px; background: #fff; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 12px; font-size: 17px; line-height: 1.2; text-align: center; color: #5b6170;
+    box-shadow: 0 0 0 1px #f0f1f3, 0 16px 34px rgba(36,48,80,.08); }
+  .ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.45), 0 8px 16px rgba(36,48,80,.12); }
+  .g-fin { background: linear-gradient(135deg, #a6e37c, #7fd5b2 45%, #6ca9f0); }
+  .g-sal { background: linear-gradient(135deg, #fbd3b0, #f78a57 40%, #e35bc0 75%, #e88ae4); }
+  .g-ops { background: linear-gradient(135deg, #6fa2f2, #9a86f6 55%, #dca9f0); }
+  .g-acc { background: linear-gradient(180deg, #7db6ff, #3f7ff3); }
+  .pill { height: 72px; padding: 0 26px 0 10px; border-radius: 36px; background: #fff; display: flex; align-items: center; gap: 14px;
+    font-size: 19px; font-weight: 500; white-space: nowrap; box-shadow: 0 0 0 1px #f0f1f3, 0 16px 34px rgba(36,48,80,.08); }
+  .pill .ico { width: 52px; height: 52px; }
+  .src { width: 112px; height: 112px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 12px rgba(255,255,255,.5), 0 16px 34px rgba(36,48,80,.10);
+    overflow: hidden; }
+  .logo { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; overflow: visible; }
+  .logo img { position: absolute; display: block; }
+  .tag { position: absolute; transform: translate(-50%, -50%); height: 36px; padding: 0 16px; border-radius: 18px; line-height: 36px;
+    font-size: 15px; color: #5b6170; background: rgba(255,255,255,.85); box-shadow: 0 6px 14px rgba(36,48,80,.06); white-space: nowrap; }
+  .tag::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 8px; vertical-align: 1px; background: var(--c, #3f7ff3); }
+  .well { position: absolute; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #f6f7f9, #eef0f3 70%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), inset 0 10px 30px rgba(36,48,80,.04); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" style="left:-260px;top:-320px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(127,213,178,.42), rgba(255,255,255,0) 70%)"></div>
+  <div class="blob" style="left:1250px;top:-420px;width:1150px;height:1150px;background:radial-gradient(circle, rgba(108,169,240,.34), rgba(255,255,255,0) 70%)"></div>
+  <div class="blob" style="left:1300px;top:640px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(220,169,240,.40), rgba(255,255,255,0) 70%)"></div>
+  <div class="blob" style="left:-300px;top:700px;width:1000px;height:1000px;background:radial-gradient(circle, rgba(251,211,176,.42), rgba(255,255,255,0) 70%)"></div>
+
+  <div id="frame">
+    <div id="glass"></div>
+    <div id="screen">
+      <div class="abs plate" style="left:-16px;top:0;width:168px;height:1056px"><img src="plates/nav.png" alt=""></div>
+      <div class="abs plate" style="left:1358px;top:18px;width:68px;height:68px"><img src="../honu-video/plates/avatar.png" alt=""></div>
+
+      <div class="title">
+        <svg width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient></defs>
+          <circle cx="17" cy="17" r="13" fill="none" stroke="#e3e5ea" stroke-width="4"/>
+          <path d="M17 4 A13 13 0 1 1 5.6 23.3" fill="none" stroke="url(#sp)" stroke-width="4" stroke-linecap="round"/></svg>
+        Diagnosing your business <span class="pct">58%</span>
+      </div>
+
+      <div class="card" id="card" style="--sx:752px">
+        <div class="scan"></div>
+        <svg class="abs" id="ribbons" width="1288" height="904" viewBox="0 0 1288 904" style="left:0;top:0"></svg>
+        <div class="scanline"></div>
+        <div id="nodes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// all coordinates below are card-space (card = 1288×904; hub at its centre)
+const H = [644, 452];
+const svgNS = 'http://www.w3.org/2000/svg';
+const rib = document.getElementById('ribbons'), nodes = document.getElementById('nodes');
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return nodes.appendChild(t.content.firstChild); };
+
+// gradients for ribbons
+rib.innerHTML = `<defs>
+  <linearGradient id="r-acc" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="904"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient>
+  <linearGradient id="r-int" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="600" y2="0"><stop offset="0" stop-color="#7db6ff" stop-opacity=".2"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient>
+  <linearGradient id="r-fin" gradientUnits="userSpaceOnUse" x1="0" y1="740" x2="0" y2="500"><stop offset="0" stop-color="#a6e37c"/><stop offset=".5" stop-color="#7fd5b2"/><stop offset="1" stop-color="#6ca9f0"/></linearGradient>
+  <linearGradient id="r-sal" gradientUnits="userSpaceOnUse" x1="1160" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#fbd3b0"/><stop offset=".4" stop-color="#f78a57"/><stop offset="1" stop-color="#e35bc0"/></linearGradient>
+  <linearGradient id="r-ops" gradientUnits="userSpaceOnUse" x1="1160" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#dca9f0"/><stop offset=".5" stop-color="#9a86f6"/><stop offset="1" stop-color="#6fa2f2"/></linearGradient>
+</defs>`;
+const ribbon = (d, grad, cls = '') => {
+  for (const [w, o] of [[14, .16], [4, 1]]) {
+    const p = document.createElementNS(svgNS, 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', `url(#${grad})`);
+    p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', o);
+    if (cls) p.setAttribute('class', cls);
+    rib.appendChild(p);
+  }
+};
+
+// icons (white glyphs, 26px)
+const I = {
+  model: '<path d="M13 4 L22 8.5 L13 13 L4 8.5 Z" /><path d="M4 13 L13 17.5 L22 13" /><path d="M4 17.5 L13 22 L22 17.5" />',
+  info: '<rect x="6" y="3.5" width="14" height="19" rx="3" /><path d="M9.5 9 H16.5 M9.5 13 H16.5 M9.5 17 H13.5" />',
+  platforms: '<path d="M4 10 L13 4.5 L22 10" /><path d="M6.5 10.5 V18 M11 10.5 V18 M15 10.5 V18 M19.5 10.5 V18" /><path d="M4 21 H22" />',
+  capital: '<ellipse cx="13" cy="7.5" rx="7.5" ry="3" /><path d="M5.5 7.5 V12.5 C5.5 14.2 8.9 15.5 13 15.5 C17.1 15.5 20.5 14.2 20.5 12.5 V7.5" /><path d="M5.5 12.5 V17.5 C5.5 19.2 8.9 20.5 13 20.5 C17.1 20.5 20.5 19.2 20.5 17.5 V12.5" />',
+  journey: '<circle cx="7" cy="6.5" r="2.5" /><circle cx="7" cy="19.5" r="2.5" /><circle cx="19" cy="9.5" r="2.5" /><path d="M7 9 V17 M19 12 C19 15.5 7 13.5 7 17" />',
+  chain: '<rect x="3.5" y="9" width="10" height="9" rx="2" /><path d="M13.5 11.5 H18 L22 15 V18 H13.5" /><circle cx="8" cy="20" r="2" /><circle cx="18.5" cy="20" r="2" />',
+};
+const icon = (k, g, size = 56) => `<span class="ico ${g}" style="width:${size}px;height:${size}px"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg></span>`;
+
+// ── integrations (left, already read) ──
+const W = [312, 440]; // well centre
+el(`<div class="well" style="left:${W[0] - 196}px;top:${W[1] - 196}px;width:392px;height:392px"></div>`);
+// logo svgs from Figma: [file, viewBox w, circle cx, cy, r] → shown at diameter d
+const LOGOS = {
+  xero: ['xero', 146.867, 73.2, 68.7, 34], quickbooks: ['quickbooks', 147, 73.5, 69.5, 34], mailchimp: ['mailchimp', 165, 82.5, 78.5, 41],
+  trello: ['trello', 131, 65.5, 61.5, 24], shopify: ['shopify', 180, 90, 86, 50], woo: ['woo', 180, 90, 86, 50],
+};
+const logo = (k, x, y, d, cls = '') => {
+  const [f, vb, cx, cy, r] = LOGOS[k], s = d / (2 * r);
+  el(`<div class="logo ${cls}" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px"><img src="plates/${f}.svg" alt="" style="width:${vb * s}px;height:${vb * s}px;left:${d / 2 - cx * s}px;top:${d / 2 - cy * s}px"></div>`);
+};
+const glyph = (f, x, y, d, gw, gh) => el(`<div class="logo" style="left:${x}px;top:${y}px;width:${d}px;height:${d}px;background:#fff;box-shadow:0 8px 20px rgba(193,196,214,.45)"><img src="plates/${f}.svg" alt="" style="width:${gw}px;height:${gh}px;left:${(d - gw) / 2}px;top:${(d - gh) / 2}px"></div>`);
+logo('mailchimp', 290, 462, 96);
+logo('xero', 214, 362, 80);
+logo('quickbooks', 364, 330, 80);
+logo('trello', 420, 440, 56);
+glyph('slack', 196, 506, 52, 26, 26);
+glyph('ga4', 394, 548, 48, 20, 22);
+el(`<span class="tag" style="left:${W[0]}px;top:${W[1] - 222}px">Integrations</span>`);
+ribbon(`M 516 ${H[1]} L ${H[0] - 76} ${H[1]}`, 'r-int');
+
+// ── business model (top) ──
+el(`<div class="node tile" style="left:${H[0]}px;top:148px">${icon('model', 'g-acc')}Business model</div>`);
+ribbon(`M ${H[0]} 226 L ${H[0]} ${H[1] - 76}`, 'r-acc');
+
+// ── finances (bottom) ──
+const F = [[452, 'info', 'Financial info'], [644, 'platforms', 'Financial platforms'], [836, 'capital', 'Working capital']];
+for (const [x, k, t] of F) el(`<div class="node tile${x > 752 ? ' pending' : ''}" style="left:${x}px;top:748px">${icon(k, 'g-fin')}${t.replace(' ', '<br>')}</div>`);
+ribbon(`M 452 670 C 452 580, ${H[0] - 30} 600, ${H[0] - 40} ${H[1] + 64}`, 'r-fin');
+ribbon(`M ${H[0]} 670 L ${H[0]} ${H[1] + 76}`, 'r-fin');
+ribbon(`M 836 670 C 836 580, ${H[0] + 30} 600, ${H[0] + 40} ${H[1] + 64}`, 'r-fin', 'pend');
+
+// ── store (right, not read yet) ──
+const S1 = 300, S2 = 604;
+el(`<div class="node pill pending" style="left:968px;top:${S1}px">${icon('journey', 'g-sal', 52)}Customer journey</div>`);
+el(`<div class="node pill pending" style="left:968px;top:${S2}px">${icon('chain', 'g-ops', 52)}Supply chain</div>`);
+logo('shopify', 1176, S1, 112, 'pending');
+logo('woo', 1176, S2, 112, 'pending');
+ribbon(`M 1118 ${S1} L 1080 ${S1}`, 'r-sal', 'pend');
+ribbon(`M 1118 ${S2} L 1080 ${S2}`, 'r-ops', 'pend');
+ribbon(`M 856 ${S1} C 770 ${S1}, 760 ${H[1] - 40}, ${H[0] + 70} ${H[1] - 26}`, 'r-sal', 'pend');
+ribbon(`M 856 ${S2} C 770 ${S2}, 760 ${H[1] + 40}, ${H[0] + 70} ${H[1] + 26}`, 'r-ops', 'pend');
+rib.querySelectorAll('.pend').forEach(p => p.setAttribute('opacity', p.getAttribute('opacity') * .45));
+
+// ── hub ──
+el(`<div class="abs plate" style="left:${H[0] - 70}px;top:${H[1] - 70}px;width:140px;height:140px"><img src="../honu-video/plates/o_hub.png" alt=""></div>`);
+el(`<div class="abs plate" style="left:${H[0] - 26}px;top:${H[1] - 26}px;width:52px;height:52px"><img src="../honu-video/plates/o_logo.png" alt=""></div>`);
+
+window.__ready = document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
+</script>
+</body>
+</html>

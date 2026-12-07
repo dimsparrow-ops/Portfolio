@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Loader">
+<g id="Subtract">
+<g clip-path="url(#paint0_angular_0_301_clip_path)" data-figma-skip-parse="true"><g transform="matrix(0.024 0 0 0.024 24 24)"><foreignObject x="-1083.33" y="-1083.33" width="2166.67" height="2166.67"><div xmlns="http://www.w3.org/1999/xhtml" style="background:conic-gradient(from 90deg,rgba(39, 174, 96, 0) 0deg,rgba(165, 175, 190, 0) 0.036deg,rgba(103, 139, 246, 1) 360deg);height:100%;width:100%;opacity:1"></div></foreignObject></g></g><path d="M24 48C37.2548 48 48 37.2548 48 24C48 10.7452 37.2548 0 24 0C10.7452 0 0 10.7452 0 24C0 37.2548 10.7452 48 24 48ZM24 44C35.0457 44 44 35.0457 44 24C44 12.9543 35.0457 4 24 4C12.9543 4 4 12.9543 4 24C4 35.0457 12.9543 44 24 44Z" fill-rule="evenodd" clip-rule="evenodd" data-figma-gradient-fill="{&#34;type&#34;:&#34;GRADIENT_ANGULAR&#34;,&#34;stops&#34;:[{&#34;color&#34;:{&#34;r&#34;:0.15294118225574493,&#34;g&#34;:0.68235296010971069,&#34;b&#34;:0.37647059559822083,&#34;a&#34;:0.0},&#34;position&#34;:0.0},{&#34;color&#34;:{&#34;r&#34;:0.64949655532836914,&#34;g&#34;:0.68734312057495117,&#34;b&#34;:0.74583333730697632,&#34;a&#34;:0.0},&#34;position&#34;:9.9999997473787516e-05},{&#34;color&#34;:{&#34;r&#34;:0.40392157435417175,&#34;g&#34;:0.54509806632995605,&#34;b&#34;:0.96470588445663452,&#34;a&#34;:1.0},&#34;position&#34;:1.0}],&#34;transform&#34;:{&#34;m00&#34;:48.0,&#34;m01&#34;:4.5571714262469809e-14,&#34;m02&#34;:-4.2632564145606011e-14,&#34;m10&#34;:-2.4255433883732698e-14,&#34;m11&#34;:48.0,&#34;m12&#34;:-1.0658141036401503e-14},&#34;opacity&#34;:1.0,&#34;blendMode&#34;:&#34;NORMAL&#34;,&#34;stopsVar&#34;:[],&#34;visible&#34;:true}"/>
+</g>
+<path id="Ellipse 8 (Stroke)" d="M45.5632 19.2014C46.6587 19.0601 47.6614 19.8335 47.8027 20.929C47.9341 21.9474 48 22.9732 48 24C48 25.1046 47.1046 26 46 26C44.8954 26 44 25.1046 44 24C44 23.1443 43.9451 22.2895 43.8356 21.4409C43.6943 20.3454 44.4678 19.3427 45.5632 19.2014Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint1_linear_0_301)"/>
+</g>
+<defs>
+<clipPath id="paint0_angular_0_301_clip_path"><path d="M24 48C37.2548 48 48 37.2548 48 24C48 10.7452 37.2548 0 24 0C10.7452 0 0 10.7452 0 24C0 37.2548 10.7452 48 24 48ZM24 44C35.0457 44 44 35.0457 44 24C44 12.9543 35.0457 4 24 4C12.9543 4 4 12.9543 4 24C4 35.0457 12.9543 44 24 44Z" fill-rule="evenodd" clip-rule="evenodd"/></clipPath><linearGradient id="paint1_linear_0_301" x1="43.4611" y1="19.1847" x2="48.3827" y2="19.3044" gradientUnits="userSpaceOnUse">
+<stop offset="0.1875" stop-color="#678AF5"/>
+<stop offset="1" stop-color="#52A2F9"/>
+</linearGradient>
+</defs>
+</svg>
