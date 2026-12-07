@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Honu · cover</title>
+<!-- Honu card cover, 1600×1200. Text and wheel stay inside the centre 1000px so the 10:11 spiral crop and the wide slider crop both keep them.
+     Render: node mockups/honu-cover/render.mjs -->
+<style>
+  @font-face { font-family: 'Urbanist'; font-weight: 100 900; font-style: normal; font-display: block;
+    src: url('../honu-video/fonts/urbanist-latin-wght-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 1200px; overflow: hidden; }
+  body { position: relative; background: #e9ecf1; font-family: 'Urbanist', sans-serif; -webkit-font-smoothing: antialiased; }
+  .blob { position: absolute; border-radius: 50%; }
+  h1 { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 88px; line-height: 1.08; font-weight: 600;
+    letter-spacing: -2px; color: #1c1c1e; }
+  h1 span { color: #8a8f99; }
+  /* wheel: plates in cockpit screen coordinates (centre 772,512), scaled into place */
+  #wheel { position: absolute; left: 0; top: 0; width: 1440px; height: 1024px; transform-origin: 772px 512px;
+    transform: translate(28px, 222px) scale(.92); }
+  #wheel img { position: absolute; display: block; }
+</style>
+</head>
+<body>
+<div class="blob" style="left:-360px;top:-420px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(127,213,178,.45), rgba(233,236,241,0) 70%)"></div>
+<div class="blob" style="left:950px;top:-480px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(108,169,240,.40), rgba(233,236,241,0) 70%)"></div>
+<div class="blob" style="left:1000px;top:560px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(220,169,240,.45), rgba(233,236,241,0) 70%)"></div>
+<div class="blob" style="left:-480px;top:600px;width:1100px;height:1100px;background:radial-gradient(circle, rgba(251,211,176,.50), rgba(233,236,241,0) 70%)"></div>
+
+<h1>What to do next,<br><span>not just what happened.</span></h1>
+
+<div id="wheel">
+  <img src="../honu-video/plates/o_fin.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
+  <img src="../honu-video/plates/o_sal.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
+  <img src="../honu-video/plates/o_ops.png" style="left:472px;top:212px;width:600px;height:600px" alt="">
+  <img src="../honu-video/plates/o_hub.png" style="left:702px;top:450px;width:140px;height:140px" alt="">
+  <img src="../honu-video/plates/o_logo.png" style="left:746px;top:486px;width:52px;height:52px" alt="">
+</div>
+</body>
+</html>
