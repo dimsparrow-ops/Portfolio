@@ -25,7 +25,7 @@ sections:
     media:
       - { kind: video, src: "/work/honu-ai/diagnosis.mp4", alt: "Business diagnosis", caption: "Before any advice, Honu reads the business: the store, accounting, marketing and team tools. It maps them to the business model, finances and customer journey, and asks the owner only for what it couldn't find." }
       - { kind: video, src: "/work/honu-ai/cockpit.mp4", alt: "Overview and KPIs view", caption: "Two views of one business: the overview for a quick read, the wheel to open any KPI." }
-      - { kind: image, alt: "Onboarding" }
+      - { kind: image, src: "/work/honu-ai/onboarding.webp", alt: "Onboarding", caption: "Onboarding takes one connection. The owner picks a business type and connects the store; Honu then asks only what the data can't show: how confident they feel in finance, marketing and operations, and which roles the team is missing." }
   outcomes:
     text: "A working product: diagnosis, a cockpit, a month-by-month plan to the goal, and financing options. The founders used it as the demo to raise pre-seed from Chalfen Ventures and business angels."
     media:

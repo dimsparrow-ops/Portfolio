@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Honu · onboarding</title>
+<!-- Honu case, Approach slot 3. 2000×1250, Honu v2 style, same frame as the research board.
+     Render: node mockups/honu-onboarding/render.mjs -->
+<style>
+  @font-face { font-family: 'Urbanist'; font-weight: 100 900; font-style: normal; font-display: block;
+    src: url('../honu-video/fonts/urbanist-latin-wght-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 1250px; overflow: hidden; }
+  body { position: relative; background: #e9ecf1; font-family: 'Urbanist', sans-serif; color: #1c1c1e;
+    -webkit-font-smoothing: antialiased; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(120px); }
+  :root { --acc: linear-gradient(180deg, #7db6ff, #3f7ff3); --sh: 0 6px 14px rgba(36,48,80,.05); }
+
+  h1 { position: absolute; left: 120px; top: 132px; font-size: 104px; line-height: 1; font-weight: 600; letter-spacing: -2px; }
+
+  .cards { position: absolute; left: 120px; top: 312px; display: flex; gap: 40px; }
+  .card { position: relative; width: 560px; height: 720px; padding: 40px; border-radius: 48px; background: #fff;
+    box-shadow: 0 24px 60px rgba(36,48,80,.07), 0 4px 12px rgba(36,48,80,.03); display: flex; flex-direction: column; }
+  .tag { align-self: flex-start; height: 44px; padding: 0 20px; border-radius: 22px; line-height: 44px; font-size: 20px; font-weight: 500;
+    background: #eef0f3; color: #5b6170; box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), inset 0 2px 2px #fff; }
+  .tag b { font-weight: 600; color: #1c1c1e; margin-right: 8px; }
+  h2 { margin-top: 28px; font-size: 40px; line-height: 1.1; font-weight: 500; letter-spacing: -.5px; }
+  .well { position: relative; margin-top: 28px; height: 404px; border-radius: 32px; background: #f2f3f5; overflow: hidden; }
+  .find { margin-top: auto; min-height: 73px; font-size: 26px; line-height: 1.4; font-weight: 500; }
+  .find span { color: #8a8f99; font-weight: 400; }
+
+  /* 1 · blueprint */
+  .types { position: absolute; left: 24px; right: 24px; top: 24px; display: flex; gap: 12px; }
+  .type { flex: 1; height: 160px; border-radius: 24px; background: #fff; box-shadow: var(--sh); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; font-size: 21px; font-weight: 500; color: #5b6170; }
+  .type svg { width: 40px; height: 40px; }
+  .type.on { background: var(--acc); color: #fff; box-shadow: 0 16px 30px rgba(63,127,243,.28); }
+  .opts { position: absolute; left: 24px; right: 24px; top: 200px; display: flex; flex-direction: column; gap: 12px; }
+  .opt { height: 52px; border-radius: 26px; background: #fff; box-shadow: var(--sh); display: flex; align-items: center; gap: 14px;
+    padding: 0 12px 0 20px; font-size: 21px; color: #5b6170; }
+  .opt .r { margin-left: auto; width: 28px; height: 28px; border-radius: 14px; border: 2px solid #d5d8de; }
+  .opt.on { color: #1c1c1e; font-weight: 500; box-shadow: inset 0 0 0 2px #7db6ff, 0 10px 20px rgba(63,127,243,.12); }
+  .opt.on .r { border: 0; background: var(--acc); display: grid; place-items: center; }
+
+  /* 2 · connect */
+  .modal { position: absolute; left: 24px; right: 24px; top: 24px; bottom: 24px; border-radius: 28px; background: #fff; box-shadow: var(--sh);
+    padding: 20px 24px 24px; display: flex; flex-direction: column; }
+  .pair { display: flex; align-items: center; justify-content: center; gap: 4px; height: 80px; flex: none; }
+  .pair .o { width: 72px; height: 72px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    box-shadow: 0 8px 18px rgba(36,48,80,.10); }
+  .pair .o img { width: 40px; height: 40px; }
+  .pair .sw { width: 108px; height: 108px; margin: -8px -14px -16px; }
+  .pair .x { color: #a3a7b0; }
+  .mt { margin-top: 4px; text-align: center; font-size: 24px; font-weight: 600; }
+  .ms { margin-top: 4px; text-align: center; font-size: 17px; color: #8a8f99; }
+  .perm { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .perm div { height: 40px; border-radius: 20px; background: #f5f6f8; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 8px;
+    font-size: 19px; }
+  .perm i { width: 28px; height: 28px; border-radius: 14px; background: #e3eefe; display: grid; place-items: center; }
+  .perm em { margin-left: auto; font-style: normal; font-size: 15px; color: #8a8f99; }
+  .btn { flex: none; margin-top: auto; height: 48px; border-radius: 24px; background: var(--acc); color: #fff; font-size: 20px; font-weight: 600;
+    display: grid; place-items: center; box-shadow: 0 10px 20px rgba(63,127,243,.25); }
+
+  /* 3 · gaps */
+  .q { position: absolute; left: 24px; right: 24px; height: 84px; border-radius: 24px; background: #fff; box-shadow: var(--sh); padding: 14px 20px 0; }
+  .q p { font-size: 19px; color: #5b6170; display: flex; }
+  .q p b { margin-left: auto; font-weight: 600; color: #1c1c1e; }
+  .trk { position: relative; margin-top: 16px; height: 8px; border-radius: 4px; background: #e8eaee; }
+  .trk s { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; text-decoration: none;
+    background: linear-gradient(90deg, #a6e37c, #7fd5b2 50%, #6ca9f0); }
+  .trk s::after { content: ''; position: absolute; right: -12px; top: -8px; width: 24px; height: 24px; border-radius: 12px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(36,48,80,.08), 0 4px 10px rgba(36,48,80,.18); }
+  .trk.sal s { background: linear-gradient(90deg, #fbd3b0, #f78a57 45%, #e35bc0); }
+  .trk.ops s { background: linear-gradient(90deg, #6fa2f2, #9a86f6 55%, #dca9f0); }
+  .roles { position: absolute; left: 24px; right: 24px; top: 312px; height: 68px; border-radius: 24px; background: #fff; box-shadow: var(--sh);
+    display: flex; align-items: center; gap: 10px; padding: 0 12px 0 20px; font-size: 19px; color: #5b6170; }
+  .chip { height: 40px; padding: 0 14px 0 16px; border-radius: 20px; background: #eef0f3; color: #1c1c1e; font-weight: 500; font-size: 19px;
+    display: flex; align-items: center; gap: 8px; }
+  .chip span { color: #a3a7b0; font-size: 16px; }
+  .chip.add { background: none; box-shadow: inset 0 0 0 2px #e3e5ea; color: #8a8f99; font-weight: 400; margin-left: auto; }
+
+  /* rail under the cards */
+  .rail { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .num { position: absolute; top: 1076px; width: 48px; height: 48px; margin-left: -24px; border-radius: 24px; background: #fff;
+    box-shadow: 0 8px 20px rgba(36,48,80,.10); font-size: 20px; font-weight: 600; line-height: 48px; text-align: center; }
+  .num.on { background: var(--acc); color: #fff; }
+  .pace { position: absolute; top: 1074px; transform: translateX(-50%); height: 52px; padding: 0 24px; border-radius: 26px;
+    background: rgba(255,255,255,.94); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 8px 20px rgba(36,48,80,.08);
+    font-size: 21px; line-height: 52px; white-space: nowrap; color: #5b6170; }
+  .pace b { font-weight: 600; color: #1c1c1e; }
+</style>
+</head>
+<body>
+<div class="blob" style="left:-260px;top:-300px;width:900px;height:760px;background:#c9dcff;opacity:.75"></div>
+<div class="blob" style="left:1480px;top:860px;width:760px;height:620px;background:#f7c7d8;opacity:.55"></div>
+<div class="blob" style="left:1200px;top:-280px;width:700px;height:520px;background:#d6f0e4;opacity:.6"></div>
+
+<h1>Onboarding in three steps</h1>
+
+<div class="cards">
+  <!-- 1 · blueprint -->
+  <section class="card">
+    <div class="tag"><b>1</b>Blueprint</div>
+    <h2>Pick the type of business</h2>
+    <div class="well">
+      <div class="types">
+        <div class="type"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M10 34V8h14v26M24 16h6v18M6 34h28M15 14h4M15 20h4M15 26h4"/></svg>Real estate</div>
+        <div class="type"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><path d="M20 13v14M13 20h14"/></svg>Hospitality</div>
+        <div class="type on"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 9h5l4 17h16l3-12H13"/><circle cx="17" cy="32" r="2"/><circle cx="29" cy="32" r="2"/></svg>Ecommerce</div>
+      </div>
+      <div class="opts">
+        <div class="opt on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3f7ff3" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></svg>Physical goods<span class="r"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.5l2.6 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div class="opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a3a7b0" stroke-width="2" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Digital goods<span class="r"></span></div>
+        <div class="opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a3a7b0" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Other goods<span class="r"></span></div>
+      </div>
+    </div>
+    <p class="find">The type sets the blueprint. <span>The map Honu builds follows it.</span></p>
+  </section>
+
+  <!-- 2 · connect the store -->
+  <section class="card">
+    <div class="tag"><b>2</b>Connect</div>
+    <h2>Connect the store</h2>
+    <div class="well">
+      <div class="modal">
+        <div class="pair">
+          <div class="o"><img src="../honu-video/plates/o_logo.png" alt=""></div>
+          <svg class="x" width="44" height="24" viewBox="0 0 44 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h28l-6-5M36 16H8l6 5"/></svg>
+          <img class="sw" src="../honu-diagnosis/plates/shopify.svg" alt="">
+        </div>
+        <p class="mt">Connect to Shopify</p>
+        <p class="ms">Honu will be able to read</p>
+        <div class="perm">
+          <div><i><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.5l2.6 2.5L11 4.5" fill="none" stroke="#3f7ff3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Orders and sales<em>read only</em></div>
+          <div><i><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.5l2.6 2.5L11 4.5" fill="none" stroke="#3f7ff3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Products and stock<em>read only</em></div>
+          <div><i><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.5l2.6 2.5L11 4.5" fill="none" stroke="#3f7ff3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Customers<em>read only</em></div>
+        </div>
+        <div class="btn">Connect</div>
+      </div>
+    </div>
+    <p class="find">One connection instead of a form. <span>The store brings most of the data.</span></p>
+  </section>
+
+  <!-- 3 · only the gaps -->
+  <section class="card">
+    <div class="tag"><b>3</b>The gaps</div>
+    <h2>Fill only the gaps</h2>
+    <div class="well">
+      <div class="q" style="top:24px"><p>Finance know-how<b>3 / 7</b></p><div class="trk"><s style="width:38%"></s></div></div>
+      <div class="q" style="top:120px"><p>Marketing know-how<b>5 / 7</b></p><div class="trk sal"><s style="width:66%"></s></div></div>
+      <div class="q" style="top:216px"><p>Operations know-how<b>2 / 7</b></p><div class="trk ops"><s style="width:24%"></s></div></div>
+      <div class="roles">Missing roles<span class="chip">CFO <span>✕</span></span><span class="chip add">+ Add</span></div>
+    </div>
+    <p class="find">Only what the data can’t tell. <span>How sure the owner feels, and who’s missing.</span></p>
+  </section>
+</div>
+
+<svg class="rail" width="2000" height="1250" viewBox="0 0 2000 1250">
+  <defs><linearGradient id="rl" gradientUnits="userSpaceOnUse" x1="400" y1="0" x2="1600" y2="0"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient></defs>
+  <path d="M400 1100 H 1600" stroke="url(#rl)" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<div class="num on" style="left:400px">1</div>
+<div class="num on" style="left:1000px">2</div>
+<div class="num on" style="left:1600px">3</div>
+<div class="pace" style="left:700px"><b>Saves as you go</b> · pick up later</div>
+<div class="pace" style="left:1300px"><b>Store data first</b> · questions last</div>
+</body>
+</html>
