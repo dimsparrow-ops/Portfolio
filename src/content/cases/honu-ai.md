@@ -29,7 +29,7 @@ sections:
   outcomes:
     text: "A working product: diagnosis, a cockpit, a month-by-month plan to the goal, and financing options. The founders used it as the demo to raise pre-seed from Chalfen Ventures and business angels."
     media:
-      - { kind: image, alt: "Plan to the goal" }
+      - { kind: image, src: "/work/honu-ai/plan.webp", alt: "Plan to the goal", caption: "The owner sets a goal and Honu breaks it into months. Each month gets a short list of actions tied to KPIs, and every KPI shows where it started and where it is now, so progress is visible without a report." }
       - { kind: image, alt: "Financing options" }
 link: { label: "visit Honu", url: "https://www.linkedin.com/company/honu-ai/about/" }
 ---
