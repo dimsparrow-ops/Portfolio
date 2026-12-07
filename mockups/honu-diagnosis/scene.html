@@ -79,13 +79,20 @@
       <div class="abs plate" style="left:1358px;top:18px;width:68px;height:68px"><img src="../honu-video/plates/avatar.png" alt=""></div>
 
       <div class="title">
-        <svg width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient></defs>
-          <circle cx="17" cy="17" r="13" fill="none" stroke="#e3e5ea" stroke-width="4"/>
-          <path d="M17 4 A13 13 0 1 1 5.6 23.3" fill="none" stroke="url(#sp)" stroke-width="4" stroke-linecap="round"/></svg>
-        Diagnosing your business <span class="pct">58%</span>
+        <span style="position:relative;width:34px;height:34px">
+          <svg id="spin" class="abs" style="left:0;top:0" width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7db6ff"/><stop offset="1" stop-color="#3f7ff3"/></linearGradient></defs>
+            <circle cx="17" cy="17" r="13" fill="none" stroke="#e3e5ea" stroke-width="4"/>
+            <path d="M17 4 A13 13 0 1 1 5.6 23.3" fill="none" stroke="url(#sp)" stroke-width="4" stroke-linecap="round"/></svg>
+          <svg id="done" class="abs" style="left:0;top:0;opacity:0" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="url(#sp)"/>
+            <path d="M11 17.5 L15.2 21.5 L23 13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span style="position:relative;display:inline-grid">
+          <span id="t1" style="grid-area:1/1">Diagnosing your business <span class="pct" id="pct">0%</span></span>
+          <span id="t2" style="grid-area:1/1;opacity:0">Diagnosis complete</span>
+        </span>
       </div>
 
-      <div class="card" id="card" style="--sx:752px">
+      <div class="card" id="card" style="--sx:0px">
         <div class="scan"></div>
         <svg class="abs" id="ribbons" width="1288" height="904" viewBox="0 0 1288 904" style="left:0;top:0"></svg>
         <div class="scanline"></div>
@@ -111,17 +118,18 @@ rib.innerHTML = `<defs>
   <linearGradient id="r-ops" gradientUnits="userSpaceOnUse" x1="1160" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#dca9f0"/><stop offset=".5" stop-color="#9a86f6"/><stop offset="1" stop-color="#6fa2f2"/></linearGradient>
 </defs>`;
 // thick flows (as in the original), v2 gradients; chevrons show the direction into the hub
-const ribbon = (d, grad, op = .38) => {
+const RIBS = [], CHEVS = [];
+const ribbon = (d, grad, op = .38, trig = 0, rev = false) => {
   const p = document.createElementNS(svgNS, 'path');
   p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', `url(#${grad})`);
   p.setAttribute('stroke-width', 28); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', op);
-  rib.appendChild(p); return p;
+  rib.appendChild(p); RIBS.push({ p, op, trig, rev }); return p;
 };
-const chev = (x, y, deg, op = 1) => {
+const chev = (x, y, deg, op = 1, trig = x) => {
   const g = document.createElementNS(svgNS, 'g');
   g.setAttribute('transform', `translate(${x} ${y}) rotate(${deg})`); g.setAttribute('opacity', op);
   g.innerHTML = '<path d="M-9 -6 L-3 0 L-9 6 M1 -6 L7 0 L1 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
-  rib.appendChild(g);
+  rib.appendChild(g); CHEVS.push({ g, op, trig });
 };
 const dashed = (x, y, w, h, op = 1) => el(`<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:48px;border:2px dashed rgba(125,182,255,.55);opacity:${op}"></div>`);
 
@@ -139,8 +147,8 @@ const icon = (k, g, size = 56) => `<span class="ico ${g}" style="width:${size}px
 // ── integrations (left, already read) ──
 const D = [300, 452];   // disc centre
 el(`<div class="abs" style="left:${D[0] - 190}px;top:${D[1] - 190}px;width:380px;height:380px;border-radius:50%;
-  background:linear-gradient(90deg, rgba(125,182,255,.06), rgba(125,182,255,.42));box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)"></div>`);
-el(`<div class="abs" style="left:${D[0] + 128}px;top:${D[1]}px;transform:translate(-50%,-50%) rotate(-90deg);font-size:15px;letter-spacing:.4px;color:#fff;opacity:.95">Integrations</div>`);
+  background:linear-gradient(90deg, rgba(125,182,255,.06), rgba(125,182,255,.42));box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)" data-lit></div>`);
+el(`<div class="abs" style="left:${D[0] + 128}px;top:${D[1]}px;transform:translate(-50%,-50%) rotate(-90deg);font-size:15px;letter-spacing:.4px;color:#fff;opacity:.95" data-lit>Integrations</div>`);
 const LOGOS = {
   xero: ['xero', 146.867, 73.2, 68.7, 34], quickbooks: ['quickbooks', 147, 73.5, 69.5, 34], mailchimp: ['mailchimp', 165, 82.5, 78.5, 41],
   trello: ['trello', 131, 65.5, 61.5, 24], shopify: ['shopify', 180, 90, 86, 50], woo: ['woo', 180, 90, 86, 50],
@@ -156,46 +164,108 @@ logo('mailchimp', 230, 488, 96);
 logo('trello', 360, 440, 56);
 glyph('slack', 124, 512, 44, 22, 22);
 glyph('ga4', 350, 534, 40, 16, 18);
-ribbon(`M ${D[0] + 190} ${H[1]} L ${H[0]} ${H[1]}`, 'r-int', .5);
-chev(540, H[1], 0);
+ribbon(`M ${D[0] + 190} ${H[1]} L ${H[0]} ${H[1]}`, 'r-int', .5, 470);
+chev(540, H[1], 0, 1, 520);
 
 // ── business model (top): three lanes merge into one ──
 const BT = 128;
 dashed(H[0] - 98, BT - 98, 196, 196);
 el(`<div class="node tile" style="left:${H[0]}px;top:${BT}px">${icon('model', 'g-acc')}Business model</div>`);
-for (const dx of [-40, 0, 40]) ribbon(`M ${H[0] + dx} ${BT + 74} C ${H[0] + dx} 290, ${H[0]} 300, ${H[0]} 360 L ${H[0]} ${H[1]}`, 'r-acc', .3);
-for (const dx of [-40, 0, 40]) chev(H[0] + dx, BT + 112, 90);
+for (const dx of [-40, 0, 40]) ribbon(`M ${H[0] + dx} ${BT + 74} C ${H[0] + dx} 290, ${H[0]} 300, ${H[0]} 360 L ${H[0]} ${H[1]}`, 'r-acc', .3, H[0] - 74 + dx / 2);
+for (const dx of [-40, 0, 40]) chev(H[0] + dx, BT + 112, 90, 1, H[0] - 40 + dx);
 
 // ── finances (bottom): three tiles, lanes curve up into the hub ──
 const FT = 760;
 dashed(H[0] - 296, FT - 98, 592, 196);
 const F = [[H[0] - 196, 'info', 'Financial info'], [H[0], 'platforms', 'Financial platforms'], [H[0] + 196, 'capital', 'Working capital']];
-for (const [x, k, t] of F) el(`<div class="node tile${x > 752 ? ' pending' : ''}" style="left:${x}px;top:${FT}px">${icon(k, 'g-fin')}${t.replace(' ', '<br>')}</div>`);
-ribbon(`M ${H[0] - 196} ${FT - 74} C ${H[0] - 196} 600, ${H[0] - 20} 600, ${H[0]} ${H[1]}`, 'r-fin', .36);
-ribbon(`M ${H[0]} ${FT - 74} L ${H[0]} ${H[1]}`, 'r-fin', .36);
-ribbon(`M ${H[0] + 196} ${FT - 74} C ${H[0] + 196} 600, ${H[0] + 20} 600, ${H[0]} ${H[1]}`, 'r-fin', .22);
-for (const dx of [-196, 0]) chev(H[0] + dx, FT - 104, -90);
-chev(H[0] + 196, FT - 104, -90, .6);
+for (const [x, k, t] of F) el(`<div class="node tile" style="left:${x}px;top:${FT}px">${icon(k, 'g-fin')}${t.replace(' ', '<br>')}</div>`);
+ribbon(`M ${H[0] - 196} ${FT - 74} C ${H[0] - 196} 600, ${H[0] - 20} 600, ${H[0]} ${H[1]}`, 'r-fin', .36, H[0] - 270);
+ribbon(`M ${H[0]} ${FT - 74} L ${H[0]} ${H[1]}`, 'r-fin', .36, H[0] - 74);
+ribbon(`M ${H[0] + 196} ${FT - 74} C ${H[0] + 196} 600, ${H[0] + 20} 600, ${H[0]} ${H[1]}`, 'r-fin', .36, H[0] + 122);
+for (const dx of [-196, 0, 196]) chev(H[0] + dx, FT - 104, -90, 1, H[0] + dx - 34);
 
 // ── store (right, not read yet): Shopify → Customer journey, WooCommerce → Supply chain, fork into the hub ──
 const S1 = 352, S2 = 552, PX = 966, LX = 1190;
 const PW = 236, PL = PX - PW / 2, PR = PX + PW / 2;   // pills share one width
 dashed(PL - 32, S1 - 84, (LX + 50 + 32) - (PL - 32), S2 - S1 + 168, .7);
-ribbon(`M ${H[0]} ${H[1]} C ${H[0] + 150} ${H[1]}, ${PL - 170} ${S1}, ${PL - 40} ${S1} L ${PL + 20} ${S1}`, 'r-sal', .26);
-ribbon(`M ${H[0]} ${H[1]} C ${H[0] + 150} ${H[1]}, ${PL - 170} ${S2}, ${PL - 40} ${S2} L ${PL + 20} ${S2}`, 'r-ops', .26);
-ribbon(`M ${LX} ${S1} L ${PR - 20} ${S1}`, 'r-sal', .3);
-ribbon(`M ${LX} ${S2} L ${PR - 20} ${S2}`, 'r-ops', .3);
-for (const y of [S1, S2]) { chev(PL - 46, y, 180, .9); chev((PR + LX - 50) / 2, y, 180, .9); }
-el(`<div class="node pill pill-f pending" style="left:${PX}px;top:${S1}px;width:${PW}px;background:linear-gradient(135deg, #fbd3b0, #f78a57 40%, #e35bc0 75%, #e88ae4)">${icon('journey', 'w', 52)}Customer journey</div>`);
-el(`<div class="node pill pill-f pending" style="left:${PX}px;top:${S2}px;width:${PW}px;background:linear-gradient(135deg, #6fa2f2, #9a86f6 55%, #dca9f0)">${icon('chain', 'w', 52)}Supply chain</div>`);
-logo('shopify', LX, S1, 100, 'pending');
-logo('woo', LX, S2, 100, 'pending');
+ribbon(`M ${H[0]} ${H[1]} C ${H[0] + 150} ${H[1]}, ${PL - 170} ${S1}, ${PL - 40} ${S1} L ${PL + 20} ${S1}`, 'r-sal', .3, PL, true);
+ribbon(`M ${H[0]} ${H[1]} C ${H[0] + 150} ${H[1]}, ${PL - 170} ${S2}, ${PL - 40} ${S2} L ${PL + 20} ${S2}`, 'r-ops', .3, PL, true);
+ribbon(`M ${LX} ${S1} L ${PR - 20} ${S1}`, 'r-sal', .3, LX - 50);
+ribbon(`M ${LX} ${S2} L ${PR - 20} ${S2}`, 'r-ops', .3, LX - 50);
+for (const y of [S1, S2]) { chev(PL - 46, y, 180, .9, PL + 30); chev((PR + LX - 50) / 2, y, 180, .9, LX - 10); }
+el(`<div class="node pill pill-f" style="left:${PX}px;top:${S1}px;width:${PW}px;background:linear-gradient(135deg, #fbd3b0, #f78a57 40%, #e35bc0 75%, #e88ae4)">${icon('journey', 'w', 52)}Customer journey</div>`);
+el(`<div class="node pill pill-f" style="left:${PX}px;top:${S2}px;width:${PW}px;background:linear-gradient(135deg, #6fa2f2, #9a86f6 55%, #dca9f0)">${icon('chain', 'w', 52)}Supply chain</div>`);
+logo('shopify', LX, S1, 100);
+logo('woo', LX, S2, 100);
 
 // ── hub ──
-el(`<div class="abs" style="left:${H[0] - 62}px;top:${H[1] - 62}px;width:124px;height:124px;border-radius:50%;background:#fff;box-shadow:0 0 0 10px #eef4ff, 0 0 0 11px rgba(125,182,255,.35), 0 18px 40px rgba(36,48,80,.16)"></div>`);
+const hub = el(`<div class="abs" style="left:${H[0] - 62}px;top:${H[1] - 62}px;width:124px;height:124px;border-radius:50%;background:#fff;box-shadow:0 0 0 10px #eef4ff, 0 0 0 11px rgba(125,182,255,.35), 0 18px 40px rgba(36,48,80,.16)"></div>`);
 el(`<div class="abs plate" style="left:${H[0] - 26}px;top:${H[1] - 26}px;width:52px;height:52px"><img src="../honu-video/plates/o_logo.png" alt=""></div>`);
 
-window.__ready = document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {}))));
+// ── animation: one pure function of time (deterministic for frame-by-frame recording) ──
+const DUR = 10, FPS = 60, SIZE = [2000, 1250];
+const SX_END = 1470;   // the scan runs past the card edge so the last flows finish drawing
+const card = document.getElementById('card'), pctEl = document.getElementById('pct');
+const spin = document.getElementById('spin'), done = document.getElementById('done'), t1 = document.getElementById('t1'), t2 = document.getElementById('t2');
+const blobs = [...document.querySelectorAll('.blob')];
+const bez = (x1, y1, x2, y2) => { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx;
+  return p => { if (p <= 0) return 0; if (p >= 1) return 1; let t = p; for (let i = 0; i < 8; i++) { const e = X(t) - p, d = dX(t); if (Math.abs(e) < 1e-6 || !d) break; t -= e / d; } return Y(t); }; };
+const E = { io: bez(.45, 0, .15, 1), out: bez(.16, 1, .3, 1), ui: bez(.215, .61, .355, 1) };
+const cl = v => Math.max(0, Math.min(1, v));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+
+// what lights up, and where the scan has to be for it
+const k0 = card.getBoundingClientRect().width / 1288, c0 = card.getBoundingClientRect();
+const LIT = [...nodes.querySelectorAll('.node, .logo, [data-lit]')].map(e => {
+  const r = e.getBoundingClientRect();
+  return { e, trig: (r.left - c0.left) / k0 + 10, base: getComputedStyle(e).transform, center: e.matches('.node, .logo') };
+});
+for (const r of RIBS) { r.len = r.p.getTotalLength(); r.p.style.strokeDasharray = `${r.len} ${r.len}`; }
+
+function render(t) {
+  // scan: 0.5 → 6.9 s, holds, everything fades back 9.2 → 9.9 s
+  const sx = SX_END * E.io(seg(t, .5, 6.9));
+  const G = 1 - E.io(seg(t, 9.2, 9.9));              // global "lit" (fades the whole read back for the loop)
+  card.style.setProperty('--sx', Math.min(1288, sx) + 'px');
+  card.querySelector('.scan').style.opacity = G;
+  const sl = card.querySelector('.scanline');
+  sl.style.opacity = seg(t, .4, .7) * (1 - seg(sx, 1200, 1288));
+  for (const L of LIT) {
+    const k = E.out(cl((sx - L.trig) / 90)) * G;
+    L.e.style.filter = k >= 1 ? '' : `grayscale(${1 - k}) opacity(${.5 + .5 * k})`;
+    if (L.center) L.e.style.transform = `translate(-50%, -50%) scale(${.94 + .06 * k})`;
+  }
+  for (const r of RIBS) {
+    const p = E.io(cl((sx - r.trig) / 240));          // draws from the source towards the hub; the loop fades it, never retracts it
+    r.p.style.strokeDashoffset = (r.rev ? -1 : 1) * r.len * (1 - p);
+    r.p.style.visibility = p <= 0 || G <= 0 ? 'hidden' : '';
+    r.p.setAttribute('opacity', r.op * G);
+  }
+  for (const c of CHEVS) c.g.setAttribute('opacity', c.op * cl((sx - c.trig - 140) / 80) * G);
+  // hub: a soft pulse when the read completes
+  const hp = seg(t, 6.6, 7.6), pulse = Math.sin(Math.PI * hp);
+  hub.style.transform = `scale(${1 + .05 * pulse})`;
+  hub.style.boxShadow = `0 0 0 ${10 + 8 * pulse}px rgba(${238 - 40 * pulse},${244 - 20 * pulse},255,1), 0 0 0 ${11 + 8 * pulse}px rgba(125,182,255,.35), 0 18px 40px rgba(36,48,80,.16)`;
+  // title: % follows the scan, then "complete", then back to 0 for the loop
+  const pct = Math.round(100 * cl(sx / SX_END)), fin = seg(t, 6.9, 7.3) * (1 - seg(t, 9.3, 9.7));
+  pctEl.textContent = (t > 8 ? 0 : pct) + '%';
+  // sequential swap so the two lines never overlap
+  t1.style.opacity = t < 8 ? 1 - seg(t, 6.9, 7.08) : seg(t, 9.52, 9.7);
+  t2.style.opacity = t < 8 ? seg(t, 7.12, 7.3) : 1 - seg(t, 9.3, 9.48);
+  spin.style.opacity = 1 - fin; done.style.opacity = fin; done.style.transform = `scale(${.6 + .4 * E.out(fin)})`; done.style.transformOrigin = '17px 17px';
+  spin.style.transform = `rotate(${t * 330}deg)`; spin.style.transformOrigin = '17px 17px';
+  blobs.forEach((b, i) => { const a = (t / DUR) * Math.PI * 2 + i * 1.7; b.style.transform = `translate(${Math.cos(a) * 40}px, ${Math.sin(a) * 30}px)`; });
+}
+
+const params = new URLSearchParams(location.search);
+window.__ready = document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))).then(() => {
+  window.__scene = { duration: DUR, fps: FPS, size: SIZE, seek: render };
+  if (params.has('t')) render(+params.get('t'));
+  else if (params.has('record')) render(0);
+  else { const t0 = performance.now(); const loop = now => { render(((now - t0) / 1000) % DUR); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  return true;
+});
 </script>
 </body>
 </html>
