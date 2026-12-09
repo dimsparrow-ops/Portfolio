@@ -17,7 +17,7 @@ hue: 10
 metrics:
   - { value: "−47%", label: "Front-end time per feature", note: "client data, before vs after" }
   - { value: "+32%", label: "Features released", note: "client data" }
-  - { value: "3 → more", label: "Banks in scope adopted it, then others in the group" }
+  - { value: "3 → more", label: "Banks on the system" }
 sections:
   input:
     text: "Al Baraka Group runs banks in 13 countries. In Jordan, Tunisia and Turkey each bank built its apps on its own: six web and mobile products, three ways of doing the same thing, and every feature paid for three times.\n\nCustomers paid too. The audit found 113 usability issues, 22 of them critical, and most were the same few problems repeating: text that was hard to read, buttons that didn't show what they did, money moving without a check.\n\nThe brief: one system every bank can build on, web and mobile, English and Arabic, without taking any bank's products away from it. 15 weeks from audit to handover."
@@ -36,7 +36,7 @@ sections:
           - { src: "/work/design-system/before-turkey.webp", alt: "Turkey, before", chip: "Before: Turkey", caption: "Turkey: every screen in its own style. Each new feature started from scratch." }
       - { kind: image, src: "/work/design-system/audit.webp", alt: "Audit", caption: "One dot per issue across six products. Red ones are critical, and most are the same few problems repeating: fix one once, and every product gets the fix." }
   approach:
-    text: "The key decision: a shared foundation, not a shared app. Every bank keeps its own products and builds them from the same parts, so the group looks like one bank and pays for each part once.\n\nThe rules live in the parts, not in reviews. Tokens hold colour, type and spacing in light and dark, so readable text is the default. Components carry the behaviour the audit found missing: forms can't go half-filled, sensitive actions ask first, everything mirrors for Arabic.\n\nSeven principles, written first, settled arguments faster than any review."
+    text: "First, the full picture: every component from every bank's apps, duplicates merged, so the scope was exact.\n\nThen a shared foundation, not a shared app: each bank builds its own products from the same parts and pays for each part once.\n\nThe rules live in the parts. Tokens make readable text the default in light and dark; components block half-filled forms, ask before sensitive actions and mirror for Arabic.\n\nSeven principles, written first, settled arguments faster than any review."
     media:
       - { kind: video, src: "/work/design-system/inventory.mp4", alt: "Component inventory", caption: "Every designer combed through a share of each bank's apps. We pulled out every component, sorted them into atoms, molecules and organisms, and merged the duplicates so no bank lost anything it needed. That set the exact scope." }
       - kind: compare
