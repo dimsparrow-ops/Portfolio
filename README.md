@@ -34,6 +34,6 @@ npm run build    # готовий сайт у dist/
 - `src/scripts/stage-gl.ts` — WebGL, що малює обкладинки карток на головній.
 - `src/scripts/case.ts` — кейс-оверлей і акордеон, синхронізований зі скролом (на телефоні — лише по тапу).
 - `src/scripts/app.ts` — роутер, переходи між сторінками, вхід у Design Lab, лоадер.
-- `src/scripts/pages.ts` — Services, About (SUMMON ME, плеєр, Say hi), Design Lab.
+- `src/scripts/services.ts`, `about.ts` (SUMMON ME, плеєр, Say hi), `flock.ts` (AI-пункт), `lab.ts` — Services, About, Design Lab.
 - `src/data/site.ts` — тексти About, список послуг, експерименти Lab, email.
 - `src/styles/global.css` — кольори, типографіка, верстка.

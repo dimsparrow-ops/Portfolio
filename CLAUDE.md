@@ -21,9 +21,9 @@ Full detail per file: `docs/architecture.md`. **Read its section before editing 
 - `src/scripts/work.ts` + `stage-gl.ts` + `WorkStage.astro`: Work stage, 3 views (spiral default, showcase = "circle", slider), one render loop, all covers drawn by ONE WebGL canvas, CSS cards on top carry chips, hover, focus, clicks.
   Hard rules: never read layout in the draw path; a card is never a backdrop root (no `will-change: opacity`, opacity snaps to 1, `.card` stays `transform-style: flat`); skip the draw when nothing moved.
 - `src/scripts/case.ts`: case overlay, Input/Approach/Outcomes accordion (scroll-synced from 901px, tap-only on phones). Media left, story right.
-- `src/scripts/pages.ts`: Services hover, About (`initSummon`, `initFlock`, `initDeck`, `initReveals`, `initSayHiKey`), Lab pull-back. quickTo — never `overwrite`.
-- `src/scripts/motion.ts`: motion tokens + `rise`, `splitWords`, `typer`, `hoverLabel`. `reduced` is live.
-- `src/data/site.ts`: site info, nav, socials, stats, services, timeline, lab items, records.
+- Page modules: `services.ts` (hover list), `about.ts` (`initSummon`, `initDeck`, `initReveals`, `initSayHiKey`), `flock.ts` (`initFlock`, the AI item), `lab.ts` (pull-back). quickTo — never `overwrite`.
+- `src/scripts/motion.ts`: motion tokens + `rise`, `riseOnScroll`, `splitWords`, `typer`, `hoverLabel`, `isTyping`, `Destroy`. `reduced` is live.
+- `src/data/site.ts`: site info, nav, socials, services, timeline, lab items, records.
 
 ## Content
 - Cases: one Markdown file per case in `src/content/cases/`, schema in `src/content.config.ts`.
@@ -36,7 +36,7 @@ Full detail per file: `docs/architecture.md`. **Read its section before editing 
   generated gradient covers with the name (`public/work/<case>/cover.svg`) until real media arrive.
 - Honu is complete: v2 restyles (Honu UI style, N-mark instead of client logos, neutral lenders, £) rendered from `mockups/honu-*/`; cover = the KPIs view (Figma 2119:6411) on a monitor at an angle with a viewer silhouette (`mockups/honu-cover/`).
 - About "Listening to" deck: list `records` in `src/data/site.ts` (artist, track, meta, sleeve in `public/player/`, optional `vinyl` texture or `disc` colour, `label` colour).
-  One is picked at random per visit (never the same twice in a row), see `initDeck` in `pages.ts`. Add a record = add an entry + its sleeve image.
+  One is picked at random per visit (never the same twice in a row), see `initDeck` in `about.ts`. Add a record = add an entry + its sleeve image.
 
 ## Design system (tokens live in `src/styles/global.css` `:root`)
 - **4px grid** for every size; only exceptions are 1px hairlines and the 2px focus ring. Don't add in-between values.

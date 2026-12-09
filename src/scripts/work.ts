@@ -1,4 +1,4 @@
-import { gsap, ease, dur, stagger, follow, reduced, typer, hoverLabel } from './motion';
+import { gsap, ease, dur, stagger, follow, reduced, typer, hoverLabel, isTyping } from './motion';
 import { createStageGL, type Plate } from './stage-gl';
 
 /**
@@ -93,27 +93,21 @@ export function initWork(
   let autoHold = 0;
   let axis = ''; // the spiral's camera axis as last written to the stage (see render)
   const drawn = { lens: 0, top: 0 }; // the camera the WebGL plates were last drawn with
+  // the world's perspective (lens) and top as CSS has them: re-read after a resize or a view change and while CSS
+  // eases them (worldEasing counts its running transitions)
+  let lens = 1500;
+  let worldTop = 0;
+  let worldRead = true;
+  let worldEasing = 0;
   // cards per second; the spiral's strip runs back up, right to left, so the list comes to the front in its order
   const AUTO = { showcase: 0.12, spiral: -0.12, slider: 0.16 };
   const NO_TILT_BOTTOM = 120; // px: controls + nav strip, no section tilt there
-  // one gap between neighbouring cards, shared by showcase and slider
-  const cardGap = () => (dims().mobile ? 24 : 64);
   const TILT = 10; // deg, bencho.dev
   const WORLD_TILT = { x: 4, y: 6 }; // deg, whole section
-  // spiral: the reference's ProjectPlane, in px. Its camera sits 8 units out at fov 35° (45° under 900px wide), so a
-  // unit is vh / (16·tan(fov/2)) px; .stage.is-spiral sets the matching perspective, 8 units (global.css)
-  const spiralUnit = () => {
-    const { vw, vh } = dims();
-    return vh / (16 * Math.tan(((vw < 900 ? 45 : 35) * Math.PI) / 360));
-  };
   // where a plate faces the eye (angle π/2), counted in places from the middle of the ring
   const FRONT = Math.PI / 2 / 0.85;
   // the spiral opens with the first project (the newest) on the plate facing the eye
   if (view === 'spiral') offset = target = prev = -Math.round(FRONT);
-  // the spiral's camera axis (perspective origin and world origin together, share of the height): it drops from the
-  // stage's 46% so the plate facing the eye lands mid-screen. That plate sits (0.8 − 0.55·FRONT) units above the axis
-  // and 2 units nearer, so it projects 8/6 as far; moving the axis moves the whole spiral without changing its shape
-  const spiralAxis = () => 0.5 + ((0.55 * FRONT - 0.8) * spiralUnit() * 8) / 6 / dims().vh;
   // every view's plate bulges like the reference's: sin(πu)·0.2 on a 1.7-wide plate, out along the normal
   const BULGE = 0.2 / 1.7;
 
@@ -139,53 +133,56 @@ export function initWork(
   }));
   const byDepth = [...cards]; // paint order, re-sorted every frame (it barely changes, so that is cheap)
 
-  // only the spiral shows the filler (repeats or placeholders, see WorkStage.astro)
-  const visible = () => cards.filter((c) => view === 'spiral' || !c.extra);
-
   // ---------- layout ----------
-  function dims() {
+  type Size = { w: number; h: number; gap: number; radius?: number };
+  // everything that only changes with the window, measured once per resize instead of every frame
+  function measure() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const mobile = vw < 768;
-    return { vw, vh, mobile };
+    // spiral: the reference's ProjectPlane, in px. Its camera sits 8 units out at fov 35° (45° under 900px wide), so a
+    // unit is vh / (16·tan(fov/2)) px; .stage.is-spiral sets the matching perspective, 8 units (global.css)
+    const unit = vh / (16 * Math.tan(((vw < 900 ? 45 : 35) * Math.PI) / 360));
+    // the reference's plates are 1.7 × 1 units and touch along the ring; ours are 1.61 wide, so neighbours keep a gap,
+    // and 15% taller than the reference's shape
+    const sw = 1.61 * unit;
+    const sh = (sw / 1.7) * 1.15;
+    // showcase: the spiral's landscape plates at the size they show at: its front plate sits 2 units nearer a camera 8
+    // units out, so it looks 8/6 of its own size, while the showcase's front card sits at z 0. The slider uses the same
+    // card in a row, one gap apart
+    const w = (sw * 8) / 6;
+    const h = (sh * 8) / 6;
+    const size: Record<View, Size> = {
+      spiral: { w: sw, h: sh, gap: 0 },
+      showcase: { w, h, gap: 0, radius: mobile ? w : Math.max(w * 1.4, vw * 0.45) },
+      slider: { w, h, gap: mobile ? 24 : 64 },
+    };
+    // the spiral's camera axis (perspective origin and world origin together, share of the height): it drops from the
+    // stage's 46% so the plate facing the eye lands mid-screen. That plate sits (0.8 − 0.55·FRONT) units above the axis
+    // and 2 units nearer, so it projects 8/6 as far; moving the axis moves the whole spiral without changing its shape
+    const axis = 0.5 + ((0.55 * FRONT - 0.8) * unit * 8) / 6 / vh;
+    return { vw, vh, unit, axis, size };
   }
+  let lay = measure();
 
-  // every view uses the spiral's landscape plates
-  function sizes(v: View): { w: number; h: number; gap: number; radius?: number } {
-    const { vw, mobile } = dims();
-    if (v === 'showcase') {
-      // the spiral's landscape plates at the size they show at: its front plate sits 2 units nearer a camera 8 units
-      // out, so it looks 8/6 of its own size, while the showcase's front card sits at z 0
-      const sp = sizes('spiral');
-      const w = (sp.w * 8) / 6;
-      const h = (sp.h * 8) / 6;
-      return { w, h, gap: 0, radius: mobile ? w : Math.max(w * 1.4, vw * 0.45) };
-    }
-    if (v === 'spiral') {
-      // the reference's plates are 1.7 × 1 units and touch along the ring; ours are 1.61 wide, so neighbours keep a gap,
-      // and 15% taller than the reference's shape
-      const w = 1.61 * spiralUnit();
-      return { w, h: (w / 1.7) * 1.15, gap: 0 };
-    }
-    // slider: the same landscape card as the showcase and the spiral, in a row
-    const { w, h } = sizes('showcase');
-    return { w, h, gap: cardGap() };
-  }
+  // only the spiral shows the filler (repeats or placeholders, see WorkStage.astro); kept per view, with each card's
+  // place in it, so the render loop never filters or searches the list
+  const shownIn = (v: View) => cards.filter((c) => v === 'spiral' || !c.extra);
+  let vis = shownIn(view);
+  let visIdx = new Map(vis.map((c, i) => [c, i]));
 
-  // everything poseFor needs that is the same for all cards, computed once per frame
+  // everything poseFor needs that is the same for all cards, once per frame
   interface Frame {
     vis: Card[];
-    sz: ReturnType<typeof sizes>;
+    sz: Size;
     wraps: boolean;
     vh: number;
-    unit: number; // spiralUnit()
-    axis: number; // spiralAxis()
+    unit: number;
+    axis: number;
   }
   function frameFor(v: View): Frame {
-    const vis = visible();
-    const { vw, vh } = dims();
-    const sz = sizes(v);
-    return { vis, sz, wraps: v === 'slider' && wrapsFor(vis.length, sz, vw), vh, unit: spiralUnit(), axis: spiralAxis() };
+    const sz = lay.size[v];
+    return { vis, sz, wraps: v === 'slider' && wrapsFor(vis.length, sz, lay.vw), vh: lay.vh, unit: lay.unit, axis: lay.axis };
   }
 
   // a card's place along the ring / row. The spiral counts backwards: its strip flows left to right, so the list
@@ -202,7 +199,7 @@ export function initWork(
     const n = vis.length;
     if (v === 'showcase') {
       const step = 360 / Math.max(n, 3);
-      // wide, airy ring (back cards stay visible); slider uses cardGap()
+      // wide, airy ring (back cards stay visible)
       const R = sz.radius!;
       const rel = wrap(idx - offset, n);
       const a = rel * step;
@@ -244,16 +241,16 @@ export function initWork(
     return n * (sz.w + sz.gap) > vw + sz.w * 1.2;
   }
   function sliderWraps() {
-    return wrapsFor(visible().length, sizes('slider'), dims().vw);
+    return wrapsFor(vis.length, lay.size.slider, lay.vw);
   }
   // .is-<view> on the stage: the spiral's camera (global.css)
   function markView() {
     VIEWS.forEach((v) => stage.classList.toggle(`is-${v}`, v === view));
+    worldRead = true;
   }
 
   // ---------- transitions ----------
   function retarget() {
-    const vis = visible();
     cards.forEach((c) => {
       gsap.killTweensOf(c.blend);
       c.from = { ...c.cur };
@@ -269,18 +266,19 @@ export function initWork(
     if (v === view) return;
     if (hovered) hoverOff(hovered);
     // keep the same project in front when moving between views: track the card, the list can change
-    const before = visible();
+    const before = vis;
     const at = (x: number, n: number) => ((Math.round(x) % n) + n) % n;
     const front = before[at(place(Math.round(offset) + (view === 'spiral' ? Math.round(FRONT) : 0), view), before.length)];
     view = v;
+    vis = shownIn(v);
+    visIdx = new Map(vis.map((c, i) => [c, i]));
     markView();
-    const idx = Math.max(0, visible().indexOf(front));
-    offset = target = view === 'spiral' ? at(place(idx, view) - Math.round(FRONT), visible().length) : idx;
+    const idx = Math.max(0, vis.indexOf(front));
+    offset = target = view === 'spiral' ? at(place(idx, view) - Math.round(FRONT), vis.length) : idx;
     retarget();
   }
 
   function intro(delay = 0) {
-    const vis = visible();
     cards.forEach((c, i) => {
       c.from = { ...zero, ry: (i - 2.5) * 14 };
       c.cur = { ...c.from };
@@ -305,11 +303,14 @@ export function initWork(
     // smoothing factors were tuned at 60fps; this keeps them identical on 120Hz screens
     const k = (r: number) => 1 - Math.pow(1 - r, dt * 60);
     const frame = frameFor(view);
-    const { vis } = frame;
-    // layout is read first, before this frame writes any style: the world's lens and top (both ease between views)
-    const wcs = getComputedStyle(world);
-    const lens = parseFloat(wcs.perspective) || 1500;
-    const worldTop = parseFloat(wcs.top) || 0;
+    // layout is read first, before this frame writes any style: the world's lens and top. They only change while CSS
+    // eases them between views and after a resize, so they are read only then (a style read every frame costs a recalc)
+    if (worldRead || worldEasing > 0) {
+      const wcs = getComputedStyle(world);
+      lens = parseFloat(wcs.perspective) || 1500;
+      worldTop = parseFloat(wcs.top) || 0;
+      worldRead = false;
+    }
     // the cards slide under a still pointer, and no pointerleave comes until it moves: every few frames make sure the
     // hovered card is still the one under it, or the hover (and with it the drift's pause and the label) would stick
     if (hovered && !byFocus && !dragging && ++hitTick % 6 === 0 && document.elementFromPoint(mx, my)?.closest('.card') !== hovered.el)
@@ -341,7 +342,7 @@ export function initWork(
     const wty = inside && !reduced ? (my / window.innerHeight) * 2 - 1 : 0;
     world3d.x = approach(world3d.x, wtx, k(0.06));
     world3d.y = approach(world3d.y, wty, k(0.06));
-    const unit = frame.unit; // px per reference unit, for the spiral's lean and sway
+    const unit = lay.unit; // px per reference unit, for the spiral's lean and sway
     // rubber, the same in every view: the plates skew, squeeze and their middle leads their edges (the spiral
     // reference's sway) with the speed, then wobble back flat
     const rubbery = !reduced;
@@ -370,7 +371,7 @@ export function initWork(
     let dirty = !!sgl?.stale || lens !== drawn.lens || worldTop !== drawn.top;
 
     for (const c of cards) {
-      const idx = vis.indexOf(c);
+      const idx = visIdx.get(c) ?? -1;
       const to = poseFor(c, idx, view, frame);
       const t = c.blend.v;
       const p = c.cur;
@@ -404,25 +405,31 @@ export function initWork(
       tt.a = approach(tt.a, ga, k(0.14));
       // cover distortion (cappen.com/works): calm at the cursor, strong toward the far edges
       c.warp = approach(c.warp, hovered === c ? 1 : 0, k(0.12));
-      const flipped = Math.abs((((p.ry % 360) + 540) % 360) - 180) > 90; // seen from behind: mirrored to read right
-      // one matrix for both: the CSS card takes it as its transform and the WebGL plate is drawn through it. About the
-      // axis (transform-origin 0 0 at the world point): the stage lean, then out to the card's centre
-      const m = new DOMMatrix()
-        .rotateSelf(-world3d.y * WORLD_TILT.x, 0, 0)
-        .rotateSelf(0, world3d.x * WORLD_TILT.y, 0)
-        .translateSelf(p.x, p.y + fy, p.z)
-        .rotateSelf(0, p.ry, 0)
-        .rotateSelf(0, 0, fz);
-      if (tt.a > 0.002) m.translateSelf(0, 0, -14 * tt.a).rotateSelf(-tt.y * TILT * tt.a, 0, 0).rotateSelf(0, tt.x * TILT * tt.a, 0);
-      m.scaleSelf(p.s * squeeze).skewXSelf(sk);
-      const plateM = m.translate(-p.w / 2, -p.h / 2);
-      // the CSS card mirrors on its back so its chips read; the WebGL plate does not (see FRAG)
-      const tf = (flipped ? m.scaleSelf(-1, 1, 1).translateSelf(-p.w / 2, -p.h / 2) : plateM).toString();
       const o = c.out;
-      if (tf !== o.tf) {
-        o.tf = tf;
-        c.el.style.transform = tf;
-        dirty = true;
+      // a fully shown card snaps to exactly 1: below 1 it becomes a backdrop root and the chips stop blurring; a faded
+      // out one to exactly 0, and then its transform is not even built (the views that hide the filler keep a dozen)
+      const op = p.o > 0.995 ? 1 : p.o < 0.002 ? 0 : p.o;
+      let plateM: DOMMatrix | null = null;
+      if (op > 0) {
+        const flipped = Math.abs((((p.ry % 360) + 540) % 360) - 180) > 90; // seen from behind: mirrored to read right
+        // one matrix for both: the CSS card takes it as its transform and the WebGL plate is drawn through it. About the
+        // axis (transform-origin 0 0 at the world point): the stage lean, then out to the card's centre
+        const m = new DOMMatrix()
+          .rotateSelf(-world3d.y * WORLD_TILT.x, 0, 0)
+          .rotateSelf(0, world3d.x * WORLD_TILT.y, 0)
+          .translateSelf(p.x, p.y + fy, p.z)
+          .rotateSelf(0, p.ry, 0)
+          .rotateSelf(0, 0, fz);
+        if (tt.a > 0.002) m.translateSelf(0, 0, -14 * tt.a).rotateSelf(-tt.y * TILT * tt.a, 0, 0).rotateSelf(0, tt.x * TILT * tt.a, 0);
+        m.scaleSelf(p.s * squeeze).skewXSelf(sk);
+        plateM = m.translate(-p.w / 2, -p.h / 2);
+        // the CSS card mirrors on its back so its chips read; the WebGL plate does not (see FRAG)
+        const tf = (flipped ? m.scaleSelf(-1, 1, 1).translateSelf(-p.w / 2, -p.h / 2) : plateM).toString();
+        if (tf !== o.tf) {
+          o.tf = tf;
+          c.el.style.transform = tf;
+          dirty = true;
+        }
       }
 
       // the cover goes through WebGL while it is curled or warped under the cursor
@@ -439,7 +446,7 @@ export function initWork(
         const face = c.img?.parentElement;
         if (face) face.style.boxShadow = glOn ? 'none' : '';
       }
-      if (glOn && p.o > 0.01) {
+      if (glOn && plateM && p.o > 0.01) {
         const sc = p.s * squeeze;
         const plate: Plate = {
           tex: c.tex!,
@@ -463,10 +470,9 @@ export function initWork(
         // the rest of what it is drawn with (its matrix is in tf)
         if (changed(o.gl, [plate.bend, plate.warpK, plate.swirl, plate.op, warp, plate.u, plate.v])) dirty = true;
       } else if (changed(o.gl, [])) dirty = true;
-      if (Math.abs(p.o - o.o) > 0.002) {
-        o.o = p.o;
-        // a fully shown card snaps to exactly 1: below 1 it becomes a backdrop root and the chips stop blurring
-        c.el.style.opacity = p.o > 0.995 ? '1' : String(p.o);
+      if (op !== o.o && (op === 0 || op === 1 || Math.abs(op - o.o) > 0.002)) {
+        o.o = op;
+        c.el.style.opacity = String(op);
       }
       const isVis = idx >= 0;
       const facing = !ringed || (isVis && Math.abs(wrap(place(idx, view) - offset - front, vis.length)) < 1.5);
@@ -510,11 +516,12 @@ export function initWork(
       drawn.top = worldTop;
     }
 
-    // the spiral's camera axis sits lower than the other views' (spiralAxis); CSS eases it in and out
+    // the spiral's camera axis sits lower than the other views' (measure: axis); CSS eases it in and out
     const nextAxis = view === 'spiral' ? `${(frame.axis * 100).toFixed(2)}%` : '';
     if (nextAxis !== axis) {
       axis = nextAxis;
       world.style.top = axis;
+      worldRead = true;
     }
   }
 
@@ -526,7 +533,7 @@ export function initWork(
   let idle: number | undefined;
 
   const spacing = () => {
-    const sz = sizes(view);
+    const sz = lay.size[view];
     return view === 'slider' ? sz.w + sz.gap : sz.w * 0.95;
   };
   const snap = (ms = 140) => {
@@ -582,13 +589,13 @@ export function initWork(
   };
   const onKey = (e: KeyboardEvent) => {
     if (paused || ambient || e.altKey || e.metaKey || e.ctrlKey) return;
-    if ((e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')) return;
+    if (isTyping(e)) return;
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
     autoHold = performance.now() + 2500;
     // on a card focused from the keyboard the arrows move the focus to its neighbour, which then comes to the front
     if (focused) {
-      const order = visible().filter((c) => !c.extra);
+      const order = vis.filter((c) => !c.extra);
       order[(order.indexOf(focused) + step + order.length) % order.length]?.el.focus({ preventScroll: true });
     } else target = Math.round(target) + step;
   };
@@ -642,8 +649,7 @@ export function initWork(
     const onFocus = () => {
       if (!c.el.matches(':focus-visible')) return;
       focused = c;
-      const vis = visible();
-      const idx = vis.indexOf(c);
+      const idx = visIdx.get(c) ?? -1;
       if (!paused && idx >= 0) {
         const base = Math.round(target);
         // the spiral's plate facing the eye sits FRONT places on: two, at rest
@@ -673,6 +679,18 @@ export function initWork(
     inside = !ambient && e.pointerType !== 'touch' && my < window.innerHeight - NO_TILT_BOTTOM;
   };
   const onOut = () => (inside = false);
+  const onResize = () => {
+    lay = measure();
+    worldRead = true;
+  };
+  const onWorldRun = (e: TransitionEvent) => {
+    if (e.target === world) worldEasing++;
+  };
+  const onWorldEnd = (e: TransitionEvent) => {
+    if (e.target !== world) return;
+    worldEasing = Math.max(0, worldEasing - 1);
+    worldRead = true;
+  };
   // as the Lab's ceiling: whether any of it is on screen
   const seen = new IntersectionObserver((es) => (onScreen = es[es.length - 1].isIntersecting));
   window.addEventListener('pointermove', onPointer);
@@ -685,6 +703,10 @@ export function initWork(
   window.addEventListener('pointercancel', onUp);
   stage.addEventListener('click', onClick);
   window.addEventListener('keydown', onKey);
+  window.addEventListener('resize', onResize);
+  world.addEventListener('transitionrun', onWorldRun);
+  world.addEventListener('transitionend', onWorldEnd);
+  world.addEventListener('transitioncancel', onWorldEnd);
 
   markView();
   gsap.ticker.add(render);
@@ -698,6 +720,7 @@ export function initWork(
     },
     ambient(on) {
       ambient = on;
+      worldRead = true; // the stage moves between the page and the Lab's ceiling
       if (on) {
         if (hovered) hoverOff(hovered);
         focused = null;
@@ -725,6 +748,10 @@ export function initWork(
       window.removeEventListener('pointercancel', onUp);
       stage.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+      world.removeEventListener('transitionrun', onWorldRun);
+      world.removeEventListener('transitionend', onWorldEnd);
+      world.removeEventListener('transitioncancel', onWorldEnd);
       tagType?.kill();
       label?.kill();
     },
