@@ -7,8 +7,8 @@ year: 2024
 country: "USA"
 services: ["Platform redesign", "Product design"]
 platform: desktop
+industry: "HRTech"
 product: "B2B platform"
-chip: "HRTech"
 role: "Lead designer"
 team: "Designer + BA"
 mine: "I led the design process end to end: discovery, client talks, reviews, validation and delivery, plus a few modules of my own."

@@ -24,7 +24,7 @@ const slots: Slot[] = cases.length >= RING || FILL === 'none'
 const platformLabel = { desktop: 'Web', mobile: 'Mobile', 'web-mobile': 'Web · Mobile' } as Record<string, string>;
 // chips sit in one row and a chip that does not fit drops out of sight, so a long `product` can be shortened with `chip`
 const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
-  [d.services[0], d.chip ?? d.product ?? platformLabel[d.platform] ?? d.platform, String(d.year)];
+  [d.services[0], d.chip ?? d.industry ?? d.product ?? platformLabel[d.platform] ?? d.platform, String(d.year)];
 ---
 <main class="page page--work" data-page="work">
   <h1 class="sr-only">Selected work</h1>

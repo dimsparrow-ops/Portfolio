@@ -7,7 +7,7 @@ year: 2024
 country: "Jordan · Tunisia · Turkey"
 services: ["Design system", "UX audit", "Product design"]
 platform: web-mobile
-product: "Fintech"
+industry: "Fintech"
 role: "Lead designer"
 team: "4 designers"
 mine: "I planned the design process and ran it: the audit, design principles and token architecture, part of the components and review of all of them, sync sessions for the team, decisions presented to the client's leadership, then handover and support after it."

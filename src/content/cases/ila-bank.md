@@ -6,6 +6,7 @@ year: 2026
 country: ""
 services: ["Product design"]
 platform: desktop
+industry: "Fintech"
 summary: "Product design for Ila Bank."
 cover: "/work/ila-bank/cover.svg"
 hue: 30

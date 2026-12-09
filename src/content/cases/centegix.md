@@ -6,8 +6,8 @@ year: 2025
 country: "USA"
 services: ["Platform unification", "Product design"]
 platform: desktop
+industry: "Safety Tech"
 product: "B2G SaaS platform"
-chip: "B2G SaaS"
 role: "Lead designer"
 team: "3 designers + BA"
 mine: "Leading the design process, the client relationship, the team's AI workflow, and parts of the platform by hand."

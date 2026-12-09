@@ -43,7 +43,8 @@ const cases = defineCollection({
     summary: z.string(), // one line: the case page's meta description
     cover: z.string().optional(), // empty = placeholder
     hue: z.number().default(220), // placeholder tint until real covers exist
-    product: z.string().optional(), // product type, e.g. "B2B platform"; replaces the platform chip on the card and joins the header tags
+    industry: z.string().optional(), // e.g. "EdTech"; the card's middle chip and a header tag after the services
+    product: z.string().optional(), // product type, e.g. "B2B platform"; joins the header tags; the card chip when there is no industry
     chip: z.string().optional(), // short card chip when `product` is too long for one row of chips, e.g. "E-commerce"
     role: z.string().optional(), // "Lead Product Designer" — shown in the header row
     team: z.string().optional(), // "Team of 6" — shown in the header row

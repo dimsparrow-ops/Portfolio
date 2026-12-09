@@ -6,6 +6,7 @@ year: 2022
 country: "UK"
 services: ["Product design", "UX/UI design", "UX research", "Branding"]
 platform: desktop
+industry: "HealthTech"
 summary: "International SaaS for online booking, telemedicine and medical records."
 cover: "/work/ademrius/cover.webp"
 hue: 30

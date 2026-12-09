@@ -14,6 +14,7 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
     <div class="case-meta mono">
       {d.role && <span>{d.role}</span>}
       {d.services.map((s) => <span>{s}</span>)}
+      {d.industry && <span>{d.industry}</span>}
       {d.product && <span>{d.product}</span>}
       <span>{d.year}</span>
     </div>

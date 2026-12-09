@@ -6,6 +6,7 @@ year: 2022
 country: "USA"
 services: ["Product design", "UI/UX design", "Product redesign"]
 platform: desktop
+industry: "EdTech"
 summary: "Data, assessment and analytics SaaS for K-12 schools and districts."
 cover: "/work/linkit/cover.webp"
 hue: 210
