@@ -6,9 +6,8 @@ order: 5
 year: 2024
 country: "Jordan · Tunisia · Turkey"
 services: ["Design system", "UX audit", "Product design"]
-platform: mobile
-product: "Banking · Design system"
-chip: "Banking"
+platform: web-mobile
+product: "Fintech"
 role: "Lead designer"
 team: "4 designers"
 mine: "I planned the design process and ran it: the audit, design principles and token architecture, part of the components and review of all of them, sync sessions for the team, decisions presented to the client's leadership, then handover and support after it."
@@ -21,19 +20,36 @@ metrics:
   - { value: "3 → more", label: "Banks in scope adopted it, then others in the group" }
 sections:
   input:
-    text: "Al Baraka Group is a banking group present in 13 countries. Its banks built their apps on their own, so in Jordan, Tunisia and Turkey one group ran six web and mobile products that looked and behaved like three different banks.\n\nThe audit put a number on it: 113 usability issues, 22 of them critical. Most were the same few problems in new places: text at 1.08:1 contrast, a grey button that looked disabled, Confirm active on an empty form, no way to undo blocking a card.\n\nThe brief: one system for every bank and platform, in English and Arabic, without taking each bank's products away from it. 15 weeks from audit to handover."
+    text: "Al Baraka Group is a banking group present in 13 countries. Its banks built their apps on their own, so in Jordan, Tunisia and Turkey one group ran six web and mobile products that looked and behaved like three different banks.\n\nThe audit put a number on it: 113 usability issues, 22 of them critical. Most were the same few problems repeated from product to product: text that was hard to read, controls that didn't show what they would do, and sensitive actions with no safety net.\n\nThe brief: one system for every bank and platform, in English and Arabic, without taking each bank's products away from it. 15 weeks from audit to handover."
     media:
-      - { kind: image, src: "/work/design-system/m5.webp", alt: "After" }
-      - { kind: image, src: "/work/design-system/m4.webp", alt: "Before" }
-      - { kind: image, src: "/work/design-system/m1.webp", alt: "Audit" }
+      - kind: compare
+        alt: "One system"
+        caption: "The new Home in light and dark. Drag the line: same components, only the theme tokens change."
+        compare:
+          - { src: "/work/design-system/hero-light.webp", alt: "Light" }
+          - { src: "/work/design-system/hero-dark.webp", alt: "Dark" }
+      - kind: slides
+        alt: "Before"
+        slides:
+          - { src: "/work/design-system/before-tunisia.webp", alt: "Tunisia, before", chip: "Before: Tunisia", caption: "Tunisia: colour without meaning. Nothing marked what was an action and what was not." }
+          - { src: "/work/design-system/before-jordan.webp", alt: "Jordan, before", chip: "Before: Jordan", caption: "Jordan: states you couldn't read. Active, disabled and clickable all looked alike." }
+          - { src: "/work/design-system/before-turkey.webp", alt: "Turkey, before", chip: "Before: Turkey", caption: "Turkey: every screen in its own style. No shared rules for buttons, tabs or icons." }
+      - { kind: image, src: "/work/design-system/audit.webp", alt: "Audit", caption: "One dot per issue across six products. Red ones were rated critical, and most of them were the same few problems repeating." }
   approach:
-    text: "The key decision: a shared foundation, not a shared app. Each bank keeps its own products and builds them from the same tokens and components, so the group speaks one language and every bank keeps room to move.\n\nTokens carry the rules. Primitives, then semantic, then component tokens, light and dark from day one, with contrast settled at the semantic layer so no product can ship 1.08:1 again.\n\nComponents carry the behaviour the audit found missing: Confirm stays disabled until the form is valid, sensitive actions ask before they run, and every component mirrors for Arabic, right to left. Seven principles, written before the first component, settled arguments faster than any review."
+    text: "The key decision: a shared foundation, not a shared app. Each bank keeps its own products and builds them from the same tokens and components, so the group speaks one language and every bank keeps room to move.\n\nTokens carry the rules. Primitives, then semantic, then component tokens, light and dark from day one, with contrast settled at the semantic layer so no product can ship 1.08:1 again.\n\nComponents carry the behaviour the audit found missing: Continue stays disabled until the form is valid, sensitive actions ask before they run, and every component mirrors for Arabic, right to left. Seven principles, written before the first component, settled arguments faster than any review."
     media:
-      - { kind: image, src: "/work/design-system/m3.webp", alt: "Tokens" }
-      - { kind: image, src: "/work/design-system/m2.webp", alt: "Component library" }
+      - kind: compare
+        alt: "Shared foundation"
+        caption: "Three banks, three silos. One shared foundation now sits under every bank's products, and banks outside the original scope built on it too."
+        compare:
+          - { src: "/work/design-system/foundation-before.webp", alt: "Before" }
+          - { src: "/work/design-system/foundation-after.webp", alt: "After" }
+      - { kind: image, src: "/work/design-system/tokens.webp", alt: "Tokens", caption: "One red, two themes. Red 500 drops to 3.37:1 on dark, so text-error switches to Red 400 (4.94:1). The field's own tokens point to text-error and border-error, never to a colour." }
+      - { kind: image, src: "/work/design-system/button.webp", alt: "Button", caption: "One component, all the way down: anatomy, spacing and states in tokens, and the rules that ship with it. 52 px to tap, one primary per screen." }
   outcomes:
-    text: "All three banks moved their products onto the system, and banks in other countries of the group, outside the original scope, picked it up too. Front-end time per feature fell by almost half, and the teams released a third more features.\n\nOne design code made the group recognisable as one brand, whichever country the customer opens the app in.\n\nWhat I'd do differently: track adoption from day one. The system spread beyond its scope, and I'd like to show how far in numbers, not just names."
+    text: "All three banks moved onto the system, and banks outside the original scope picked it up too. Front-end time per feature fell by almost half, and teams shipped a third more features.\n\nWhat I'd do differently: track adoption from day one, to show how far it spread in numbers."
     media:
-      - { kind: image, src: "/work/design-system/m6.webp", alt: "Design system guide" }
+      - { kind: video, src: "/work/design-system/theme-rtl.mp4", alt: "Theme and direction", caption: "One screen, two switches. The theme changes only the tokens, and Arabic mirrors every component while numbers keep reading left to right." }
+      - { kind: image, src: "/work/design-system/system.webp", alt: "The system in numbers", caption: "What the teams got: 48 components for web and mobile, 105 semantic tokens with a light and a dark value, and a type scale of its own for Arabic." }
 link: { label: "visit Al Baraka", url: "https://www.albaraka.com/en" }
 ---

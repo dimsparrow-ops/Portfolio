@@ -12,7 +12,7 @@ const media = z.object({
   kind: z.enum(['image', 'video', 'quote', 'slides', 'compare', 'text']),
   src: z.string().optional(), // path in /public, empty = placeholder
   // kind: slides — same-size images that crossfade in one frame (every 8s, press and hold to pause); alt = the chip label for the whole set; each slide may carry its own caption
-  slides: z.array(z.object({ src: z.string(), alt: z.string().optional(), caption: z.string().optional() })).optional(),
+  slides: z.array(z.object({ src: z.string(), alt: z.string().optional(), caption: z.string().optional(), chip: z.string().optional() })).optional(), // chip: this slide's corner chip, replaces the set's alt while it shows
   // kind: compare — two same-size images under a draggable vertical line (first on the left, second on the right); each alt is its corner chip; alt = the chip label for the pair, caption works as for an image
   compare: z.tuple([z.object({ src: z.string(), alt: z.string() }), z.object({ src: z.string(), alt: z.string() })]).optional(),
   alt: z.string().optional(),
@@ -39,7 +39,7 @@ const cases = defineCollection({
     year: z.number(),
     country: z.string(),
     services: z.array(z.string()),
-    platform: z.enum(['mobile', 'desktop']),
+    platform: z.enum(['mobile', 'desktop', 'web-mobile']),
     summary: z.string(), // one line: the case page's meta description
     cover: z.string().optional(), // empty = placeholder
     hue: z.number().default(220), // placeholder tint until real covers exist

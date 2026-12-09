@@ -155,6 +155,7 @@ function wireSlides(article: HTMLElement, scroller: HTMLElement) {
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => stack.addEventListener(t, () => hold(false)));
     stack.addEventListener('contextmenu', (e) => e.preventDefault());
     const show = (n: number) => {
+      fig.dataset.label = imgs[n].dataset.chip ?? fig.dataset.label; // a slide's own chip, else the set's
       [...imgs, ...notes].forEach((el, k) => {
         const i = k < imgs.length ? k : k - imgs.length;
         el.classList.toggle('is-on', i === n);

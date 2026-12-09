@@ -29,9 +29,9 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
             ) : m.kind === 'quote' ? (
               <blockquote class="case-quote"><p>“{m.quote}”</p><cite class="mono">{m.author}</cite>{m.url && <a class="case-link case-quote-link" href={m.url} target="_blank" rel="noopener"><span class="case-link-clip"><span class="case-link-text">Full recommendation on LinkedIn</span></span><span class="case-link-disc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>}</blockquote>
             ) : m.kind === 'slides' && m.slides?.length ? (
-              <figure class:list={['case-fig', 'case-slides', { 'has-note': m.caption || m.slides.some((s) => s.caption) }]} data-label={m.alt ?? ''} tabindex={m.caption || m.slides.some((s) => s.caption) ? 0 : undefined} aria-roledescription="slideshow" aria-label={m.alt}>
+              <figure class:list={['case-fig', 'case-slides', { 'has-note': m.caption || m.slides.some((s) => s.caption) }]} data-label={m.slides[0].chip ?? m.alt ?? ''} tabindex={m.caption || m.slides.some((s) => s.caption) ? 0 : undefined} aria-roledescription="slideshow" aria-label={m.alt}>
                 <div class="slides-stack">
-                  {m.slides.map((s, n) => <img class:list={{ 'is-on': n === 0 }} src={s.src} alt={s.alt ?? ''} {...mediaSize(s.src)} loading="lazy" decoding="sync" draggable="false" aria-hidden={n === 0 ? undefined : 'true'} />)}
+                  {m.slides.map((s, n) => <img class:list={{ 'is-on': n === 0 }} src={s.src} alt={s.alt ?? ''} data-chip={s.chip ?? m.alt ?? ''} {...mediaSize(s.src)} loading="lazy" decoding="sync" draggable="false" aria-hidden={n === 0 ? undefined : 'true'} />)}
                 </div>
                 {m.slides.length > 1 && (
                   <div class="slides-bar">
