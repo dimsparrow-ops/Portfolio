@@ -1,4 +1,4 @@
-// Record one seamless loop of scene.html (12s: camera drift and six siren pulses) to public/work/centegix/cover.mp4, frame by frame.
+// Record one seamless loop of scene.html (12s: camera drift and ten siren pulses) to public/work/centegix/cover.mp4, frame by frame.
 // Run from the project root: node mockups/centegix-cover/video.mjs [fps]
 // The still cover (public/work/centegix/cover.webp, the first flash) comes from render.mjs.
 import { mkdir, readdir, rm } from 'node:fs/promises';
@@ -18,7 +18,7 @@ async function loadPlaywright() {
   throw new Error('playwright-core not found');
 }
 
-const LOOP = 12000;                      // ms: the camera drift in scene.html, six siren pulses
+const LOOP = 12000;                      // ms: the camera drift in scene.html, ten siren pulses
 const fps = Number(process.argv[2] || 30);
 const n = Math.round(LOOP / 1000 * fps);
 const frames = join(tmpdir(), 'centegix-cover-frames');
