@@ -47,7 +47,9 @@ export interface Plate {
 }
 
 export interface StageGL {
-  texture(img: HTMLImageElement): WebGLTexture | null;
+  texture(src: HTMLImageElement | HTMLVideoElement): WebGLTexture | null;
+  /** A video cover's texture takes the frame the video shows now (same size as the one it was made from). */
+  refresh(tex: WebGLTexture, video: HTMLVideoElement): void;
   /** The canvas was resized, which clears it: it needs a draw even when nothing moved. */
   readonly stale: boolean;
   /** ay: the axis' y in the stage (px); it sits mid-width. */
@@ -122,7 +124,7 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
   stage.prepend(canvas); // under the cards: their chips and hover stay on top
   fit();
   return {
-    texture(img) {
+    texture(src) {
       const tex = gl.createTexture();
       if (!tex) return null;
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -130,9 +132,13 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
       texs.push(tex);
       return tex;
+    },
+    refresh(tex, video) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, video);
     },
     get stale() {
       return stale;

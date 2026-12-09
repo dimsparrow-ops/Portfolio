@@ -42,6 +42,9 @@ const cases = defineCollection({
     platform: z.enum(['mobile', 'desktop', 'web-mobile']),
     summary: z.string(), // one line: the case page's meta description
     cover: z.string().optional(), // empty = placeholder
+    // a muted looping video drawn on the card instead, once it plays (the stage, work.ts); cover stays its still: shown
+    // until the video has a frame and under reduced motion. Same size as the cover
+    coverVideo: z.string().optional(),
     hue: z.number().default(220), // placeholder tint until real covers exist
     industry: z.string().optional(), // e.g. "EdTech"; the card's middle chip and a header tag after the services
     product: z.string().optional(), // product type, e.g. "B2B platform"; joins the header tags; the card chip when there is no industry

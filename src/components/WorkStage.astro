@@ -36,6 +36,7 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
           href={`/work/${s.c.id}/`}
           data-case={s.c.id}
           data-task={s.c.data.task}
+          data-video={s.c.data.coverVideo}
           data-repeat={s.repeat || undefined}
           aria-hidden={s.repeat ? 'true' : undefined}
           tabindex={s.repeat ? -1 : undefined}

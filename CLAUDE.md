@@ -29,7 +29,7 @@ Full detail per file: `docs/architecture.md`. **Read its section before editing 
 - Cases: one Markdown file per case in `src/content/cases/`, schema in `src/content.config.ts`.
   Media kinds: image, video, quote, slides, compare, text. Field list and how each kind behaves: `docs/architecture.md` § Case content.
   Case structure and what visuals to pick: `docs/case-template.md`.
-- Images in `public/work/<case>/` (cover.webp, m1…m6.webp). Current 5 cases were imported from the old Framer site
+- Images in `public/work/<case>/` (cover.webp, m1…m6.webp). A card can play a looping video instead (`coverVideo`, see `docs/architecture.md` § work.ts). Current 5 cases were imported from the old Framer site
   (dimsi.framer.website) at 1600px WebP — swap in originals later. Copy still needs a rewrite (shorter, decision-focused).
 - Add a case = add an `.md` + its images. No layout work needed.
 - Ila Bank and Sidekick are content-pending: placeholder copy (like Centegix), year 2026 and platform desktop as stand-ins,

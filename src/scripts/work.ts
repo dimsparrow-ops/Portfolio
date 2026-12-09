@@ -31,8 +31,19 @@ interface Card {
   aspect: number;
   glOn: boolean; // drawn by WebGL this frame (its CSS face is see-through then)
   img: HTMLImageElement | null;
+  clip: Clip | null; // its video cover, if the case has one
   // last values written to the DOM or drawn by WebGL, so unchanged ones aren't set again every frame
-  out: { o: number; z: number; k: number; tf: string; gl: number[]; live: boolean; vis: boolean };
+  out: { o: number; z: number; k: number; tf: string; gl: number[]; live: boolean; vis: boolean; tex: WebGLTexture | null };
+}
+
+// a video cover (the case's coverVideo, the card's data-video): one hidden <video> per source, shared by the case's
+// repeats in the spiral, feeds one WebGL texture
+interface Clip {
+  el: HTMLVideoElement;
+  tex: WebGLTexture | null; // made once the video has a frame; until then the card draws its still cover
+  fresh: boolean; // a new frame was decoded and is not uploaded yet
+  want: boolean; // one of its cards was drawn this frame
+  refused: boolean; // the browser will not play it (autoplay off, Low Power Mode): the still stays
 }
 
 export interface WorkApi {
@@ -63,6 +74,38 @@ export function initWork(
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const world = root.querySelector<HTMLElement>('[data-world]')!;
   const sgl = createStageGL(stage);
+  // video covers play only while one of their cards is drawn and the stage runs, never under reduced motion or
+  // Save-Data (the still cover shows then), and load only once they first play. A frame is uploaded (and the
+  // stage redrawn) only when the video has decoded a new one
+  const clips = new Map<string, Clip>();
+  const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const clipFor = (src: string): Clip | null => {
+    if (!sgl || saveData) return null;
+    let clip = clips.get(src);
+    if (clip) return clip;
+    const el = document.createElement('video');
+    el.className = 'stage-clip';
+    el.setAttribute('aria-hidden', 'true');
+    el.muted = true;
+    el.loop = true;
+    el.playsInline = true;
+    el.preload = 'none';
+    el.src = src;
+    stage.append(el);
+    const c: Clip = { el, tex: null, fresh: true, want: false, refused: false };
+    if ('requestVideoFrameCallback' in el) {
+      const onFrame = () => {
+        c.fresh = true;
+        el.requestVideoFrameCallback(onFrame);
+      };
+      el.requestVideoFrameCallback(onFrame);
+    }
+    clips.set(src, c);
+    return c;
+  };
+  const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  const stopClips = () => clips.forEach((c) => c.el.paused || c.el.pause());
+  const onVisibility = () => document.hidden && stopClips();
 
   let view: View = opts.view;
   let offset = 0;
@@ -128,8 +171,9 @@ export function initWork(
     aspect: 1,
     glOn: false,
     // live starts true (the CSS default) so the first frame shuts the cards out of reach
-    out: { o: -1, z: -1, k: 0, tf: '', gl: [], live: true, vis: true },
+    out: { o: -1, z: -1, k: 0, tf: '', gl: [], live: true, vis: true, tex: null },
     img: el.querySelector<HTMLImageElement>('.card-face img'),
+    clip: el.dataset.video ? clipFor(el.dataset.video) : null,
   }));
   const byDepth = [...cards]; // paint order, re-sorted every frame (it barely changes, so that is cheap)
 
@@ -295,7 +339,10 @@ export function initWork(
 
   // ---------- render ----------
   function render() {
-    if (paused || (ambient && !onScreen)) return;
+    if (paused || (ambient && !onScreen)) {
+      stopClips();
+      return;
+    }
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
@@ -438,7 +485,13 @@ export function initWork(
         c.tex = sgl.texture(c.img);
         c.aspect = c.img.naturalWidth / c.img.naturalHeight;
       }
-      const glOn = !!c.tex && (Math.abs(p.curl) > 0.05 || warp > 0.004);
+      // a playing video cover replaces the still once it has a frame
+      const tex = (!reduced && c.clip?.tex) || c.tex;
+      if (tex !== o.tex) {
+        o.tex = tex;
+        dirty = true;
+      }
+      const glOn = !!tex && (Math.abs(p.curl) > 0.05 || warp > 0.004);
       if (glOn !== c.glOn) {
         c.glOn = glOn;
         // the CSS face turns see-through while WebGL draws the cover under it
@@ -447,9 +500,10 @@ export function initWork(
         if (face) face.style.boxShadow = glOn ? 'none' : '';
       }
       if (glOn && plateM && p.o > 0.01) {
+        if (c.clip) c.clip.want = true;
         const sc = p.s * squeeze;
         const plate: Plate = {
-          tex: c.tex!,
+          tex: tex!,
           aspect: c.aspect,
           m: plateM,
           w: p.w,
@@ -508,6 +562,25 @@ export function initWork(
         c.el.style.zIndex = String(r + 1);
       }
     });
+
+    // video covers: play the ones drawn, pause the rest, take their new frames
+    for (const clip of clips.values()) {
+      const run = clip.want && !reduced && !clip.refused;
+      clip.want = false;
+      if (run === clip.el.paused) {
+        if (run) clip.el.play().catch((e: DOMException) => e.name === 'NotAllowedError' && (clip.refused = true));
+        else clip.el.pause();
+      }
+      if (!run || clip.el.readyState < 2) continue; // no frame yet
+      if (!clip.tex) {
+        clip.tex = sgl!.texture(clip.el); // drawn from the next frame on (each card's tex changes then)
+        clip.fresh = false;
+      } else if (clip.fresh || !rvfc) {
+        sgl!.refresh(clip.tex, clip.el);
+        clip.fresh = false;
+        dirty = true;
+      }
+    }
 
     // the world is a 0×0 point at the axis: left 50%, top as CSS has it this frame (it eases between views)
     if (sgl && dirty) {
@@ -704,6 +777,7 @@ export function initWork(
   stage.addEventListener('click', onClick);
   window.addEventListener('keydown', onKey);
   window.addEventListener('resize', onResize);
+  document.addEventListener('visibilitychange', onVisibility);
   world.addEventListener('transitionrun', onWorldRun);
   world.addEventListener('transitionend', onWorldEnd);
   world.addEventListener('transitioncancel', onWorldEnd);
@@ -736,6 +810,13 @@ export function initWork(
       clearTimeout(idle);
       seen.disconnect();
       cards.forEach((c) => gsap.killTweensOf(c.blend));
+      clips.forEach((c) => {
+        c.el.pause();
+        c.el.removeAttribute('src');
+        c.el.load(); // drops its buffers
+        c.el.remove();
+      });
+      document.removeEventListener('visibilitychange', onVisibility);
       sgl?.dispose();
       offs.forEach((off) => off());
       stage.removeEventListener('wheel', onWheel);
