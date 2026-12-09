@@ -1,5 +1,5 @@
 // Render the Honu card cover to public/work/honu-ai/cover.webp (1600×1200).
-// Run from the project root: node mockups/honu-cover/render.mjs
+// Run from the project root: node mockups/honu-cover/render.mjs [scene.html]
 import { readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -20,7 +20,9 @@ const { chromium } = await loadPlaywright();
 const server = await serve(4800);
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 1 });
-await page.goto('http://localhost:4800/mockups/honu-cover/cover.html');
+const scene = process.argv[2] || 'cover-logo.html';   // cover.html = the earlier monitor cover
+await page.goto('http://localhost:4800/mockups/honu-cover/' + scene);
+await page.waitForFunction(() => document.body.dataset.ready || !document.getElementById('logo'));
 await page.evaluate(() => document.fonts.ready);
 const png = await page.screenshot();
 await sharp(png).toFile('mockups/honu-cover/cover.png');
