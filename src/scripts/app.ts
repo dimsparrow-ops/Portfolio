@@ -2,7 +2,9 @@ import Lenis from 'lenis';
 import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange } from './motion';
 import { initWork, VIEWS, type WorkApi, type View } from './work';
 import { openCase, closeCase, caseIsOpen } from './case';
-import { initServices, initAbout, initLab } from './pages';
+import { initServices } from './services';
+import { initAbout } from './about';
+import { initLab } from './lab';
 
 /**
  * Router: keeps the shell (logo, Say hi, nav, controls) and swaps <main class="page">.
@@ -367,7 +369,7 @@ export function boot() {
     if (id === 'work' && !slug) lenis.start();
     if (slug) {
       caseFromPush = false;
-      openCase({ animate: true, onClose: () => back() });
+      openCase({ onClose: () => back() });
     }
     if (location.hash === '#say-hi') setTimeout(() => scrollToHi(1.8), 300);
   });
@@ -401,7 +403,12 @@ export function boot() {
       work?.setView(v);
     });
   });
-  window.addEventListener('resize', () => updateNav(current?.id ?? 'work', false));
+  // the indicator follows its tab's box: one measure per frame while resizing
+  let navRaf = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(navRaf);
+    navRaf = requestAnimationFrame(() => updateNav(current?.id ?? 'work', false));
+  });
 
   // the ↳ on the Say hi keycap is the Enter key: pressing Enter presses the button
   window.addEventListener('keydown', (e) => {

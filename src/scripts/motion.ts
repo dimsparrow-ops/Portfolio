@@ -18,7 +18,6 @@ export const ease = {
 };
 
 export const dur = {
-  micro: 0.2,
   base: 0.45,
   layout: 0.75, // faster than avea's 0.9, closer to laurent's springs
   page: 0.75,
@@ -67,6 +66,20 @@ export const rise = (words: HTMLElement[], span = RISE.span): gsap.TweenVars => 
   ease: RISE.ease,
   stagger: Math.min(stagger.word, span / words.length),
 });
+
+/**
+ * The rise for a block further down: its words go down into their masks now and come up once `trigger` scrolls into
+ * view (92% down the scroller). Returns the trigger, or null when there are no words.
+ */
+export function riseOnScroll(els: HTMLElement[], trigger: Element, scroller?: HTMLElement): ScrollTrigger | null {
+  const words = els.flatMap(splitWords);
+  if (!words.length) return null;
+  gsap.set(words, { yPercent: 110 });
+  return ScrollTrigger.create({ trigger, scroller, start: 'top 92%', once: true, onEnter: () => gsap.to(words, rise(words)) });
+}
+
+/** Whether a key press is meant for a text field, so page-wide shortcuts leave it alone. */
+export const isTyping = (e: Event) => !!(e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]');
 
 /** Wrap every word of `el` (keeping inline children like the grey name) in a clipped mask + inner span. */
 export function splitWords(el: HTMLElement): HTMLElement[] {
@@ -194,5 +207,8 @@ export function hoverLabel(el: HTMLElement, anchorY: (y: number, h: number) => n
     },
   };
 }
+
+/** What a page module returns: tears down its listeners, triggers and tweens. */
+export type Destroy = () => void;
 
 export { gsap, ScrollTrigger };

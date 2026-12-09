@@ -12,13 +12,6 @@ export const socials = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dimsi/' },
 ];
 
-export const stats = [
-  { value: '8+', label: 'Years of experience' },
-  { value: '40+', label: 'Completed projects' },
-  { value: '10+', label: 'Designers mentored' },
-  { value: '3', label: 'Teams led' },
-];
-
 /** Page order drives the direction of the horizontal page slide. */
 export const pages = [
   { id: 'work', label: 'work', href: '/' },
@@ -50,9 +43,9 @@ export const intro = {
 /** About "Listening to" record deck. One record is picked at random on every visit — add yours to the list.
  *  sleeve: image in public/player/. Disc: `vinyl` = texture image (coloured/marbled pressing), otherwise `disc` = flat colour (black by default).
  *  label = colour of the centre label. */
-export type Record = { artist: string; track: string; meta: string; sleeve: string; vinyl?: string; disc?: string; label?: string };
+export type Vinyl = { artist: string; track: string; meta: string; sleeve: string; vinyl?: string; disc?: string; label?: string };
 export const nowPlaying = { label: 'Listening to' };
-export const records: Record[] = [
+export const records: Vinyl[] = [
   { artist: 'MF DOOM', track: 'Rapp Snitch Knishes feat. Mr. Fantastik', meta: 'Mm..Food · 2004', sleeve: '/player/mm-food-sleeve.jpg', vinyl: '/player/mm-food-vinyl.jpg', label: '#3b0f2a' },
   { artist: 'Black Sabbath', track: 'Planet Caravan', meta: 'Paranoid · 1970', sleeve: '/player/paranoid-sleeve.jpg', disc: '#121212', label: '#8c1d2f' },
   { artist: 'Bonobo', track: 'Eyesdown', meta: 'Black Sands · 2010', sleeve: '/player/black-sands-sleeve.jpg', disc: '#121212', label: '#2f6f6a' },
