@@ -13,6 +13,7 @@ team: "3 designers + BA"
 mine: "Leading the design process, the client relationship, the team's AI workflow, and parts of the platform by hand."
 summary: "Safety platform for schools, hospitals and correctional facilities: seven products built at different times by different people, brought together into one consistent, account-centric platform."
 cover: "/work/centegix/cover.webp"
+coverVideo: "/work/centegix/cover.mp4"
 hue: 160
 metrics:
   - { value: "1 month", label: "Customer onboarding", before: "4–5 months" }

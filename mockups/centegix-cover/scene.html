@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Centegix · cover</title>
+<!-- Centegix card cover, 1600×1200 (the 2000×1500 "world" below, scaled 0.8). The monitor copies a reference mockup:
+     a huge screen seen from low and left, its top-left corner in frame, the rest running off the bottom.
+     Measured on the reference (2000×1500):
+       near corner of the black bezel      (493, 57)
+       top edge of the bezel               slope 0.671, ends at the top-right corner (1645, 830)
+       vanishing point of the screen plane (3590, 2135): the bezel's top edge, the container's dashed top and its base all meet there
+       verticals                           stay vertical
+       black bezel                         glossy, 26px wide at the left, ~48px at the top → horizontal scale 0.54 of vertical at the near edge
+       side slab (aluminium)               152px wide at the top. Sampled row by row it is flat across its width and mirrors the room
+                                           top to bottom: lighter than the wall at the top (#c8c6c4 under a near-white fillet 16px tall),
+                                           equal to it a quarter down, then a darker, more saturated copy of the light colour
+                                           (#854f30 → #7e2f01 → #521e00) and near-black at the bottom (#1b0a00). A thin front edge by the
+                                           bezel is a touch lighter in the upper half, darker below. No rim on the outer edge.
+       wall                                #808080 at the top, warm by 40%, orange from 55%; paler at the bottom left, most saturated bottom right
+       bottom                              never reached: glass, slab and right bezel all run off the canvas, ~3/4 of the screen in frame
+     A CENTEGIX badge (Figma mockup) hangs on its lanyard over the near top corner and lies flat along the slab, placed
+     through a camera matched to the monitor.
+     The camera drifts slowly left and right (monitor ±12px, wall ±4px, 12s). A school alarm siren blinks: the wall's lower half flushes orange into red, the slab mirrors it, the glass stays clean.
+     Render: node mockups/centegix-cover/render.mjs [ms] [out.png] · loop video: node mockups/centegix-cover/video.mjs -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 1200px; overflow: hidden; background: #808080; }
+  body { position: relative; }
+
+  /* ── the wall: the reference's grey top, a pale warm tone below while the siren rests ── */
+  .room { position: absolute; inset: 0 -40px;
+    background:
+      radial-gradient(60% 45% at 0% 100%, rgba(236, 214, 204, .6), rgba(236, 214, 204, 0) 70%),
+      linear-gradient(180deg, #808080 0%, #8f8c8b 13%, #a29d9b 27%, #b3aba7 40%, #c0b4ae 53%, #c8b8b0 67%, #cdbcb4 80%, #d2c1b9 100%); }
+  /* the siren's light: orange through the middle, red at the bottom and to the right, paler coral at the bottom left */
+  .siren { position: absolute; inset: 0 -40px; opacity: 0; animation: siren 2s cubic-bezier(.45, 0, .55, 1) infinite;
+    background:
+      radial-gradient(55% 42% at 0% 100%, rgba(246, 178, 150, .8), rgba(246, 178, 150, 0) 72%),
+      radial-gradient(80% 62% at 100% 100%, rgba(236, 46, 36, .85), rgba(236, 46, 36, 0) 72%),
+      linear-gradient(180deg, rgba(146, 142, 139, 0) 0%, rgba(146, 142, 139, 0) 14%, rgba(176, 158, 148, .55) 27%, #caa58e 40%, #e4a27b 52%, #f2895a 64%, #f26a42 77%, #ec4c34 100%); }
+  /* the alarm rhythm, every 2s: one soft pulse (up in ~0.3s, held ~0.3s, down in ~0.65s, each step eased), then a rest */
+  @keyframes siren {
+    0%        { opacity: .08; }
+    16%, 30%  { opacity: 1; }
+    62%, 100% { opacity: .08; }
+  }
+  #wall { position: absolute; inset: 0; }
+  .grain { position: absolute; inset: -50px; pointer-events: none; opacity: .06; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  /* ── the monitor, in reference pixels ── */
+  #world { position: absolute; left: 0; top: 0; width: 2000px; height: 1500px; transform: scale(.8); transform-origin: 0 0; }
+  #slab { position: absolute; left: 0; top: 0; overflow: visible; }
+  #slab .lit { opacity: 0; animation: siren 2s cubic-bezier(.45, 0, .55, 1) infinite; }
+
+  /* the screen plane: design px, warped by matrix3d (set in the script) */
+  #rig { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  /* glossy black bezel: nearly sharp at the near corner, rounder at the far ones */
+  .shell { position: absolute; inset: 0; border-radius: 12px 40px 40px 12px; padding: var(--bt) var(--bx);
+    background: linear-gradient(180deg, #0a0a0b 0%, #020203 22%, #010102 60%, #040405 100%); }
+  .shell::before { content: ""; position: absolute; left: 0; top: 0; width: 90px; height: 160px; pointer-events: none;
+    border-top-left-radius: 12px; box-shadow: inset 3px 2px 0 rgba(255, 255, 255, .26);
+    -webkit-mask-image: radial-gradient(150px 150px at 0 0, #000 20%, transparent 100%); mask-image: radial-gradient(150px 150px at 0 0, #000 20%, transparent 100%); }
+  /* the siren's light slides down the gloss, warmer towards the bottom */
+  .shell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    mix-blend-mode: screen; opacity: 0; animation: siren 2s cubic-bezier(.45, 0, .55, 1) infinite;
+    background: linear-gradient(180deg, rgba(255, 150, 100, 0) 0%, rgba(255, 140, 90, .05) 35%, rgba(255, 90, 60, .14) 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 140, 100, .22); }
+  /* a thin grey line where the bezel meets the screen, as on the reference */
+  .glass { position: relative; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; background: #0b0e17;
+    box-shadow: 0 0 0 2.5px #2c2c2c; }
+  .glass img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+
+  /* ── the badge on its lanyard (Figma: the CENTEGIX badge mockup), hung over the near top corner. Every piece is a
+     flat plate placed by the script through the scene's camera (matrix3d from four projected corners) ── */
+  #shade { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  #lanyard { position: absolute; left: 0; top: 0; }
+  #lanyard .q { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+  /* woven strap, repeating down its length; a fold of light where it bends over the top edge, a little darker lower */
+  .strap { background: url(plates/strap.png) 0 0 / 100% auto repeat-y; }
+  .strap::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .22) 0, rgba(255, 255, 255, .07) var(--bend), rgba(0, 0, 0, 0) calc(var(--bend) * 3), rgba(0, 0, 0, .18) 100%),
+      linear-gradient(90deg, rgba(0, 0, 0, .25), rgba(0, 0, 0, 0) 9%, rgba(0, 0, 0, 0) 91%, rgba(0, 0, 0, .25)); }
+  /* the front strand lies on the face turned away from the light; the side strand crosses over it into the fold */
+  .strap.away::after { content: ""; position: absolute; inset: 0; background: rgba(2, 10, 18, .34); }
+  .strap.over { filter: drop-shadow(5px 2px 3px rgba(0, 0, 0, .5)); }
+  /* where the front strand folds round the corner edge onto the slab it turns from the light: a soft shade along it */
+  .crease { position: absolute; left: 0; transform-origin: 0 0; background: linear-gradient(180deg, rgba(2, 10, 18, .3), rgba(2, 10, 18, 0)); }
+  .clip { background: url(plates/clip.png) 0 0 / 250px 290px no-repeat; filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, .3)); }
+  /* the badge's outline (corners r41 on 451×701) with its slot cut right through: the face, its overlays and every slice */
+  .badge, .slice, .glow { -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='451' height='701'><path fill-rule='evenodd' d='M41,0H410A41,41 0 0 1 451,41V660A41,41 0 0 1 410,701H41A41,41 0 0 1 0,660V41A41,41 0 0 1 41,0ZM170.5,40H280.5A10.5,10.5 0 0 1 280.5,61H170.5A10.5,10.5 0 0 1 170.5,40Z'/></svg>") 0 0 / 100% 100%; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='451' height='701'><path fill-rule='evenodd' d='M41,0H410A41,41 0 0 1 451,41V660A41,41 0 0 1 410,701H41A41,41 0 0 1 0,660V41A41,41 0 0 1 41,0ZM170.5,40H280.5A10.5,10.5 0 0 1 280.5,61H170.5A10.5,10.5 0 0 1 170.5,40Z'/></svg>") 0 0 / 100% 100%; }
+  .badge { background: url(plates/badge.png) 0 0 / 100% 100%; }
+  /* the room light comes from above and the left: the face falls off a touch towards the bottom right */
+  .badge::before { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(120% 70% at 18% 8%, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 60%),
+      linear-gradient(160deg, rgba(0, 0, 0, 0) 45%, rgba(40, 30, 30, .08) 100%); }
+  /* the body, slim with rounded edges: thin slices from the back to just behind the face, each the badge's own
+     rounded outline, so the side wall shows where the face does not cover it (its right end and, from below, its
+     bottom), lit from above and the left, darkest underneath. The script sets each slice's shade by its depth */
+  .slice { background: radial-gradient(100px 34px at 225.5px 50.5px, rgba(52, 48, 45, .6), rgba(52, 48, 45, 0)),
+      linear-gradient(180deg, var(--a) 0%, var(--b) 80%, var(--c) 100%); }
+  /* the siren's light on fabric and plastic: warm, stronger low and on the left where the lit wall is */
+  .tint { position: absolute; inset: 0; mix-blend-mode: multiply; opacity: 0; animation: siren 2s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .strap .tint { background: linear-gradient(180deg, rgba(255, 200, 165, .4), rgba(255, 130, 90, .62)); }
+  /* the siren's light on the face: its own plate over it, multiplied with what is under it (the black logo stays
+     black). Multiply nested inside the masked face leaves tiling seams, so the face itself carries no tint; the wall's
+     slices take a plain overlay, the same colour on white */
+  .glow { mix-blend-mode: multiply; opacity: 0; animation: siren 2s cubic-bezier(.45, 0, .55, 1) infinite;
+    background: linear-gradient(100deg, rgba(255, 160, 118, .42), rgba(255, 200, 170, .26) 55%, rgba(255, 220, 200, .2)); }
+  .slice .tint { mix-blend-mode: normal; }
+  .slice .tint { background: linear-gradient(180deg, rgba(255, 150, 105, .5), rgba(255, 110, 70, .6)); }
+  .badge .tint { background: linear-gradient(100deg, rgba(255, 160, 118, .42), rgba(255, 200, 170, .26) 55%, rgba(255, 220, 200, .2)); }
+  #shade .lit { opacity: 0; animation: siren 2s cubic-bezier(.45, 0, .55, 1) infinite; }
+</style>
+</head>
+<body>
+
+<div id="wall"><div class="room"></div><div class="siren"></div></div>
+
+<div id="world">
+  <!-- the side slab: aluminium mirroring the room, flat across its width (stops sampled from the reference, see above);
+       a resting copy in neutral greys and a lit copy in the siren's orange-red, cross-faded by the siren rhythm -->
+  <svg id="slab" width="2000" height="1500" viewBox="0 0 2000 1500">
+    <defs>
+      <!-- the front-top corner rounds off just before the glass, so the bezel's own corner is the highest point there -->
+      <path id="slabShape" d="M486,57.9 L370,71 Q340,74.5 340,106 L333,1500 L493.6,1500 L493.6,64 Q493,58 486,57.9 Z"/>
+      <clipPath id="slabClip"><use href="#slabShape"/></clipPath>
+      <!-- y in the bounding box: 57 → 0, 1500 → 1 -->
+      <linearGradient id="rest" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d2d0ce"/><stop offset=".026" stop-color="#c8c6c4"/><stop offset=".1" stop-color="#bcb9b7"/>
+        <stop offset=".2" stop-color="#a7a29f"/><stop offset=".31" stop-color="#8d8684"/><stop offset=".45" stop-color="#6b6463"/>
+        <stop offset=".58" stop-color="#4c4545"/><stop offset=".72" stop-color="#332e2e"/><stop offset=".86" stop-color="#211d1d"/>
+        <stop offset="1" stop-color="#151212"/>
+      </linearGradient>
+      <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d2d0ce"/><stop offset=".026" stop-color="#c8c6c4"/><stop offset=".1" stop-color="#bdb9b6"/>
+        <stop offset=".2" stop-color="#ad9c92"/><stop offset=".31" stop-color="#9a7462"/><stop offset=".45" stop-color="#8c4a2c"/>
+        <stop offset=".58" stop-color="#82280e"/><stop offset=".72" stop-color="#561507"/><stop offset=".86" stop-color="#300c04"/>
+        <stop offset="1" stop-color="#1c0603"/>
+      </linearGradient>
+      <!-- where the slab meets the glass, left to right (sampled on the reference, 1px apart):
+           a 2px chamfer a touch lighter than the face (darker in the lower third), a dark seam, then the black front's
+           rounded lip catching a grey highlight that dies out by a third of the way down -->
+      <linearGradient id="chamfer" gradientUnits="userSpaceOnUse" x1="0" y1="57" x2="0" y2="1500">
+        <stop offset=".02" stop-color="#fff" stop-opacity=".16"/><stop offset=".1" stop-color="#fff" stop-opacity=".14"/>
+        <stop offset=".24" stop-color="#fff" stop-opacity=".1"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/>
+        <stop offset=".53" stop-color="#000" stop-opacity="0"/><stop offset=".66" stop-color="#000" stop-opacity=".3"/>
+        <stop offset=".93" stop-color="#000" stop-opacity=".5"/>
+      </linearGradient>
+      <linearGradient id="seam" gradientUnits="userSpaceOnUse" x1="0" y1="57" x2="0" y2="1500">
+        <stop offset="0" stop-color="#2e2c2a"/><stop offset=".1" stop-color="#26221f"/><stop offset=".24" stop-color="#1c0f08"/>
+        <stop offset=".45" stop-color="#060201"/><stop offset="1" stop-color="#030100"/>
+      </linearGradient>
+      <linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="700">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".015" stop-color="#fff" stop-opacity=".5"/>
+        <stop offset=".05" stop-color="#fff" stop-opacity=".3"/><stop offset=".22" stop-color="#fff" stop-opacity=".21"/>
+        <stop offset=".53" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <!-- the top fillet, drawn as strokes at 2px steps under the edge: white over the face by the sampled profile
+           (peak 4–9px under the edge, back to the face by ~24px); it fades as it turns down the corner -->
+      <linearGradient id="fillet" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".2" stop-color="#fff" stop-opacity="1"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="fadeDown" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+      </linearGradient>
+      <mask id="filletFade" maskUnits="userSpaceOnUse" x="320" y="40" width="200" height="130">
+        <rect x="320" y="40" width="200" height="62" fill="#fff"/>
+        <rect x="320" y="102" width="200" height="48" fill="url(#fadeDown)"/>
+      </mask>
+      <filter id="soft" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="0.9"/></filter>
+      <filter id="grainF" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="7" result="t"/>
+        <feColorMatrix in="t" type="saturate" values="0"/>
+      </filter>
+    </defs>
+
+    <g clip-path="url(#slabClip)">
+      <rect x="320" y="40" width="200" height="1470" fill="url(#rest)"/>
+      <rect class="lit" x="320" y="40" width="200" height="1470" fill="url(#lit)"/>
+      <!-- anodised grain, barely there -->
+      <rect x="320" y="40" width="200" height="1470" filter="url(#grainF)" opacity=".07" style="mix-blend-mode: overlay"/>
+      <!-- the outer edge: a 2px rim a little lighter than the face, all the way down -->
+      <path d="M341,108 L334,1500" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
+      <!-- the front edge: chamfer, seam, lip -->
+      <rect x="484" y="57" width="2.5" height="1443" fill="url(#chamfer)"/>
+      <rect x="486.5" y="57" width="4" height="1443" fill="url(#seam)"/>
+      <rect x="490.5" y="57" width="3.1" height="1443" fill="#030100"/>
+      <rect x="490.5" y="57" width="3.1" height="1443" fill="url(#lip)"/>
+      <!-- the top fillet: filled in by the script -->
+      <g id="filletStrokes" filter="url(#soft)" mask="url(#filletFade)"></g>
+    </g>
+  </svg>
+
+  <div id="rig"><div class="shell"><div class="glass"><img src="plates/site-admin@4x.png" alt="Site Admin map"></div></div></div>
+
+  <!-- the lanyard's shadows on the slab and the front: drawn by the script -->
+  <svg id="shade" width="2000" height="1500" viewBox="0 0 2000 1500">
+    <defs>
+      <filter id="blur2" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <filter id="blur8" x="-30%" y="-20%" width="160%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+      <clipPath id="sideClip"><use href="#slabShape"/></clipPath>
+      <clipPath id="frontClip"><rect x="493.6" y="0" width="1600" height="1500"/></clipPath>
+    </defs>
+    <g id="shadeSide" clip-path="url(#sideClip)"></g>
+    <g id="shadeFront" clip-path="url(#frontClip)"></g>
+  </svg>
+  <div id="lanyard"></div>
+</div>
+
+<div class="grain"></div>
+
+<script>
+// Homography with a vertical-preserving plane: image x depends on design x only, so verticals stay vertical like the reference.
+// u = (h0·x + h2) / (1 + h6·x),  v = (h3·x + y + h5) / (1 + h6·x)
+const P0 = [493, 57];        // near corner of the bezel
+const VP = [3590, 2135];     // vanishing point of the screen plane
+const UR = 1645;             // x of the right bezel edge
+const K = 0.54;              // horizontal / vertical scale at the near edge (bezel 26 / 48)
+const ASPECT = 16 / 9;       // the real screen
+const BT = 48;               // top bezel, design px
+const BX = 26 / K;           // side bezels: 26px in the image at the near edge
+
+const h6 = K / (VP[0] - P0[0]);
+const h0 = h6 * VP[0], h2 = P0[0], h3 = h6 * VP[1], h5 = P0[1];
+const W = (UR - P0[0]) * (VP[0] - P0[0]) / (K * (VP[0] - UR));
+const H = W / ASPECT;
+
+const rig = document.getElementById('rig');
+rig.style.width = W + 'px';
+rig.style.height = H + 'px';
+rig.style.setProperty('--bt', BT + 'px');
+rig.style.setProperty('--bx', BX + 'px');
+rig.style.transform = `matrix3d(${h0},${h3},0,${h6},0,1,0,0,0,0,1,0,${h2},${h5},0,1)`;
+
+// the slab's top fillet: one 2px stroke per step under the edge, white at the sampled strength
+// (d = px under the edge → white over the face: 0.6 → .44, 4.6 → .95, 8.6 → 1, 12.6 → .69, 16.6 → .35, 20.6 → .13, 24.6 → .04)
+const FILLET = [[1, .45], [3, .85], [5, .96], [7, 1], [9, 1], [11, .82], [13, .65], [15, .47], [17, .32], [19, .2], [21, .12], [23, .06], [25, .03]];
+const NS = 'http://www.w3.org/2000/svg', fillet = document.getElementById('filletStrokes');
+for (const [d, a] of FILLET) {
+  // the top edge runs (495,57) → (370,71), then turns down the corner to (340,106); offset it d px inward
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', `M497,${57 + d} L370,${71 + d} Q${340 + d * .75},${74.5 + d * .75} ${340 + d},${106 + d * .15} L${338.8 + d},${150}`);
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'url(#fillet)');
+  path.setAttribute('stroke-width', '2.2');
+  path.setAttribute('stroke-opacity', a);
+  fillet.appendChild(path);
+}
+
+// ── the badge on its lanyard ──
+// A camera that sees the monitor as the reference does: the image plane is upright (verticals stay vertical), the eye
+// sits far below the monitor's top (horizon y = the screen's vanishing point, 2135), and the principal point is mid-
+// width. The front's top edge runs to VP; the side's top edge, (495,57) → (370,71), meets the horizon far left, which
+// gives the focal length: the two directions are square to each other. Lengths below are in cm. The badge (5.6cm
+// wide) lies flat along the slab, so the scale is set by it: the monitor's depth (the slab, back edge at x 340) is the
+// badge's width over FIT, about 6.2cm, which makes the screen ~1.6m wide.
+const CAM = { cx: 1000, cy: VP[1], f: 0 };
+{
+  const vSide = 495 + (VP[1] - 57) * (370 - 495) / (71 - 57);          // the side's vanishing point, far left
+  CAM.f = Math.sqrt((VP[0] - CAM.cx) * (CAM.cx - vSide));
+}
+const al = Math.atan((VP[0] - CAM.cx) / CAM.f);
+const A = [Math.sin(al), 0, Math.cos(al)];   // along the front, to the right
+const S = [-Math.cos(al), 0, Math.sin(al)];  // along the side, to the back
+const BW = 5.6, BH = BW * 701 / 451, FIT = 0.9;
+// the depth per unit of distance to the corner: where the side's top edge reaches the slab's back edge (x 340)
+const dUnit = ((340 - CAM.cx) - (P0[0] - CAM.cx)) / (CAM.f * S[0] - (340 - CAM.cx) * S[2]);
+const PXCM = dUnit * CAM.f * FIT / BW, Z0 = CAM.f / PXCM, DEPTH = dUnit * Z0;
+const C0 = [Z0 * (P0[0] - CAM.cx) / CAM.f, Z0 * (P0[1] - CAM.cy) / CAM.f, Z0];   // the near top corner
+const add = (...vs) => vs.reduce((p, v) => [p[0] + v[0], p[1] + v[1], p[2] + v[2]]);
+const mul = (v, k) => [v[0] * k, v[1] * k, v[2] * k];
+const proj = (p) => [CAM.cx + CAM.f * p[0] / p[2], CAM.cy + CAM.f * p[1] / p[2]];
+// a point on the monitor: u along the front, v along the side, h down from the top (cm)
+const M = (u, v, h) => proj(add(C0, mul(A, u), mul(S, v), [0, h, 0]));
+
+// The loop goes over the top round the near corner. One strand comes down the slab from its top edge near the back;
+// the other comes over the black front's top edge, runs down the front and wraps round the corner edge onto the slab
+// (the shortest way: a straight line on the two faces unfolded flat). Both meet at the clip in the middle of the slab,
+// taut under the badge, which hangs straight below, flat along the slab: its back on the metal and its middle over the
+// slab's, wider than the slab, so it stands out past both edges. Across the side, x runs to the front (right on
+// screen): x = -v
+const HB = mul(S, -1);                // across the badge, to its right
+const NB = mul(A, -1);                // out of its face
+const B = (x, h, off) => proj(add(C0, mul(HB, x), [0, h, 0], mul(NB, off)));
+// sizes from the Figma mockup: badge 451×701px; clip (fold, D-ring, tab) 250×290px at 94px/cm, its fold's middle at
+// x 126.5 and the tab's at 135; the tab meets the slot 277px down; the strap 2.1cm wide. The badge is drawn BADGE_K
+// larger than the scale's 5.6cm, the clip and strap CLIP_K, so the clip still reads as one next to it; the body stays
+// slim (THICK)
+const BADGE_K = 2.16, CLIP_K = 1.5, THICK = 0.3;
+const BWk = BW * BADGE_K, BHk = BH * BADGE_K, STRAP = 2.1 * CLIP_K;
+const CK = 94.07 / CLIP_K, CLIP_CUT = 277;          // the clip: px per cm, where the tab ends
+const BTOP = (640 - P0[1]) / PXCM;                  // the badge's top, at y 640 by the corner
+const BX0 = -(DEPTH + BWk) / 2;                     // its left edge: its middle over the slab's
+const XC = BX0 + BWk / 2 - (135 - 126.5) / CK;      // the fold's middle: the tab drops to the badge's middle
+const CLIP_L = XC - 126.5 / CK;
+const DROP = BTOP + BHk * 50.5 / 701 - CLIP_CUT / CK;   // the clip's top: its tab ends in the middle of the slot
+const OFF_CLIP = THICK + 0.1;
+
+// the unit square onto four points (clockwise from its top left) as a 3×3 matrix, its inverse, a point through one
+function square([[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (dx3 * dy2 - dx2 * dy3) / den, k = (dx1 * dy3 - dx3 * dy1) / den;
+  return [[x1 - x0 + g * x1, x3 - x0 + k * x3, x0], [y1 - y0 + g * y1, y3 - y0 + k * y3, y0], [g, k, 1]];
+}
+function inverse([[a, b, c], [d, e, f], [g, h, i]]) {
+  const p = e * i - f * h, q = f * g - d * i, r = d * h - e * g, det = a * p + b * q + c * r;
+  return [[p, c * h - b * i, b * f - c * e], [q, a * i - c * g, c * d - a * f], [r, b * g - a * h, a * e - b * d]]
+    .map((row) => row.map((n) => n / det));
+}
+const apply = (m, [x, y]) => {
+  const w = m[2][0] * x + m[2][1] * y + m[2][2];
+  return [(m[0][0] * x + m[0][1] * y + m[0][2]) / w, (m[1][0] * x + m[1][1] * y + m[1][2]) / w];
+};
+// a flat plate: element px (w × h) onto four image points, clockwise from its top left
+function plate(cls, w, h, pts, inner = '') {
+  const [[a, b, x0], [d, e, y0], [g, k]] = square(pts);
+  const el = document.createElement('div');
+  el.className = 'q ' + cls;
+  el.style.width = w + 'px';
+  el.style.height = h + 'px';
+  el.style.transform = `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`;
+  el.innerHTML = inner;
+  document.getElementById('lanyard').appendChild(el);
+  return el;
+}
+const poly = (pts) => pts.map((p) => p.map((n) => n.toFixed(2)).join(',')).join(' ');
+function shadow(group, pts, filter, opacity, lit) {
+  const el = document.createElementNS(NS, 'polygon');
+  el.setAttribute('points', poly(pts));
+  el.setAttribute('filter', `url(#${filter})`);
+  el.setAttribute('fill', lit ? '#3a0c02' : '#000');
+  el.setAttribute('opacity', opacity);
+  if (lit) el.setAttribute('class', 'lit');
+  document.getElementById(group).appendChild(el);
+}
+const shift = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
+
+// the strands, from a hair over the top edge (the strap bending over it) down into the fold, laid out on the two faces
+// unfolded flat: X > 0 on the front (u = X), X < 0 on the side (v = -X). Each face's plane carries on past the corner,
+// so a strand is drawn whole on a face's plane and cut where it leaves that face, its weave unbroken round the corner
+const onFront = ([X, h]) => M(X, 0, h), onSide = ([X, h]) => M(0, -X, h);
+const foldL = [XC - STRAP / 2, DROP], foldR = [XC + STRAP / 2, DROP];
+const back = [[-(DEPTH - 0.7), -0.12], [-(DEPTH - 0.7 - STRAP), -0.12], foldR, foldL];
+const front = [[0.25, -0.12], [0.25 + STRAP, -0.12], foldR, foldL];
+const len = (q) => (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2;
+const strapPx = 160, PXS = strapPx / STRAP;           // element px per cm of strap
+const tint = '<i class="tint"></i>';
+// where the front strand's edges cross the corner (X = 0), and so where the corner cuts its own unit square
+const cross = (p, q) => [0, p[1] + (q[1] - p[1]) * p[0] / (p[0] - q[0])];
+const cl0 = cross(front[0], front[3]), cr0 = cross(front[1], front[2]);
+const toSquare = inverse(square(front));
+const tL = apply(toSquare, cl0)[1], tR = apply(toSquare, cr0)[1];
+const cutAt = (s) => (100 * (tL + (tR - tL) * s)).toFixed(3) + '%';
+
+// the badge's corners (front face); of its edges its right end and, from below, its bottom show from here
+const bl = BX0, br = BX0 + BWk, bt = BTOP, bb = BTOP + BHk;
+const face = [B(bl, bt, THICK), B(br, bt, THICK), B(br, bb, THICK), B(bl, bb, THICK)];
+
+// shadows first, under everything (light from above, a touch from the left): the strands' contact shadows on the
+// slab; the badge lies on the metal, so a tight dark contact shadow and a soft one round it
+for (const q of [back, [cl0, cr0, foldR, foldL]]) {
+  shadow('shadeSide', shift(q.map(onSide), 3, 3), 'blur2', .5);
+  shadow('shadeSide', shift(q.map(onSide), 3, 3), 'blur2', .35, true);
+}
+const back3 = [B(bl, bt, 0), B(br, bt, 0), B(br, bb, 0), B(bl, bb, 0)];
+shadow('shadeSide', shift(back3, 2, 4), 'blur2', .55);
+shadow('shadeSide', shift(back3, 2, 4), 'blur2', .4, true);
+shadow('shadeSide', shift(back3, 5, 12), 'blur8', .4);
+shadow('shadeSide', shift(back3, 5, 12), 'blur8', .3, true);
+// the part standing out past the front edge throws a soft shadow onto the front, to its right: faint on the lit screen
+shadow('shadeFront', shift(back3, 12, 12), 'blur8', .3);
+
+const strap = (cls, q, onFace) => {
+  const L = len(q), el = plate('strap ' + cls, strapPx, Math.round(PXS * L), q.map(onFace), tint);
+  el.style.setProperty('--bend', (100 * 0.45 / L).toFixed(2) + '%');
+  return el;
+};
+strap('', back, onSide);
+// the front strand: down the face turned from the light to the corner, then round the corner edge (turning from the
+// light there too) and on along the slab, over the back strand into the fold
+strap('away', front, onFront).style.clipPath = `polygon(-50% -50%, 150% -50%, 150% ${cutAt(1.5)}, -50% ${cutAt(-0.5)})`;
+const round = strap('over', front, onSide);
+round.style.clipPath = `polygon(-50% ${cutAt(-0.5)}, 150% ${cutAt(1.5)}, 150% 150%, -50% 150%)`;
+{
+  const H = Math.round(PXS * len(front)), dy = (tR - tL) * H;
+  round.insertAdjacentHTML('afterbegin', `<b class="crease" style="top:${(tL * H).toFixed(1)}px;width:${Math.hypot(strapPx, dy).toFixed(1)}px;height:${Math.round(0.35 * PXS)}px;transform:rotate(${Math.atan2(dy, strapPx).toFixed(4)}rad)"></b>`);
+}
+// the body slice by slice (back to front), then the face, then the clip's tab over it into the slot. The wall's shade
+// by depth: a darker rounded edge at the back, the flat wall, then the front edge rounding into the face catches light
+const SLICES = 12;
+const grey = (v) => `rgb(${Math.round(v)},${Math.round(v * .992)},${Math.round(v * .985)})`;
+for (let i = 0; i < SLICES; i++) {
+  const k = i / (SLICES - 1), t = THICK * k * 0.985;
+  const back = Math.min(1, k / 0.2), front = Math.max(0, (k - 0.72) / 0.28);
+  const lift = (v, hi) => v * (0.8 + 0.2 * back) + (hi - v) * front * front;
+  const el = plate('slice', 451, 701, [B(bl, bt, t), B(br, bt, t), B(br, bb, t), B(bl, bb, t)], tint);
+  el.style.setProperty('--a', grey(lift(206, 244)));
+  el.style.setProperty('--b', grey(lift(188, 236)));
+  el.style.setProperty('--c', grey(lift(138, 210)));
+}
+plate('badge', 451, 701, face);
+plate('glow', 451, 701, face);
+const cl = CLIP_L, cr = CLIP_L + 250 / CK, cb = DROP + CLIP_CUT / CK;
+// the clip hangs from the fold, on the strap over the metal, down to the slot in the face: it leans out a touch
+plate('clip', 250, CLIP_CUT, [B(cl, DROP, 0.1), B(cr, DROP, 0.1), B(cr, cb, OFF_CLIP), B(cl, cb, OFF_CLIP)], tint);
+
+// the camera drifts slowly left to right and back, once per 12s (six siren pulses, so the loop closes on both).
+// A sideways move: the monitor, close to the lens, shifts more than the wall behind it.
+const CAMERA = { period: 12000, monitor: 12, wall: 4 };   // amplitudes in canvas px
+const world = document.getElementById('world'), wall = document.getElementById('wall');
+function camera(ms) {
+  const s = Math.sin((2 * Math.PI * ms) / CAMERA.period);
+  world.style.transform = `translateX(${(-CAMERA.monitor * s).toFixed(3)}px) scale(.8)`;
+  wall.style.transform = `translateX(${(-CAMERA.wall * s).toFixed(3)}px)`;
+}
+let live = true;
+const t0 = performance.now();
+(function tick(now) { if (!live) return; camera(now - t0); requestAnimationFrame(tick); })(t0);
+
+// render hook: one frame at a given time, every CSS animation and the camera paused there
+window.__seek = async (ms) => {
+  live = false;
+  camera(ms);
+  const all = document.getAnimations();
+  await Promise.all(all.map((a) => a.ready));
+  all.forEach((a) => { a.pause(); a.currentTime = ms; });
+  return all.length;
+};
+</script>
+</body>
+</html>
