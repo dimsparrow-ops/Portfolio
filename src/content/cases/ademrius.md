@@ -1,6 +1,6 @@
 ---
 title: "Ademrius"
-task: "Brought the doctor's visit online: find, book and see a doctor without the waiting room"
+task: "Took healthcare past the clinic's walls: patients get care from anywhere, doctors work on their own terms"
 order: 8
 year: 2020
 country: "UK"
@@ -22,11 +22,11 @@ sections:
     media:
       - { kind: image, src: "/work/ademrius/m5.webp", alt: "Patient side" }
   approach:
-    text: "The core call: an online consultation or a home visit is just another way to see a doctor, not a separate telemedicine product. Telemedicine was becoming the norm and it was here to stay, so patients search once, by condition, date, city or clinic, and pick in the clinic, online or at home as a filter. They save the time and the trip and still get professional help.\n\nBooking happens right in the results. Each doctor shows price, clinics and free slots in the list, so a patient books without opening a profile.\n\nThe medical card belongs to the patient. They choose which doctors see it and can take access back at any time, so moving between doctors and clinics doesn't mean starting over.\n\nWe tested the prototype with doctors and patients before handing it to development."
+    text: "The core call: an online consultation or a home visit is just another way to see a doctor, not a separate telemedicine product. Telemedicine was becoming the norm and it was here to stay, so patients search once, by condition, date, city or clinic, and pick in the clinic, online or at home as a filter. They save the time and the trip and still get professional help.\n\nThe same idea worked for doctors: one profile and one schedule, whether they ran a solo practice or worked for several clinics. Each clinic's hours sit in one view, and the system flags it when two schedules overlap.\n\nBooking happens right in the results. Each doctor shows price, clinics and free slots in the list, so a patient books without opening a profile.\n\nThe medical card belongs to the patient. They choose which doctors see it and can take access back at any time, so moving between doctors and clinics doesn't mean starting over.\n\nWe tested the prototype with doctors and patients before handing it to development."
     media:
       - { kind: image, src: "/work/ademrius/m2.webp", alt: "Search, booking and medical card access", caption: "One search, three ways to see a doctor, free slots right in the list. The patient decides who sees their medical card, and can take access back." }
   outcomes:
-    text: "Ademrius launched with the patient portal: patients find a doctor, book in the clinic, online or at home, and keep one medical card across clinics. The marketing website speaks to its two buyers separately, clinics and solo doctors, each with its own landing.\n\nNext time I'd set a success metric for the patient side before testing, so we'd come out with numbers, not just impressions."
+    text: "Ademrius launched with the patient portal: patients find a doctor, book in the clinic, online or at home, and keep one medical card across clinics, while doctors run a solo practice or work across several clinics from one schedule. The marketing website speaks to its two buyers separately, clinics and solo doctors, each with its own landing.\n\nNext time I'd set a success metric for the patient side before testing, so we'd come out with numbers, not just impressions."
     media:
       - { kind: quote, quote: "Working with [Dim and Kate] was truly comfortable. In close collaboration, we went through a full-cycle product design process, and thanks to a skilled and productive team, the system prototype was ready for testing and development in just two months.", author: "Volodymyr Strohush · CEO, Ademrius" }
 link: { label: "visit Ademrius", url: "https://ademrius.com/" }
