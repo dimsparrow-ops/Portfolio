@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ademrius · first frame</title>
+<!-- Ademrius case, first frame (2000×1500): the patient landing in a browser on a monitor, a viewer's silhouette at the left
+     with a hand on the mouse, another shoulder at the right, after Dim's reference mockup (a dashboard on a monitor seen over
+     two people's shoulders). The wall is the case background of the Ademrius boards (warm orange top-left, teal bottom-right).
+     Screen: plates/landing-raw.png = Figma 2223:102445 ("Langing_patient_2", the patient landing inside the cover).
+     People: plates/people.png, their outline traced from the reference by mask.mjs (flat fill, no photo pixels).
+     Hand on the mouse: plates/hand.png, cut from the reference photo itself by hand.mjs (photo pixels).
+     Render: node mockups/ademrius/hero/render.mjs -->
+<style>
+  @font-face { font-family: Geist; src: url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 1500px; overflow: hidden; }
+  body { position: relative; font-family: Geist, sans-serif;
+    background:
+      radial-gradient(1300px 900px at 2% 0%, rgba(250, 186, 132, .62), transparent 70%),
+      radial-gradient(1200px 860px at 100% 100%, rgba(128, 205, 218, .55), transparent 70%),
+      #f1f0ee; }
+  /* the desk: its top runs behind the keyboard to a lit lip at y 1384, then the dark front */
+  #desk { position: absolute; left: 0; right: 0; top: 1336px; bottom: 0;
+    background: linear-gradient(180deg, #1c1a19 0, #24211f 30px, #3a3633 46px, #534e49 48px, #1a1817 51px, #0c0c0c 100px, #070707 100%); }   /* top in shadow, lit near its lip, the lip, the front */
+  /* stand: neck down to the desk, the base hidden behind the keyboard */
+  #neck { position: absolute; left: 818px; width: 360px; top: 1070px; height: 276px;
+    background: linear-gradient(90deg, #1d1d1d 0, #1a1a1a 22%, #181818 50%, #1b1b1b 100%); }   /* the reference's neck tone, so the photo hand meets it without a seam */
+  #neck::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 60px; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+  #base { position: absolute; left: 760px; width: 480px; top: 1326px; height: 20px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #4a4a4c, #232324); }
+  /* monitor */
+  #mon { position: absolute; left: 238px; top: 192px; width: 1528px; height: 888px; border-radius: 18px; background: #0e0e0f;
+    box-shadow: inset 0 0 0 1.5px #2a2a2c, 0 30px 80px rgba(40, 30, 20, .18); padding: 28px 29px 30px; }
+  #scr { position: relative; width: 100%; height: 100%; border-radius: 4px; overflow: hidden; background: #fff; }
+  /* browser chrome, Safari-like */
+  #bar { height: 44px; display: flex; align-items: center; padding: 0 18px; gap: 14px; background: #f3f3f4; border-bottom: 1px solid #e3e3e5; }
+  .tl { display: flex; gap: 8px; } .tl i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .ico { width: 18px; height: 14px; border: 1.6px solid #8c8c90; border-radius: 3px; }
+  .chev { font: 400 20px/1 Geist; color: #8c8c90; letter-spacing: 10px; }
+  #url { flex: 1; display: flex; justify-content: center; }
+  #url span { width: 520px; height: 28px; border-radius: 8px; background: #e8e8ea; display: flex; align-items: center; justify-content: center; gap: 6px;
+    font: 500 14px/1 Geist; color: #3a3a3e; }
+  #url span::before { content: ''; width: 8px; height: 10px; border-radius: 2px; background: #6d6d72; }
+  .r { display: flex; gap: 22px; } .r i { width: 16px; height: 16px; border: 1.6px solid #8c8c90; border-radius: 4px; display: block; }
+  #page { position: absolute; left: 0; right: 0; top: 44px; bottom: 0; overflow: hidden; }
+  #page img { display: block; width: 100%; margin-top: -62px; }   /* landing from just above its logo */
+  #glass { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 30%), linear-gradient(180deg, rgba(0,0,0,0) 70%, rgba(0,0,0,.04)); }
+  /* keyboard and mouse */
+  #kb { position: absolute; left: 0; top: 0; }
+  /* people in the foreground, out of focus */
+  #ppl { position: absolute; left: 0; top: 0; width: 2000px; height: 1500px; }
+  .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 100% at 52% 40%, rgba(0,0,0,0) 60%, rgba(0,0,0,.22) 100%); }
+</style>
+</head>
+<body>
+<div id="neck"></div>
+<div id="desk"></div>
+<div id="base"></div>
+<div id="mon"><div id="scr">
+  <div id="bar">
+    <div class="tl"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+    <div class="ico"></div><div class="chev">‹ ›</div>
+    <div id="url"><span>ademrius.com</span></div>
+    <div class="r"><i></i><i></i><i></i></div>
+  </div>
+  <div id="page"><img src="plates/landing-raw.png" alt=""></div>
+  <div id="glass"></div>
+</div></div>
+<svg id="kb" width="2000" height="1500" viewBox="0 0 2000 1500"></svg>
+<div class="vig"></div>
+<img id="ppl" src="plates/people.png" alt="">
+<img id="hand" src="plates/hand.png" alt="" style="position:absolute;left:0;top:0;width:2000px;height:1500px">
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (svg, tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+
+// ── keyboard: a slim slab in slight perspective with rows of keys, its top edge catching the light
+const kb = document.getElementById('kb');
+el(kb, 'defs', {}).innerHTML = `
+  <linearGradient id="kbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c5c5f"/><stop offset="1" stop-color="#3a3a3c"/></linearGradient>
+  <linearGradient id="kbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#252527"/><stop offset="1" stop-color="#0d0d0e"/></linearGradient>
+  <filter id="kbs"><feGaussianBlur stdDeviation="6"/></filter>`;
+const K = { l0: 850, r0: 1530, l1: 836, r1: 1546, y0: 1336, y1: 1364 };   // far edge → near edge
+el(kb, 'ellipse', { cx: 1170, cy: 1372, rx: 400, ry: 10, fill: '#000', opacity: .6, filter: 'url(#kbs)' });
+el(kb, 'path', { d: `M${K.l0} ${K.y0} L${K.r0} ${K.y0} L${K.r1} ${K.y1} L${K.l1} ${K.y1} Z`, fill: 'url(#kbg)' });
+el(kb, 'path', { d: `M${K.l1} ${K.y1} L${K.r1} ${K.y1} L${K.r1 - 2} ${K.y1 + 6} L${K.l1 + 2} ${K.y1 + 6} Z`, fill: 'url(#kbe)' });
+const rows = 5, cols = 18;
+for (let r = 0; r < rows; r++) {
+  const t0 = (r + .18) / rows, t1 = (r + .82) / rows;
+  const ya = K.y0 + (K.y1 - K.y0) * t0, yb = K.y0 + (K.y1 - K.y0) * t1;
+  const la = K.l0 + (K.l1 - K.l0) * t0 + 10, ra = K.r0 + (K.r1 - K.r0) * t0 - 10;
+  const lb = K.l0 + (K.l1 - K.l0) * t1 + 10, rb = K.r0 + (K.r1 - K.r0) * t1 - 10;
+  const n = r === 4 ? 9 : cols;
+  for (let c = 0; c < n; c++) {
+    let a = c / n, b = (c + .86) / n;
+    if (r === 4 && c === 4) b = (c + 2.86) / n, c += 2;   // space bar
+    el(kb, 'path', { d: `M${la + (ra - la) * a} ${ya} L${la + (ra - la) * b} ${ya} L${lb + (rb - lb) * b} ${yb} L${lb + (rb - lb) * a} ${yb} Z`, fill: '#161617', opacity: .95 });
+  }
+}
+el(kb, 'path', { d: `M${K.l0} ${K.y0 + .5} L${K.r0} ${K.y0 + .5}`, stroke: '#9a9a9d', 'stroke-width': 1.2, opacity: .6 });
+
+
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>

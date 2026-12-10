@@ -20,7 +20,7 @@ sections:
   input:
     text: "Ademrius is a SaaS for small clinics and solo doctors: schedules, patient records and telemedicine in one place, with a free portal for their patients.\n\nIn 2020, COVID turned a visit to the doctor into a risk. Clinics had to move part of their work online fast, and patients needed care without the waiting room. The old problems hadn't gone anywhere either: good doctors were hard to find, booking was complicated, and appointments got missed.\n\nClinics pay for Ademrius, but patients decide whether it sticks. If they don't use the portal, the clinic keeps its phone line and paper cards."
     media:
-      - { kind: image, src: "/work/ademrius/m5.webp", alt: "Patient side" }
+      - { kind: image, src: "/work/ademrius/hero.webp", alt: "The patient landing, Find Your Best Doctor, on a desktop monitor" }
   approach:
     text: "My part of the research was the patient: why people put off a visit, miss appointments and struggle to book. Each problem became a hypothesis, tested in interviews and focus groups.\n\nWe also ran a large competitor analysis: seven platforms compared feature by feature. None worked across countries or built a clinic its own website: that gap became our edge.\n\nThen we mapped clinics, solo doctors and patients into one ecosystem, so every flow mirrored real life, only simpler. The prototype was ready in two months, then tested for three to four weeks with real patients and doctors."
     media:
