@@ -3,7 +3,13 @@
      on an Ademrius background (warm orange glow top-left, teal bottom-right).
      board.html?competitors — the competitor analysis (Figma "Competition" slide, Designer’s path 2221:88685), data as on the slide plus Zocdoc (added and confirmed by Dim).
      board.html?ecosystem   — doctors, solo practice / clinic, patients (Figma "We tested Solution…" slide 2221:88305), arrows as on the slide.
-     Render: node mockups/ademrius/boards/render.mjs -->
+     board.html?deck        — four investor deck slides Dim picked (Figma section 2244:398049: Goals 2244:397857, Market Drivers 2252:3045 (copy, typos fixed),
+                              COVID-19 2244:398017, Value Proposition 2252:3098 (copy, typo fixed)), SVG exports in plates/, 2×2.
+     board.html?medcard     — one flat screen, as in the booking flow video: the patient's Medical card (Figma copy 2253:3045, realistic content).
+     board.html?schedule    — the doctor's schedule with the day's list (Figma copy 2253:3266, realistic content; Dr. Daniel Hartley).
+     board.html?problems    — six patient problems from Dim's research slides (Problems / Solutions) and what was built for each; the last pair
+                              ("Not aware of what's available") composed and confirmed by Dim (2026-12-10).
+     Render: node mockups/ademrius/boards/render.mjs [names…] [--publish] -->
 <html><head><meta charset="utf-8">
 <style>
 @font-face { font-family: Geist; src: url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
@@ -17,7 +23,12 @@ body { font-family: Geist, sans-serif; color: #1c1c1e; -webkit-font-smoothing: a
     #f1f0ee; }
 :root { --orange: #f0782c; --orange-soft: #ffe6d4; --teal: #2fa9bd; --teal-soft: #d8f1f4; --line: #b9bdc4; --shadow: 0 1px 2px rgba(28, 28, 30, .05), 0 6px 20px rgba(28, 28, 30, .06); }
 .board { position: absolute; inset: 0; display: none; }
-body.competitors #competitors, body.ecosystem #ecosystem { display: block; }
+body.competitors #competitors, body.ecosystem #ecosystem, body.deck #deck, body.medcard #screen, body.schedule #screen, body.problems #problems { display: block; }
+#screen .frame { position: absolute; left: 260px; top: 99px; width: 1480px; height: 1052px; border-radius: 32px; overflow: hidden; background: #f3f4f6;
+  box-shadow: 0 40px 90px rgba(60, 40, 20, .2), 0 0 0 1px rgba(60, 40, 20, .06); }   /* as in the booking flow video (../flow/scene.html) */
+#screen .frame img { display: block; width: 1480px; height: 1052px; }
+#deck .grid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(2, 880px); gap: 32px; }
+#deck img { display: block; width: 880px; height: 495px; border-radius: 24px; box-shadow: var(--shadow), 0 30px 80px rgba(28, 28, 30, .08); }
 .label { font: 500 15px/1 'Geist Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #8a8d93; }
 
 /* ── competitors: a white table card ─────────────────────────────────────── */
@@ -27,7 +38,6 @@ body.competitors #competitors, body.ecosystem #ecosystem { display: block; }
 #table .feat { justify-content: flex-start; font: 500 22px/1 Geist; color: #2c2c30; gap: 12px; }
 #table .head { height: 96px; border-top: 0; font: 600 20px/1.15 Geist; text-align: center; color: #1c1c1e; }
 #table .head.feat { font: 500 15px/1 'Geist Mono'; letter-spacing: .08em; text-transform: uppercase; color: #8a8d93; }
-#table .head.us span { background: #1c1c1e; color: #fff; padding: 16px 24px; border-radius: 16px; font-size: 21px; }
 #table .gap .feat::after { content: 'only Ademrius'; font: 500 13px/1 Geist; padding: 7px 10px; border-radius: 8px; background: var(--orange-soft); color: #c4561a; }
 #table .gap { display: contents; }
 .yes, .no { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
@@ -37,6 +47,19 @@ body.competitors #competitors, body.ecosystem #ecosystem { display: block; }
 .us .yes svg { stroke: #fff; }
 .no::before { content: ''; width: 14px; height: 2px; border-radius: 1px; background: #cfd2d8; }
 #band { position: absolute; border-radius: 22px; background: #fff6ef; box-shadow: inset 0 0 0 1.5px #ffd9bf; z-index: 0; }
+
+/* ── problems: patient problem → what we built, a white card of rows ─────────── */
+#ptable { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1400px; background: #fff; border-radius: 32px;
+  box-shadow: var(--shadow), 0 30px 80px rgba(28, 28, 30, .08); padding: 40px 56px 28px; }
+#ptable .row { display: grid; grid-template-columns: 64px 520px 1fr; align-items: center; height: 108px; border-top: 1px solid #eceef1; }
+#ptable .row.head { height: 64px; border-top: 0; align-items: start; }
+#ptable .n { font: 500 15px/1 'Geist Mono', monospace; letter-spacing: .08em; color: #8a8d93; }
+#ptable .prob { font: 500 26px/1.2 Geist; color: #2c2c30; display: flex; align-items: center; gap: 0; }
+#ptable .sol { display: flex; align-items: center; gap: 24px; }
+#ptable .arrow { width: 96px; height: 14px; flex: none; }
+#ptable .arrow path { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#ptable .pill { font-size: 24px; padding: 20px 26px; box-shadow: none; background: #fff6ef; box-shadow: inset 0 0 0 1.5px #ffd9bf; color: #1c1c1e; }
+#ptable .pill .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); }
 
 /* ── ecosystem: pills joined by curves ───────────────────────────────────── */
 #ecosystem .col { position: absolute; display: flex; flex-direction: column; gap: 96px; }
@@ -54,6 +77,23 @@ body.competitors #competitors, body.ecosystem #ecosystem { display: block; }
 #rules .rule b { font: 500 14px/1 'Geist Mono'; color: #8a8d93; }
 </style></head>
 <body>
+
+<section class="board" id="screen"><div class="frame"><img id="screenimg" alt=""></div></section>
+
+<section class="board" id="deck"><div class="grid">
+  <img src="plates/deck-goals.svg" alt=""><img src="plates/deck-market.svg" alt="">
+  <img src="plates/deck-covid.svg" alt=""><img src="plates/deck-uvp.svg" alt="">
+</div></section>
+
+<section class="board" id="problems"><div id="ptable">
+  <div class="row head"><span></span><span class="label">Patient problem</span><span class="label" style="padding-left:120px">What we built</span></div>
+  <div class="row"><span class="n">01</span><span class="prob">Hard to find a good doctor</span><span class="sol"><svg class="arrow" viewBox="0 0 96 14"><path d="M2 7h90M85 1.5 92 7l-7 5.5"/></svg><span class="pill"><span class="dot"></span>Ratings and reviews</span></span></div>
+  <div class="row"><span class="n">02</span><span class="prob">Complicated booking</span><span class="sol"><svg class="arrow" viewBox="0 0 96 14"><path d="M2 7h90M85 1.5 92 7l-7 5.5"/></svg><span class="pill"><span class="dot"></span>Free slots right in the search results</span></span></div>
+  <div class="row"><span class="n">03</span><span class="prob">Missed appointments</span><span class="sol"><svg class="arrow" viewBox="0 0 96 14"><path d="M2 7h90M85 1.5 92 7l-7 5.5"/></svg><span class="pill"><span class="dot"></span>Reminders</span></span></div>
+  <div class="row"><span class="n">04</span><span class="prob">Time lost on visits</span><span class="sol"><svg class="arrow" viewBox="0 0 96 14"><path d="M2 7h90M85 1.5 92 7l-7 5.5"/></svg><span class="pill"><span class="dot"></span>Online consultations and home visits</span></span></div>
+  <div class="row"><span class="n">05</span><span class="prob">Conflicting treatment</span><span class="sol"><svg class="arrow" viewBox="0 0 96 14"><path d="M2 7h90M85 1.5 92 7l-7 5.5"/></svg><span class="pill"><span class="dot"></span>One medical history across clinics</span></span></div>
+  <div class="row"><span class="n">06</span><span class="prob">Not aware of what&rsquo;s available</span><span class="sol"><svg class="arrow" viewBox="0 0 96 14"><path d="M2 7h90M85 1.5 92 7l-7 5.5"/></svg><span class="pill"><span class="dot"></span>All three ways to see a doctor in one search</span></span></div>
+</div></section>
 
 <section class="board" id="competitors"><div id="table"></div></section>
 
@@ -84,7 +124,9 @@ body.competitors #competitors, body.ecosystem #ecosystem { display: block; }
 </section>
 
 <script type="module">
-const which = location.search.includes('ecosystem') ? 'ecosystem' : 'competitors';
+const which = ['ecosystem', 'deck', 'medcard', 'schedule', 'problems'].find(k => location.search.includes(k)) || 'competitors';
+if (which === 'medcard' || which === 'schedule') document.getElementById('screenimg').src = `plates/screen-${which}.svg`;
+await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
 document.body.classList.add(which);
 await document.fonts.ready;
 
@@ -117,7 +159,7 @@ if (which === 'competitors') {
   const us = [...t.querySelectorAll('.us')], a = us[0], b = us[us.length - 1];
   const band = document.createElement('div'); band.id = 'band'; t.appendChild(band);
   Object.assign(band.style, { left: a.offsetLeft + 10 + 'px', width: a.offsetWidth - 20 + 'px', top: a.offsetTop - 2 + 'px', height: b.offsetTop + b.offsetHeight - a.offsetTop + 12 + 'px' });
-} else {
+} else if (which === 'ecosystem') {
   const svg = document.getElementById('wires');
   const box = e => e.getBoundingClientRect();
   const docs = document.getElementById('docs'), pats = document.getElementById('pats');

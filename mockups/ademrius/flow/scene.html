@@ -1,0 +1,155 @@
+<!doctype html>
+<!-- Ademrius case · the patient's booking flow, video for Outcomes. Same format as the Centegix "set once, at the top" video
+     (mockups/centegix/cascade) without its step rail: the flat screens on the case's own background, a named cursor.
+     One loop: search "All" → Allergist → Daniel Hartley's Tue 10:15 AM slot → two reasons → Confirm → Booked!
+     Plates (plates/*.svg, vectors) = Dim's Figma screens copied with realistic content, page "Ademrius case", section Booking:
+       start 2248:3528 · search 2248:3667 (start page, "All" typed, suggestions open) · results 2238:2817 · form 2248:3881 · booked 2248:3981
+     Preview: node mockups/wfv-workforce-video/serve.mjs → http://localhost:4791/mockups/ademrius/flow/scene.html (space = play/pause)
+     Record:  node mockups/ademrius/flow/record.mjs  (--stills 1,5,10 for checks) -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Geist Mono'; src: url(/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 2000px; height: 1250px; overflow: hidden; }
+body {   /* the case boards' background (../boards/board.html) */
+  position: relative; font-family: Geist, sans-serif; color: #1c1c1e; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(1100px 760px at 2% 0%, rgba(250, 186, 132, .62), transparent 70%),
+              radial-gradient(1000px 720px at 100% 100%, rgba(128, 205, 218, .55), transparent 70%), #f1f0ee;
+}
+/* screens: the 1440×1024 Figma frames drawn 1480 wide */
+.screen { position: absolute; left: 260px; top: 99px; width: 1480px; height: 1052px; border-radius: 32px; overflow: hidden;
+          background: #f3f4f6; box-shadow: 0 40px 90px rgba(60, 40, 20, .2), 0 0 0 1px rgba(60, 40, 20, .06); }
+.screen img { position: absolute; left: 0; top: 0; width: 1480px; height: 1052px; display: block; }
+.crop, .box { position: absolute; overflow: hidden; }
+.ripple { position: absolute; width: 0; height: 0; z-index: 400; }
+.ripple span { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 3px solid rgba(240, 120, 44, .7); }
+/* cursor */
+.cursor { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 500; }
+.cursor svg { position: absolute; left: -4px; top: -4px; width: 40px; height: 40px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); }
+.cursor b { position: absolute; left: 30px; top: 30px; white-space: nowrap; color: #fff; font-size: 21px; font-weight: 600; padding: 7px 15px; border-radius: 999px; box-shadow: 0 4px 10px rgba(60, 30, 10, .22); }
+#ui { position: fixed; left: 20px; bottom: 16px; z-index: 999; display: flex; gap: 10px; align-items: center; font: 14px Geist; }
+#ui input { width: 600px; }
+body.record #ui { display: none; }
+</style></head>
+<body>
+  <div id="screens"></div>
+  <div id="fx"></div>
+  <div id="ui"><button id="play">play</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="time"></span></div>
+
+<script src="/node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+// ── geometry: frame (1x, measured on the Figma frames) → screen px → stage px ──
+const SX = 260, SY = 99, K = 1480 / 1440;
+const P = (x, y) => [SX + x * K, SY + y * K];
+const place = (el, [x, y, w, h]) => Object.assign(el.style, { left: x * K + 'px', top: y * K + 'px', width: w * K + 'px', height: h * K + 'px' });
+
+const AT = {
+  field: [300, 217],                                    // the search field
+  input: [138, 198, 312, 38], drop: [92, 238, 370, 158], // its inner area; the suggestion list with room for its shadow
+  typed: [0, 10.6, 14.6, 20.6],                         // where "A", "Al", "All" end (Mulish 16, the plate's own text)
+  cover: [146, 202, 300, 30], caret: [146, 207, 1.5, 21],
+  allergist: [170, 309],
+  slot: [1032, 449, 97, 45],                            // Daniel Hartley · Tue Apr 6 · 10:15 AM
+  reasons: [880, 582], chip1: [461, 565, 163, 30], chip2: [632, 565, 113, 30],
+  confirm: [495, 785], check: [611, 274, 150, 150],
+};
+
+// ── screens ──
+const wrap = document.getElementById('screens');
+const screen = () => { const s = document.createElement('div'); s.className = 'screen'; wrap.append(s); return s; };
+const img = (parent, src) => { const i = new Image(); i.src = 'plates/' + src + '.svg'; parent.append(i); return i; };
+const crop = (parent, src, r) => { const d = document.createElement('div'); d.className = 'crop'; place(d, r); const i = img(d, src);
+  Object.assign(i.style, { left: -r[0] * K + 'px', top: -r[1] * K + 'px' }); parent.append(d); return d; };
+const box = (parent, r, bg) => { const d = document.createElement('div'); d.className = 'box'; place(d, r); d.style.background = bg; parent.append(d); return d; };
+
+const sStart = screen(), sResults = screen(), sForm = screen(), sBooked = screen();
+img(sStart, 'start');
+const typed = crop(sStart, 'search', AT.input), cover = box(sStart, AT.cover, '#fff'), caret = box(sStart, AT.caret, '#2d3138');
+const drop = crop(sStart, 'search', AT.drop);
+img(sResults, 'results');
+const press = box(sResults, AT.slot, '#0b3a40'); press.style.borderRadius = 8 * K + 'px';
+img(sForm, 'form');
+const c1 = box(sForm, AT.chip1, '#fff'), c2 = box(sForm, AT.chip2, '#fff');
+img(sBooked, 'booked');
+box(sBooked, AT.check, '#fff'); const check = crop(sBooked, 'booked', AT.check);
+
+// ── cursor + click ripple ──
+const fx = document.getElementById('fx');
+const cur = document.createElement('div'); cur.className = 'cursor';
+cur.innerHTML = `<svg viewBox="0 0 40 40"><path d="M4 3 L4 31 L12 23.5 L17.5 36 L22.5 34 L17 21.5 L28 21.5 Z" fill="#f0782c" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><b style="background:#f0782c">Patient</b>`;
+fx.append(cur);
+const ripple = () => { const r = document.createElement('div'); r.className = 'ripple'; r.innerHTML = '<span></span>'; fx.append(r); return r; };
+
+// ── timeline ──
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
+const OFF = [2100, 1330];
+gsap.set([typed, cover, caret, drop, press], { opacity: 0 });
+gsap.set([sResults, sForm, sBooked], { opacity: 0, y: 90 });
+gsap.set(sStart, { opacity: 0, y: 30 });
+gsap.set(cur, { x: OFF[0], y: OFF[1] });
+
+const to = (pt, t, d = .9) => { const [x, y] = P(...pt); tl.to(cur, { x, y, duration: d }, t); };
+const click = (pt, t) => {
+  const [x, y] = P(...pt), r = ripple(); gsap.set(r, { x, y, opacity: 0 }); gsap.set(r.firstChild, { scale: .3 });
+  tl.to(cur, { scale: .86, duration: .08, ease: 'power1.out', transformOrigin: '0 0' }, t)
+    .to(cur, { scale: 1, duration: .14, ease: 'power1.out' }, t + .08)
+    .set(r, { opacity: 1 }, t)
+    .to(r.firstChild, { scale: 1, duration: .5, ease: 'power2.out' }, t)
+    .to(r, { opacity: 0, duration: .5, ease: 'power1.in' }, t + .05);
+};
+const screenIn = (el, t) => tl.to(el, { opacity: 1, y: 0, duration: .8, ease: 'power3.out' }, t);
+const screenOut = (el, t) => tl.to(el, { opacity: 0, y: -60, scale: .97, duration: .45, ease: 'power2.in' }, t);
+
+// 1 · search: click the field, type "All", the suggestions drop in, pick Allergist
+screenIn(sStart, .1);
+to(AT.field, .5, 1.0); click(AT.field, 1.55);
+tl.set([typed, cover, caret], { opacity: 1 }, 1.65);
+AT.typed.forEach((w, i) => i && tl.set([cover, caret], { x: w * K }, 1.7 + i * .17));
+tl.fromTo(drop, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: .25, ease: 'power2.out' }, 2.45);
+to(AT.allergist, 2.75, .7); click(AT.allergist, 3.55);
+
+// 2 · results: Daniel Hartley's first slot on Tuesday
+screenOut(sStart, 3.75);
+screenIn(sResults, 4.2);
+to([AT.slot[0] + 50, AT.slot[1] + 25], 4.6, 1.0);
+tl.to(press, { opacity: .1, duration: .15 }, 5.55);
+click([AT.slot[0] + 50, AT.slot[1] + 25], 5.85); tl.to(press, { opacity: .24, duration: .08 }, 5.87);
+
+// 3 · book: two reasons picked, Confirm, booked
+screenOut(sResults, 6.25);
+screenIn(sForm, 6.7);
+to(AT.reasons, 7.0, .9); click(AT.reasons, 7.95);
+tl.to(c1, { opacity: 0, duration: .2 }, 8.1).to(c2, { opacity: 0, duration: .2 }, 8.5);
+to(AT.confirm, 8.75, .9); click(AT.confirm, 9.7);
+tl.to(sForm, { opacity: 0, duration: .3, ease: 'power1.in' }, 9.85);
+tl.set(sBooked, { y: 0 }, 9.85).to(sBooked, { opacity: 1, duration: .35, ease: 'power1.out' }, 9.9);
+tl.fromTo(check, { scale: .5, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2)' }, 10.2);
+tl.to(cur, { x: OFF[0], y: OFF[1], duration: .9, ease: 'power2.in' }, 10.6);
+
+// hold, then clear for the loop
+tl.to(sBooked, { opacity: 0, y: -40, duration: .6, ease: 'power2.in' }, 12.6);
+tl.to({}, { duration: .3 }, 13.3);
+
+// caret blink while the field has focus (on the recorded clock, so it is the same every time)
+tl.eventCallback('onUpdate', () => {
+  const t = tl.time();
+  if (t > 1.65 && t < 3.75) gsap.set(caret, { opacity: t > 2.3 && Math.floor((t - 2.3) / .5) % 2 ? 0 : 1 });
+  scrub.value = tl.progress() * 1000; time.textContent = t.toFixed(2) + ' / ' + tl.duration().toFixed(2);
+});
+
+// ── preview UI and recorder hooks (same contract as the Centegix scenes) ──
+const record = location.search.includes('record');
+if (record) document.body.classList.add('record');
+const scrub = document.getElementById('scrub'), time = document.getElementById('time');
+document.getElementById('play').onclick = () => (tl.paused() ? tl.play() : tl.pause());
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); tl.paused() ? tl.play() : tl.pause(); } });
+scrub.oninput = () => { tl.pause(); tl.progress(scrub.value / 1000); };
+tl.eventCallback('onComplete', () => { if (!record) tl.restart(); });
+Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
+  window.__scene = { duration: tl.duration(), fps: 30, size: [2000, 1250], seek: t => { tl.seek(t, false); } };
+  window.__ready = true;
+  if (!record) tl.play();
+});
+</script>
+</body></html>

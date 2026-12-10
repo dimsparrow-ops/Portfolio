@@ -1,5 +1,5 @@
-// Render board.html?competitors / ?ecosystem to 2000×1250 (supersampled 1.5×).
-// Run from the project root: node mockups/ademrius/boards/render.mjs [--publish]
+// Render board.html?competitors / ?ecosystem / ?deck to 2000×1250 (supersampled 1.5×).
+// Run from the project root: node mockups/ademrius/boards/render.mjs [competitors|ecosystem|deck …] [--publish] (no names = all)
 // Without --publish it writes only the PNGs next to this file (for review); with it also public/work/ademrius/<name>.webp.
 import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
@@ -22,7 +22,7 @@ const { chromium } = await loadPlaywright();
 const port = 4796, server = await serve(port), browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 2000, height: 1250 }, deviceScaleFactor: 1.5 });
 const d = 'mockups/ademrius/boards';
-for (const n of ['competitors', 'ecosystem']) {
+for (const n of (process.argv.slice(2).filter(a => !a.startsWith('--')).length ? process.argv.slice(2).filter(a => !a.startsWith('--')) : ['competitors', 'ecosystem', 'deck'])) {
   await page.goto(`http://localhost:${port}/${d}/board.html?${n}`);
   await page.waitForFunction(() => window.__done === true);
   await page.screenshot({ path: `${d}/${n}.png` });

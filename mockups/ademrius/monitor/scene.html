@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ademrius · appointment booking on a monitor</title>
+<!-- Ademrius case: the patient's Appointment booking screen on a monitor. Screen = plates/screen.svg (vectors): Figma 2238:2817,
+     a copy of Dim's "Booking | Any date" 2235:269725 (plates/screen-original.svg) with realistic content (spelling, daytime
+     slots per doctor, prices, addresses, fictional doctor and user names (Daniel Hartley, Emma Collins, Lucas Bennett); the clinics' own logos kept, so Mayo Clinic keeps its name; Emma Collins's
+     photo = the curly-haired doctor from the clinic landing, shutterstock_1747550003), on a monitor seen from
+     above-right, standing on a black slatted plinth against the case boards' background (orange glow top-left, teal right), after Dim's reference shot (plates/reference.webp,
+     kept out of git). Nothing is copied from the reference: every edge was measured on it (measure.mjs, grooves.mjs) and is
+     drawn here as vectors in the reference's own 1600×1200 frame.
+     Monitor: a box. Front = black bezel, the screen mapped into it by a homography (matrix3d); its top and right faces show,
+     the box's depth running (22, -15) in the image. Plinth: one slatted top surface (slats along x, a seam across it), its
+     right edge a lit beam, below that its right face with vertical slats. Stand: a flat panel going down behind the bezel.
+     Render: node mockups/ademrius/monitor/render.mjs [--publish] -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 1200px; overflow: hidden; }
+  body { position: relative;
+    /* the case boards' background (boards/board.html, 2000×1250) at this frame's scale: warm orange glow top-left, teal
+       on the right; the teal sits higher than on the boards, where the wall still shows above the plinth */
+    background:
+      radial-gradient(880px 610px at 2% 0%, rgba(250, 186, 132, .62), transparent 70%),
+      radial-gradient(800px 580px at 100% 62%, rgba(128, 205, 218, .55), transparent 70%),
+      #f1f0ee; }
+  svg { position: absolute; left: 0; top: 0; }
+  /* a 3D-transformed box gets no antialiasing on its own edges (they come out stair-stepped), so #scr carries a 6px rim
+     in the bezel's black: the stepped edge falls black-on-black, and the screen's visible edge sits inside the texture,
+     where it is filtered smoothly. The transform below shifts by the rim, so the screen still lands on the measured quad. */
+  #scr { position: absolute; left: 0; top: 0; width: 1452px; height: 932px; border: 6px solid #020202; transform-origin: 0 0; overflow: hidden; border-radius: 9px; background: #f5f5f5; }
+  #scr img { display: block; width: 1440px; height: 1024px; }
+  #scr::after { content: ''; position: absolute; inset: 0; pointer-events: none;   /* the screen sits a little under the room's light */
+    background: linear-gradient(160deg, rgba(40, 30, 25, .0) 0%, rgba(40, 30, 25, .04) 60%, rgba(40, 30, 25, .07) 100%); }
+</style>
+</head>
+<body>
+<svg id="back" width="1600" height="1200" viewBox="0 0 1600 1200"></svg>
+<svg id="mon" width="1600" height="1200" viewBox="0 0 1600 1200"></svg>
+<div id="scr"><img src="plates/screen.svg" alt=""></div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (p, tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const pts = a => a.map(p => p.map(v => +v.toFixed(2)).join(',')).join(' ');
+const clamp = v => Math.max(0, Math.min(1, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ramp = (tab, v) => { for (let i = 1; i < tab.length; i++) if (v <= tab[i][0]) return lerp(tab[i - 1][1], tab[i][1], (v - tab[i - 1][0]) / (tab[i][0] - tab[i - 1][0])); return tab[tab.length - 1][1]; };
+const grey = l => { const v = Math.round(l); return `rgb(${v},${v},${v})`; };
+
+// ── plinth ────────────────────────────────────────────────────────────────────────────────────────────
+const back = document.getElementById('back');
+const defs = el(back, 'defs');
+// top surface: back-left corner (30,492), back edge to the right, right edge = the beam's top line, front-left bevel at the bottom
+const beamTop = x => 1001 - 0.6 * (x - 1500), beamBot = x => 1043 - 0.6 * (x - 1500);
+const xAtBeamTop = y => 1500 - (y - 1001) / 0.6, xAtBeamBot = y => 1500 - (y - 1043) / 0.6;
+const topFace = [[0, 499], [30, 492], [1600, 787], [1600, beamTop(1600)], [xAtBeamTop(1200), 1200], [0, 1200]];
+el(defs, 'clipPath', { id: 'topc' }).appendChild(Object.assign(document.createElementNS(NS, 'polygon'), {})).setAttribute('points', pts(topFace));
+el(back, 'polygon', { points: pts(topFace), fill: '#030303' });
+
+// slats: lines y = yL + s·x, s growing slowly towards the front (vanishing point far to the left); yL measured at the left edge
+const ridgeL = [507, 517, 527, 537, 547, 557, 567, 577, 587, 597, 607, 617.5, 628, 638.5, 649, 660, 670, 681, 692, 703, 713, 724, 735, 746,
+  758, 769, 780, 792, 803, 815, 826, 838, 849, 861, 873, 885, 897, 909, 921, 933, 946, 958, 971, 983, 996, 1009, 1021, 1034, 1047, 1060,
+  1073, 1086, 1100, 1113, 1127, 1140, 1154, 1168, 1182, 1196].map(y => y - 2);
+const slope = yL => 0.2027 + 0.0000437 * (yL - 647);
+// their brightness on the left (peaks measured at x 10–100): dim at the back, bright at the front
+const B = [[480, 22], [560, 27], [650, 37], [700, 42], [750, 50], [800, 66], [850, 86], [900, 112], [950, 130], [1000, 141], [1050, 152], [1100, 160], [1300, 164]];
+const sg = el(defs, 'linearGradient', { id: 'slatg', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 480, x2: 0, y2: 1300 });
+for (const [y, l] of B) el(sg, 'stop', { offset: ((y - 480) / 820).toFixed(4), 'stop-color': grey(l) });
+// under the monitor the slats catch less light (centre bottom ≈ 2/3 of the left), back to full at the right
+const dm = el(defs, 'linearGradient', { id: 'dimg', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 1600, y2: 0 });
+for (const [o, a] of [[0, 1], [0.09, 0.95], [0.25, 0.68], [0.7, 0.68], [0.86, 0.9], [1, 1]]) el(dm, 'stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a });
+const mk = el(defs, 'mask', { id: 'dim', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1600, height: 1200 });
+el(mk, 'rect', { width: 1600, height: 1200, fill: 'url(#dimg)' });
+const slats = el(back, 'g', { 'clip-path': 'url(#topc)', mask: 'url(#dim)', stroke: 'url(#slatg)', fill: 'none' });
+for (const yL of ridgeL) {
+  const s = slope(yL), ym = yL + s * 400;
+  el(slats, 'line', { x1: -5, y1: yL - 5 * s, x2: 1605, y2: yL + 1605 * s, 'stroke-width': (0.75 + 1.0 * clamp((ym - 520) / 650)).toFixed(2) });
+}
+// the seam across the slats (runs in depth, parallel to the beam), from under the bezel to the left edge
+el(back, 'line', { x1: 312, y1: 925, x2: -2, y2: 1084, stroke: '#8d8d8d', 'stroke-width': 1.6, 'clip-path': 'url(#topc)' });
+// front-left bevel of the plinth's top
+el(back, 'polygon', { points: pts([[0, 1183], [100, 1201], [0, 1201]]), fill: '#a1a1a1' });
+el(back, 'line', { x1: 0, y1: 1183, x2: 100, y2: 1201, stroke: '#c2c2c2', 'stroke-width': 1.2 });
+
+// right face of the plinth, below the beam: near-black with vertical slats (14.6 px apart), dimmer to the right
+const rightFace = [[xAtBeamBot(1200), 1200], [1600, beamBot(1600)], [1600, 1200]];
+el(defs, 'clipPath', { id: 'rfc' }).appendChild(document.createElementNS(NS, 'polygon')).setAttribute('points', pts(rightFace));
+const rfg = el(defs, 'linearGradient', { id: 'rfg', gradientUnits: 'userSpaceOnUse', x1: 1250, y1: 1000, x2: 1600, y2: 1200 });
+el(rfg, 'stop', { offset: 0, 'stop-color': '#0b0b0b' }); el(rfg, 'stop', { offset: 1, 'stop-color': '#040404' });
+el(back, 'polygon', { points: pts(rightFace), fill: 'url(#rfg)' });
+const rs = el(back, 'g', { 'clip-path': 'url(#rfc)', fill: 'none' });
+for (let x = 1253; x < 1620; x += 14.65) {
+  const l = lerp(46, 30, clamp((x - 1253) / 350));
+  el(rs, 'line', { x1: x, y1: 1200, x2: x + (1200 - 900) * 0.02, y2: 900, stroke: grey(l), 'stroke-width': 1.3 });
+}
+// shadow right under the beam
+el(rs, 'line', { x1: xAtBeamBot(1200) - 2, y1: 1201.2, x2: 1602, y2: beamBot(1602) + 1.2, stroke: 'rgba(0,0,0,.8)', 'stroke-width': 8 });
+
+// the beam: the plinth's lit right edge, ~42 px across, brightening towards its lower edge
+const beam = [[xAtBeamTop(1200), 1200], [1600, beamTop(1600)], [1600, beamBot(1600)], [xAtBeamBot(1200), 1200]];
+const bg = el(defs, 'linearGradient', { id: 'beamg', gradientUnits: 'userSpaceOnUse', x1: 1500, y1: 1001, x2: 1500 + 42 * 0.51, y2: 1001 + 42 * 0.86 });
+for (const [o, l] of [[0, 118], [0.06, 104], [0.5, 108], [0.92, 122], [1, 96]]) el(bg, 'stop', { offset: o, 'stop-color': grey(l) });
+el(back, 'polygon', { points: pts(beam), fill: 'url(#beamg)' });
+
+// ── stand: a flat panel down behind the bottom bezel, its right edge lit, a small lit lip where it curves into the foot ──
+const sd = el(defs, 'linearGradient', { id: 'standg', gradientUnits: 'userSpaceOnUse', x1: 720, y1: 0, x2: 1040, y2: 0 });
+for (const [o, l] of [[0, 52], [0.35, 55], [0.7, 60], [1, 66]]) el(sd, 'stop', { offset: o, 'stop-color': grey(l) });
+const sv = el(defs, 'linearGradient', { id: 'standv', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 1040, x2: 0, y2: 1200 });
+for (const [o, a] of [[0, 0], [0.45, 0.14], [0.68, 0.55], [0.86, 0.62], [1, 0.45]]) el(sv, 'stop', { offset: o, 'stop-color': '#000', 'stop-opacity': a });
+const sr = el(defs, 'radialGradient', { id: 'standr', gradientUnits: 'userSpaceOnUse', cx: 770, cy: 1085, r: 190 });
+el(sr, 'stop', { offset: 0, 'stop-color': '#6e2216', 'stop-opacity': 0.42 }); el(sr, 'stop', { offset: 1, 'stop-color': '#6e2216', 'stop-opacity': 0 });
+const stand = [[710, 960], [1016, 1010], [1028, 1080], [1040, 1140], [1047, 1201], [700, 1201], [712, 1194], [733, 1182], [734, 1140], [728, 1080]];
+el(back, 'polygon', { points: pts(stand), fill: 'url(#standg)' });
+el(back, 'polygon', { points: pts(stand), fill: 'url(#standr)' });
+el(back, 'polygon', { points: pts(stand), fill: 'url(#standv)' });
+el(back, 'polygon', { points: pts([[1021, 1040], [1028, 1080], [1040, 1140], [1047, 1201], [1040, 1201], [1033, 1140], [1021, 1080], [1014, 1040]]), fill: '#676767' });
+el(back, 'path', { d: 'M 700 1201 C 711 1192 724 1185 737 1181 C 752 1184 768 1190 780 1201 Z', fill: '#2a2a2a' });
+el(back, 'path', { d: 'M 700 1201 C 711 1192 724 1185 737 1181 L 750 1185 C 736 1190 724 1195 718 1201 Z', fill: '#a2a2a2' });
+
+// ── monitor: a box; front face from the four measured outer bezel lines, depth (22,-15) ─────────────────────
+const mon = document.getElementById('mon');
+const mdefs = el(mon, 'defs');
+const X = (h, v) => { const [a, b] = h, [c, d] = v; const y = (a * d + b) / (1 - a * c); return [c * y + d, y]; };   // h: y=ax+b, v: x=cy+d
+const oT = [0.1658, 48.8], oB = [0.2065, 861.6], oL = [0.0200, 149.4], oR = [-0.0194, 1478.6];
+const F = { tl: X(oT, oL), tr: X(oT, oR), br: X(oB, oR), bl: X(oB, oL) };
+const D = [22, -15], add = (p, d = D) => [p[0] + d[0], p[1] + d[1]];
+// top face (lit from the left, dark at the right) and right face (dark, lightening towards the bottom)
+const tg = el(mdefs, 'linearGradient', { id: 'topg', gradientUnits: 'userSpaceOnUse', x1: F.tl[0], y1: 0, x2: F.tr[0] + 22, y2: 0 });
+for (const [x, l] of [[150, 222], [300, 212], [500, 186], [800, 160], [1100, 138], [1300, 112], [1495, 84]]) el(tg, 'stop', { offset: ((x - 150) / 1345).toFixed(3), 'stop-color': grey(l) });
+const rg = el(mdefs, 'linearGradient', { id: 'sideg', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 270, x2: 0, y2: 1170 });
+for (const [y, l] of [[270, 70], [330, 58], [600, 46], [800, 56], [950, 82], [1060, 108], [1170, 122]]) el(rg, 'stop', { offset: ((y - 270) / 900).toFixed(3), 'stop-color': grey(l) });
+const R = 11;   // outer rounding of the box
+const topFacePts = [F.tl, F.tr, add(F.tr), add(F.tl)];
+const sideFacePts = [F.tr, F.br, add(F.br), add(F.tr)];
+// silhouette behind both faces, with the far corner rounded
+const RC = 19, far = add(F.tr);
+const silhouette = `M ${F.tl} L ${add(F.tl)} L ${[far[0] - RC, far[1] - RC * 0.17]} Q ${far} ${[far[0] - RC * 0.02 + 0.4, far[1] + RC]} L ${add(add(F.br), [0, -R])} Q ${add(F.br)} ${add(add(F.br), [-R * 0.8, R * 0.25])} L ${F.br} Z`;
+el(el(mdefs, 'clipPath', { id: 'boxc' }), 'path', { d: silhouette });
+el(mon, 'path', { d: silhouette, fill: '#1d1d1d' });
+el(mon, 'polygon', { points: pts(topFacePts), fill: 'url(#topg)', 'clip-path': 'url(#boxc)' });
+// vents along the top face: short dark slots ~3.3 px apart in its back half
+const vg = el(mon, 'g', { fill: 'none' });
+{ const a = F.tl, b = F.tr, n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3.35);
+  for (let i = 3; i < n - 3; i++) { const t = i / n, p = [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+    const p0 = add(p, [D[0] * 0.3, D[1] * 0.3]), p1 = add(p, [D[0] * 0.72, D[1] * 0.72]);
+    el(vg, 'line', { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: `rgba(20,18,18,${lerp(0.5, 0.42, t).toFixed(2)})`, 'stroke-width': 1.5 }); } }
+// the top face's front edge catches the light
+el(mon, 'line', { x1: F.tl[0] + 4, y1: F.tl[1] - 1.2, x2: F.tr[0] - 4, y2: F.tr[1] - 1.2, stroke: 'rgba(255,255,255,.28)', 'stroke-width': 1.2 });
+el(mon, 'polygon', { points: pts(sideFacePts), fill: 'url(#sideg)', 'clip-path': 'url(#boxc)' });
+// soft light along the rounded far corner
+el(mon, 'path', { d: `M ${[far[0] - RC - 6, far[1] - RC * 0.17 - 1.2]} Q ${[far[0] - 1.5, far[1] + 1]} ${[far[0] - 1.6, far[1] + RC + 6]}`, fill: 'none', stroke: 'rgba(205,205,205,.32)', 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+el(mon, 'line', { x1: F.tr[0] + 1.5, y1: F.tr[1] + 8, x2: F.br[0] + 1.5, y2: F.br[1] - 8, stroke: 'rgba(200,200,200,.35)', 'stroke-width': 1.4 });
+// front: black bezel with rounded corners and a faint rim
+const corner = (p, a, b) => { const u = (q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); return [p[0] + dx / l * R, p[1] + dy / l * R]; }; return [u(a), p, u(b)]; };
+const [a1, c1, b1] = corner(F.tl, F.bl, F.tr), [a2, c2, b2] = corner(F.tr, F.tl, F.br), [a3, c3, b3] = corner(F.br, F.tr, F.bl), [a4, c4, b4] = corner(F.bl, F.br, F.tl);
+const front = `M ${b1} L ${a2} Q ${c2} ${b2} L ${a3} Q ${c3} ${b3} L ${a4} Q ${c4} ${b4} L ${a1} Q ${c1} ${b1} Z`;
+el(mon, 'path', { d: front, fill: '#020202', stroke: 'rgba(255,255,255,.10)', 'stroke-width': 1.2 });
+
+// ── screen: 1440×920 of the booking screen, mapped onto the measured screen quad ─────────────────────────
+function homography(src, dst) {
+  const A = [], b = [];
+  src.forEach(([x, y], i) => { const [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); });
+  const n = 8, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; } }
+  const h = M.map((r, i) => r[n] / r[i]); return [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+}
+const SQ = [[178.7, 109.9], [1442.2, 318.6], [1427.2, 1125.4], [192.9, 870.5]];
+const H = homography([[0, 0], [1440, 0], [1440, 920], [0, 920]], SQ);
+document.getElementById('scr').style.transform =
+  `matrix3d(${H[0][0]},${H[1][0]},0,${H[2][0]},${H[0][1]},${H[1][1]},0,${H[2][1]},0,0,1,0,${H[0][2]},${H[1][2]},0,${H[2][2]}) translate(-6px, -6px)`;
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>

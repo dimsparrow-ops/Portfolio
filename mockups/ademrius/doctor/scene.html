@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ademrius · doctor's schedule on a monitor</title>
+<!-- Ademrius case, Approach: the doctor's schedule (Dr. Daniel Hartley) on a large aluminium monitor seen from the low left,
+     after a reference shot Dim sent in chat (not saved: the corners were read off it by eye, in its own 2000×1500 frame).
+     Nothing of the reference is used: the monitor is drawn here as vectors (black front glass, aluminium left side and underside, a neck
+     going down out of frame), the wall is the case boards' background (orange glow top-left, teal bottom-right).
+     Screen: screen.png = ../boards/plates/screen-schedule.svg (Figma 2253:3266) rasterised at 3× and widened to 16:9 by
+     repeating its edge columns (the header and page background run on), by render.mjs; mapped onto the screen by a homography.
+     Render: node mockups/ademrius/doctor/render.mjs [--publish] -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2000px; height: 1500px; overflow: hidden; }
+  body { position: relative;
+    background: radial-gradient(1300px 900px at 2% 0%, rgba(250, 186, 132, .62), transparent 70%),
+                radial-gradient(1200px 860px at 100% 100%, rgba(128, 205, 218, .55), transparent 70%), #f1f0ee; }
+  svg { position: absolute; left: 0; top: 0; }
+  /* a 3D-transformed box gets no antialiasing on its edges: #scr carries a rim in the glass's black, so the stepped edge falls
+     black on black and the screen's visible edge is filtered inside the texture (as on the booking monitor) */
+  #scr { position: absolute; left: 0; top: 0; width: 1832px; height: 1036px; border: 6px solid #050505; transform-origin: 0 0; overflow: hidden; background: #f3f4f6; }
+  #scr img { display: block; width: 1820px; height: 1024px; }
+  #scr::after { content: ''; position: absolute; inset: 0; pointer-events: none;   /* a little of the room's light across the glass */
+    background: linear-gradient(120deg, rgba(255, 255, 255, .0) 0%, rgba(255, 255, 255, .06) 30%, rgba(255, 255, 255, 0) 55%, rgba(20, 20, 30, .05) 100%); }
+</style>
+</head>
+<body>
+<svg id="back" width="2000" height="1500" viewBox="0 0 2000 1500"></svg>
+<div id="scr"><img src="screen.png" alt=""></div>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (p, tag, a = {}) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const pts = a => a.map(p => p.map(v => +v.toFixed(2)).join(',')).join(' ');
+const grad = (defs, id, [x1, y1, x2, y2], stops) => { const g = el(defs, 'linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1, y1, x2, y2 });
+  for (const [o, c, a = 1] of stops) el(g, 'stop', { offset: o, 'stop-color': c, 'stop-opacity': a }); return `url(#${id})`; };
+const svg = document.getElementById('back'), defs = el(svg, 'defs');
+
+// read off the reference: the front glass's outer corners, the screen inside its thin black border, the box's depth (to the left)
+const F = { tl: [163, 155], tr: [1847, 312], br: [1862, 1314], bl: [142, 1207] };
+const S = { tl: [174, 168], tr: [1836, 322], br: [1850, 1301], bl: [154, 1194] };
+const D = [-23, 7];
+const add = (p, d = D) => [p[0] + d[0], p[1] + d[1]];
+const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+// neck: an aluminium column down out of frame, behind the monitor, a lit left edge, in the monitor's shadow at the top
+const neck = [[682, 1180], [1103, 1210], [1103, 1500], [672, 1500]];   // its top hidden behind the monitor
+el(svg, 'polygon', { points: pts(neck), fill: grad(defs, 'neckh', [672, 0, 1103, 0], [[0, '#b9b9bb'], [0.03, '#8e8e90'], [0.25, '#848486'], [0.7, '#76767a'], [1, '#68686c']]) });
+el(svg, 'polygon', { points: pts(neck), fill: grad(defs, 'neckv', [0, 1260, 0, 1420], [[0, '#000', 0.42], [0.5, '#000', 0.12], [1, '#000', 0]]) });
+el(svg, 'line', { x1: 673.5, y1: 1500, x2: 682.5, y2: 1190, stroke: 'rgba(255,255,255,.45)', 'stroke-width': 2 });
+
+// left side: brushed aluminium, lit, its outer edge catching the light and its inner edge darker where it meets the glass
+// the camera is below the monitor (its top edge falls more steeply than its bottom one), so its underside shows too: the
+// back edges sit lower than the front ones, a little less at the far right
+const DBL = [-23, 14], DBR = [-15, 11], BL2 = add(F.bl, DBL), BR2 = add(F.br, DBR);
+const side = [F.tl, F.bl, [BL2[0] + 1, BL2[1] - 8], add(F.tl)];   // its back-bottom corner is the underside's rounding
+el(svg, 'polygon', { points: pts(side), fill: grad(defs, 'sideg', [0, 160, 0, 1210], [[0, '#e9e9ea'], [0.45, '#d4d4d6'], [1, '#b4b4b7']]) });
+el(svg, 'line', { x1: add(F.tl)[0] + 0.8, y1: add(F.tl)[1], x2: BL2[0] + 1.6, y2: BL2[1] - 9, stroke: '#f8f8f8', 'stroke-width': 2 });
+el(svg, 'line', { x1: F.tl[0] - 1.5, y1: F.tl[1] + 2, x2: F.bl[0] - 1.5, y2: F.bl[1] - 2, stroke: 'rgba(90,90,95,.55)', 'stroke-width': 2 });
+// underside: aluminium turned away from the light, darker toward the back, its front edge catching a thin line of light;
+// rounded where it meets the side at the back-left
+const under = `M ${F.bl} L ${[F.br[0] - 3, F.br[1]]} Q ${[F.br[0] + 0.5, F.br[1] + 0.5]} ${[F.br[0] - 2, F.br[1] + 5]} L ${BR2} L ${[BL2[0] + 14, BL2[1] + 0.9]} Q ${BL2} ${[BL2[0] + 1, BL2[1] - 8]} Z`;
+el(svg, 'path', { d: under, fill: grad(defs, 'underg', [0, 1207, 0, 1222], [[0, '#a9a9ad'], [0.5, '#8e8e92'], [1, '#6f6f74']]) });
+el(svg, 'path', { d: under, fill: grad(defs, 'underh', [140, 0, 1880, 0], [[0, '#fff', 0.16], [0.5, '#fff', 0], [1, '#000', 0.12]]) });
+el(svg, 'line', { x1: F.bl[0] + 6, y1: F.bl[1] + 1.2, x2: F.br[0] - 6, y2: F.br[1] + 1.2, stroke: 'rgba(235,235,238,.75)', 'stroke-width': 1.4 });
+el(svg, 'line', { x1: BL2[0] + 14, y1: BL2[1] + 0.9, x2: BR2[0], y2: BR2[1], stroke: 'rgba(60,60,64,.5)', 'stroke-width': 1.2 });
+// rounded back corners of the side
+el(svg, 'path', { d: `M ${add(F.tl)} Q ${[F.tl[0] - 18, F.tl[1] - 2]} ${[F.tl[0] + 6, F.tl[1] - 1]} L ${F.tl} Z`, fill: '#ececed' });
+
+// front glass: black, slightly rounded corners, a thin aluminium lip along its top, right and bottom
+const R = 8;
+const corner = (p, a, b) => { const u = q => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); return [p[0] + dx / l * R, p[1] + dy / l * R]; }; return [u(a), p, u(b)]; };
+const [a1, c1, b1] = corner(F.tl, F.bl, F.tr), [a2, c2, b2] = corner(F.tr, F.tl, F.br), [a3, c3, b3] = corner(F.br, F.tr, F.bl), [a4, c4, b4] = corner(F.bl, F.br, F.tl);
+const front = `M ${b1} L ${a2} Q ${c2} ${b2} L ${a3} Q ${c3} ${b3} L ${a4} Q ${c4} ${b4} L ${a1} Q ${c1} ${b1} Z`;
+el(svg, 'path', { d: front, fill: 'none', stroke: '#b8b8bb', 'stroke-width': 3 });
+el(svg, 'path', { d: front, fill: '#060606' });
+el(svg, 'path', { d: front, fill: 'none', stroke: 'rgba(255,255,255,.12)', 'stroke-width': 1 });
+
+// screen: 1820×1024 (16:9) onto the screen quad
+function homography(src, dst) {
+  const A = [], b = [];
+  src.forEach(([x, y], i) => { const [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); });
+  const n = 8, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; } }
+  const h = M.map((r, i) => r[n] / r[i]); return [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+}
+const H = homography([[0, 0], [1820, 0], [1820, 1024], [0, 1024]], [S.tl, S.tr, S.br, S.bl]);
+document.getElementById('scr').style.transform =
+  `matrix3d(${H[0][0]},${H[1][0]},0,${H[2][0]},${H[0][1]},${H[1][1]},0,${H[2][1]},0,0,1,0,${H[0][2]},${H[1][2]},0,${H[2][2]}) translate(-6px, -6px)`;
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>

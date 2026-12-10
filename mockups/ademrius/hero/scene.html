@@ -9,7 +9,10 @@
      Screen: plates/landing-raw.png = Figma 2223:102445 ("Langing_patient_2", the patient landing inside the cover).
      People: plates/people.png, their outline traced from the reference by mask.mjs (flat fill, no photo pixels).
      Hand on the mouse: plates/hand.png, cut from the reference photo itself by hand.mjs (photo pixels).
-     Render: node mockups/ademrius/hero/render.mjs -->
+     ?screen=clinic | solo swaps the screen for a website landing (../landings/plates/<screen>@3x.png: the clinic landing and the
+     solo-practice landing rasterized at 3× from their Figma SVGs by landings/raster.mjs, already cut under their top bar),
+     for the clinic vs solo compare pair in Outcomes.
+     Render: node mockups/ademrius/hero/render.mjs [--screen clinic|solo] [--publish] -->
 <style>
   @font-face { font-family: Geist; src: url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,6 +46,7 @@
   .r { display: flex; gap: 22px; } .r i { width: 16px; height: 16px; border: 1.6px solid #8c8c90; border-radius: 4px; display: block; }
   #page { position: absolute; left: 0; right: 0; top: 44px; bottom: 0; overflow: hidden; }
   #page img { display: block; width: 100%; margin-top: -62px; }   /* landing from just above its logo */
+  #page img.site { margin-top: 0; }   /* website landings: 1440 → 1470 wide, their top bar already cut off */
   #glass { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 30%), linear-gradient(180deg, rgba(0,0,0,0) 70%, rgba(0,0,0,.04)); }
   /* keyboard and mouse */
@@ -70,6 +74,10 @@
 <div class="vig"></div>
 <img id="ppl" src="plates/people.png" alt="">
 <img id="hand" src="plates/hand.png" alt="" style="position:absolute;left:0;top:0;width:2000px;height:1500px">
+<script>
+{ const screen = new URLSearchParams(location.search).get('screen');
+  if (screen) { const img = document.querySelector('#page img'); img.className = 'site'; img.src = `../landings/plates/${screen}@3x.png`; } }
+</script>
 
 <script>
 const NS = 'http://www.w3.org/2000/svg';
