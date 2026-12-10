@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- Ademrius case boards in the WFV / Centegix IA-map style (Geist, white pills, dark key pills, soft shadows),
+     on an Ademrius background (warm orange glow top-left, teal bottom-right).
+     board.html?competitors — the competitor analysis (Figma "Competition" slide, Designer’s path 2221:88685), data as on the slide plus Zocdoc (added and confirmed by Dim).
+     board.html?ecosystem   — doctors, solo practice / clinic, patients (Figma "We tested Solution…" slide 2221:88305), arrows as on the slide.
+     Render: node mockups/ademrius/boards/render.mjs -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Geist Mono'; src: url(../../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 2000px; height: 1250px; overflow: hidden; }
+body { font-family: Geist, sans-serif; color: #1c1c1e; -webkit-font-smoothing: antialiased; position: relative;
+  background:
+    radial-gradient(1100px 760px at 2% 0%, rgba(250, 186, 132, .62), transparent 70%),
+    radial-gradient(1000px 720px at 100% 100%, rgba(128, 205, 218, .55), transparent 70%),
+    #f1f0ee; }
+:root { --orange: #f0782c; --orange-soft: #ffe6d4; --teal: #2fa9bd; --teal-soft: #d8f1f4; --line: #b9bdc4; --shadow: 0 1px 2px rgba(28, 28, 30, .05), 0 6px 20px rgba(28, 28, 30, .06); }
+.board { position: absolute; inset: 0; display: none; }
+body.competitors #competitors, body.ecosystem #ecosystem { display: block; }
+.label { font: 500 15px/1 'Geist Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #8a8d93; }
+
+/* ── competitors: a white table card ─────────────────────────────────────── */
+#table { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; border-radius: 32px; box-shadow: var(--shadow), 0 30px 80px rgba(28, 28, 30, .08);
+  padding: 44px 56px 36px; display: grid; grid-template-columns: 370px repeat(8, 160px); }
+#table .cell { height: 84px; display: flex; align-items: center; justify-content: center; border-top: 1px solid #eceef1; position: relative; z-index: 1; }
+#table .feat { justify-content: flex-start; font: 500 22px/1 Geist; color: #2c2c30; gap: 12px; }
+#table .head { height: 96px; border-top: 0; font: 600 20px/1.15 Geist; text-align: center; color: #1c1c1e; }
+#table .head.feat { font: 500 15px/1 'Geist Mono'; letter-spacing: .08em; text-transform: uppercase; color: #8a8d93; }
+#table .head.us span { background: #1c1c1e; color: #fff; padding: 16px 24px; border-radius: 16px; font-size: 21px; }
+#table .gap .feat::after { content: 'only Ademrius'; font: 500 13px/1 Geist; padding: 7px 10px; border-radius: 8px; background: var(--orange-soft); color: #c4561a; }
+#table .gap { display: contents; }
+.yes, .no { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
+.yes { background: #eef0f3; }
+.yes svg { width: 16px; height: 16px; stroke: #1c1c1e; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.us .yes { background: var(--orange); box-shadow: 0 0 0 5px rgba(240, 120, 44, .16); }
+.us .yes svg { stroke: #fff; }
+.no::before { content: ''; width: 14px; height: 2px; border-radius: 1px; background: #cfd2d8; }
+#band { position: absolute; border-radius: 22px; background: #fff6ef; box-shadow: inset 0 0 0 1.5px #ffd9bf; z-index: 0; }
+
+/* ── ecosystem: pills joined by curves ───────────────────────────────────── */
+#ecosystem .col { position: absolute; display: flex; flex-direction: column; gap: 96px; }
+#ecosystem .colhead { position: absolute; transform: translateX(-50%); }
+.pill { display: inline-flex; align-items: center; gap: 14px; background: #fff; border-radius: 18px; padding: 22px 26px; font: 600 24px/1 Geist; white-space: nowrap; box-shadow: var(--shadow); position: relative; z-index: 1; }
+.pill .chip { font: 500 15px/1 Geist; padding: 8px 11px; border-radius: 9px; }
+.pill .dot { width: 14px; height: 14px; border-radius: 50%; }
+.doc .dot { background: var(--teal); } .doc .chip { background: var(--teal-soft); color: #17808f; }
+.pat .dot { background: var(--orange); } .pat .chip { background: var(--orange-soft); color: #c4561a; }
+.hub { background: #1c1c1e; color: #fff; font-size: 28px; padding: 26px 34px; border-radius: 22px; }
+.hub svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#wires { position: absolute; inset: 0; z-index: 0; }
+#rules { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; }
+#rules .rule { display: inline-flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, .7); border-radius: 14px; padding: 16px 20px; font: 500 19px/1 Geist; color: #2c2c30; box-shadow: var(--shadow); white-space: nowrap; }
+#rules .rule b { font: 500 14px/1 'Geist Mono'; color: #8a8d93; }
+</style></head>
+<body>
+
+<section class="board" id="competitors"><div id="table"></div></section>
+
+<section class="board" id="ecosystem">
+  <div class="label colhead" data-for="docs">Doctors</div>
+  <div class="label colhead" data-for="hubs">Where care happens</div>
+  <div class="label colhead" data-for="pats">Patients</div>
+  <div class="col" id="docs" style="right:1270px; align-items:flex-end">
+    <div class="pill doc" data-to="solo clinic"><span class="dot"></span>Doctor<span class="chip">solo + clinic</span></div>
+    <div class="pill doc" data-to="solo"><span class="dot"></span>Doctor<span class="chip">solo practice</span></div>
+    <div class="pill doc" data-to="clinic"><span class="dot"></span>Doctor<span class="chip">clinic staff</span></div>
+  </div>
+  <div id="hubs">
+    <div class="pill hub" id="solo"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M12 12v5M9.5 14.5h5"/></svg>Solo practice</div>
+    <div class="pill hub" id="clinic"><svg viewBox="0 0 24 24"><path d="M4 20V6h16v14"/><path d="M2.5 20h19"/><path d="M12 9v5M9.5 11.5h5"/><path d="M10 20v-3h4v3"/></svg>Clinic</div>
+  </div>
+  <div class="col" id="pats" style="left:1270px; align-items:flex-start">
+    <div class="pill pat" data-to="solo clinic"><span class="dot"></span>Patient<span class="chip">solo + clinic</span></div>
+    <div class="pill pat" data-to="solo clinic"><span class="dot"></span>Patient<span class="chip">solo + clinic</span></div>
+    <div class="pill pat" data-to="clinic"><span class="dot"></span>Patient<span class="chip">clinic only</span></div>
+  </div>
+  <div id="rules">
+    <span class="rule"><b>01</b>Mirror real healthcare flows, only simpler</span>
+    <span class="rule"><b>02</b>Balance features across every actor</span>
+    <span class="rule"><b>03</b>One open, connected space</span>
+  </div>
+  <svg id="wires" width="2000" height="1250"></svg>
+</section>
+
+<script type="module">
+const which = location.search.includes('ecosystem') ? 'ecosystem' : 'competitors';
+document.body.classList.add(which);
+await document.fonts.ready;
+
+if (which === 'competitors') {
+  // the Figma "Competition" slide, row by row (1 = has it); Zocdoc added by Dim (2026-12-10), values confirmed by him
+  const names = ['Ademrius', 'Zocdoc', 'TheraNest', 'SimplePractice', 'Ezdravie', 'Samedi', 'HelloCare', 'Egabinet'];
+  const rows = [
+    ['Scheduling',               1, 1, 1, 1, 1, 1, 1, 1],
+    ['Telemedicine',             1, 1, 1, 1, 0, 1, 1, 0],
+    ['Free patient portal',      1, 1, 0, 1, 1, 1, 1, 0],
+    ['Unlimited appointments',   1, 1, 1, 1, 1, 0, 0, 0],
+    ['Blockchain',               1, 0, 0, 1, 0, 0, 1, 0],
+    ['Mobile app',               1, 1, 1, 1, 0, 0, 1, 1],
+    ['Works across countries',   1, 0, 0, 0, 0, 0, 0, 0],
+    ['Clinic website generator', 1, 0, 0, 0, 0, 0, 0, 0],
+  ];
+  const t = document.getElementById('table');
+  const cell = (cls, html, parent = t) => { const d = document.createElement('div'); d.className = 'cell ' + cls; d.innerHTML = html; parent.appendChild(d); return d; };
+  const tick = '<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.6 11.5 12.5 4.5"/></svg>';
+  cell('head feat', 'Core features');
+  names.forEach((n, i) => cell('head' + (i ? '' : ' us'), i ? n : `<span>${n}</span>`));
+  for (const [f, ...v] of rows) {
+    const only = v[0] && v.slice(1).every(x => !x);
+    const host = only ? Object.assign(document.createElement('div'), { className: 'gap' }) : t;
+    if (only) t.appendChild(host);
+    cell('feat', f, host);
+    v.forEach((x, i) => cell(i ? '' : 'us', `<span class="${x ? 'yes' : 'no'}">${x ? tick : ''}</span>`, host));
+  }
+  // the highlighted Ademrius column
+  const us = [...t.querySelectorAll('.us')], a = us[0], b = us[us.length - 1];
+  const band = document.createElement('div'); band.id = 'band'; t.appendChild(band);
+  Object.assign(band.style, { left: a.offsetLeft + 10 + 'px', width: a.offsetWidth - 20 + 'px', top: a.offsetTop - 2 + 'px', height: b.offsetTop + b.offsetHeight - a.offsetTop + 12 + 'px' });
+} else {
+  const svg = document.getElementById('wires');
+  const box = e => e.getBoundingClientRect();
+  const docs = document.getElementById('docs'), pats = document.getElementById('pats');
+  const TOP = 300; docs.style.top = pats.style.top = TOP + 'px';
+  const rowsY = [...docs.children].map(p => { const r = box(p); return r.top + r.height / 2; });
+  const place = (id, y) => { const h = document.getElementById(id); h.style.position = 'absolute'; h.style.left = 1000 - h.offsetWidth / 2 + 'px'; h.style.top = y - h.offsetHeight / 2 + 'px'; };
+  place('solo', (rowsY[0] + rowsY[1]) / 2); place('clinic', (rowsY[1] + rowsY[2]) / 2);
+  // column labels centred over each column, 80px above the first row
+  for (const h of document.querySelectorAll('.colhead')) {
+    const c = h.dataset.for === 'hubs' ? 1000 : (r => r.left + r.width / 2)(box(document.getElementById(h.dataset.for)));
+    h.style.left = c + 'px'; h.style.top = TOP - 80 + 'px';
+  }
+  const bottom = box(docs).bottom; document.getElementById('rules').style.top = bottom + 140 + 'px';
+  // centre the whole composition vertically
+  const all = [...document.querySelectorAll('.colhead, #rules')].map(box);
+  const t0 = Math.min(...all.map(r => r.top)), b0 = Math.max(...all.map(r => r.bottom)), dy = Math.round((1250 - (b0 - t0)) / 2 - t0);
+  for (const e of document.querySelectorAll('#ecosystem > :not(svg), .hub')) e.style.transform = (e.style.transform || getComputedStyle(e).transform.replace('none', '')) + ` translateY(${dy}px)`;
+  const hub = id => box(document.getElementById(id));
+  const wire = (x1, y1, x2, y2, color) => {
+    const dx = (x2 - x1) * 0.55;
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
+    Object.assign(p.style, { fill: 'none', stroke: color, strokeWidth: 2.5, strokeLinecap: 'round' });
+    svg.appendChild(p);
+  };
+  const dot = (x, y, color, r = 5) => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r); c.style.fill = color; svg.appendChild(c); };
+  const hubEnds = new Set();
+  for (const [sel, side, color] of [['#docs .pill', 'l', '#2fa9bd'], ['#pats .pill', 'r', '#f0782c']]) {
+    for (const p of document.querySelectorAll(sel)) {
+      const r = box(p), y = r.top + r.height / 2, x = side === 'l' ? r.right + 4 : r.left - 4;
+      dot(x, y, color);
+      for (const id of p.dataset.to.split(' ')) {
+        const h = hub(id), hx = side === 'l' ? h.left - 4 : h.right + 4, hy = h.top + h.height / 2;
+        wire(x, y, hx, hy, color); hubEnds.add([hx, hy, color].join());
+      }
+    }
+  }
+  for (const k of hubEnds) { const [x, y, c] = k.split(','); dot(+x, +y, c, 7); }
+}
+window.__done = true;
+</script>
+</body></html>

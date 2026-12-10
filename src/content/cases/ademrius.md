@@ -22,8 +22,10 @@ sections:
     media:
       - { kind: image, src: "/work/ademrius/m5.webp", alt: "Patient side" }
   approach:
-    text: "My part of the research was the patient: why people put off a visit, miss appointments and struggle to book. Each problem became a hypothesis, tested in interviews and focus groups.\n\nWe also ran a large competitor analysis: six platforms compared feature by feature. None worked across countries or built a clinic its own website: that gap became our edge.\n\nThen we mapped clinics, solo doctors and patients into one ecosystem, so every flow mirrored real life, only simpler. The prototype was ready in two months, then tested for three to four weeks with real patients and doctors."
+    text: "My part of the research was the patient: why people put off a visit, miss appointments and struggle to book. Each problem became a hypothesis, tested in interviews and focus groups.\n\nWe also ran a large competitor analysis: seven platforms compared feature by feature. None worked across countries or built a clinic its own website: that gap became our edge.\n\nThen we mapped clinics, solo doctors and patients into one ecosystem, so every flow mirrored real life, only simpler. The prototype was ready in two months, then tested for three to four weeks with real patients and doctors."
     media:
+      - { kind: image, src: "/work/ademrius/competitors.webp", alt: "Competitor analysis", caption: "Seven competitors, eight core features. Nobody worked across countries or built a clinic its own website." }
+      - { kind: image, src: "/work/ademrius/ecosystem.webp", alt: "Ecosystem", caption: "One space for clinics, solo doctors and patients. Every flow mirrors something that already happens offline, only simpler." }
       - { kind: image, src: "/work/ademrius/m2.webp", alt: "Search, booking and medical card access", caption: "An online consultation or a home visit is just another way to see a doctor: one search, a free slot right in the results. The medical card belongs to the patient, so moving between clinics doesn't mean starting over." }
       - { kind: image, src: "/work/ademrius/m3.webp", alt: "Doctor's schedule", caption: "Doctors get the same freedom: one profile and one schedule, solo or across several clinics." }
   outcomes:
