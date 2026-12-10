@@ -39,7 +39,7 @@ sections:
         compare:
           - { src: "/work/ademrius/landing-clinic.webp", alt: "For doctors" }
           - { src: "/work/ademrius/landing-patient.webp", alt: "For patients" }
-      - { kind: image, src: "/work/ademrius/deck.webp", alt: "Investor deck", caption: "The same story for investors: the goals, the market, what COVID changed and what sets Ademrius apart. I designed the whole deck." }
+      - { kind: image, src: "/work/ademrius/deck.webp", alt: "Investor deck", caption: "The same story, told to investors: the goals, the market, what COVID changed and what sets Ademrius apart, in a deck I designed end to end." }
       - { kind: text, text: "Before, seeing a doctor meant a phone call, a waiting room and a paper card that stayed at the clinic. Now a patient finds a doctor, books in the clinic, online or at home, and carries one medical history from clinic to clinic. Clinics and doctors run it all from one place, with patients who have a reason to come back." }
       - { kind: quote, quote: "Working with the team was truly comfortable. In close collaboration, we went through a full-cycle product design process, and thanks to a skilled and productive team, the system prototype was ready for testing and development in just two months.", author: "Volodymyr Strohush · CEO, Ademrius, on working with Dim and Kate" }
 link: { label: "visit Ademrius", url: "https://ademrius.com/" }
