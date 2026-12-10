@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ademrius · cover</title>
+<!-- Ademrius card cover, 1600×1200, from Dim's Figma frame "Patient Landing" (Designer's path 2223:102435):
+     the patient landing ("Find Your Best Doctor") on a tablet over four colour blocks.
+     plates/bg.png = the blocks (2223:102436), plates/tablet.png = the tablet with its shadow (2223:102442, 1509×1194,
+     device at 105,100 → 1288×987). The card shows the centre 10:11 crop (x 255–1345), so the tablet is scaled to
+     1000px wide and centred there; the blocks stay as Dim laid them out and all four colours show in the crop.
+     Render: node mockups/ademrius-cover/render.mjs -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 1200px; overflow: hidden; }
+  body { position: relative; background: url(plates/bg.png) 0 0 / 1600px 1200px no-repeat; }
+  /* scale s = 1000 / 1288; the device centre (105 + 644, 100 + 493.5) lands on (800, 600) */
+  #tablet { position: absolute; --s: calc(1000 / 1288); width: calc(1509px * var(--s));
+            left: calc(800px - 749px * var(--s)); top: calc(600px - 593.5px * var(--s)); }
+</style>
+</head>
+<body>
+<img id="tablet" src="plates/tablet.png" alt="">
+</body>
+</html>
