@@ -1,5 +1,5 @@
 // Centegix "Sites" screen (no frame), same layout as the WFV staffing slide (2000×1500),
-// background in Centegix blue + purple.
+// background shared with the other Centegix visuals.
 // Run from the project root: node mockups/centegix/sites/compose.mjs
 import sharp from 'sharp';
 
@@ -20,32 +20,28 @@ const sw0 = r - l - 1, sh0 = b - t - 1;
 const SW = PW, SH = Math.round(SW * sh0 / sw0);
 const PY = Math.round((H - SH) / 2);
 
-// soft blobs: blue top-left, purple bottom-right, a little lilac in between
+// same background as the rest of the case (concepts.mjs, nav/scene.html):
+// light grey, brand blue drifting in top-left, soft violet bottom-right
 const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs>
-    <radialGradient id="b" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 120) scale(1250 1000)">
-      <stop offset="0" stop-color="#7FA2F5"/><stop offset="1" stop-color="#7FA2F5" stop-opacity="0"/></radialGradient>
-    <radialGradient id="p" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1900 1420) scale(1300 1050)">
-      <stop offset="0" stop-color="#A98BF2" stop-opacity="0.45"/><stop offset="1" stop-color="#A98BF2" stop-opacity="0"/></radialGradient>
-    <radialGradient id="l" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1700 200) scale(900 700)">
-      <stop offset="0" stop-color="#C9C2F0" stop-opacity="0.25"/><stop offset="1" stop-color="#C9C2F0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" cx="0.08" cy="0" r="0.75"><stop offset="0" stop-color="#d3def7"/><stop offset="1" stop-color="#d3def7" stop-opacity="0"/></radialGradient>
+    <radialGradient id="t" cx="1" cy="1" r="0.55"><stop offset="0" stop-color="#e4e2f1"/><stop offset="1" stop-color="#e4e2f1" stop-opacity="0"/></radialGradient>
   </defs>
-  <rect width="100%" height="100%" fill="#E6E8F0"/>
+  <rect width="100%" height="100%" fill="#eceef0"/>
   <rect width="100%" height="100%" fill="url(#b)"/>
-  <rect width="100%" height="100%" fill="url(#l)"/>
-  <rect width="100%" height="100%" fill="url(#p)"/>
+  <rect width="100%" height="100%" fill="url(#t)"/>
 </svg>`);
 
 const panel = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs><filter id="s" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="28"/></filter></defs>
-  <rect x="${PX}" y="${PY + 24}" width="${SW}" height="${SH}" rx="${SR}" fill="#1E2250" opacity="0.10" filter="url(#s)"/>
+  <rect x="${PX}" y="${PY + 24}" width="${SW}" height="${SH}" rx="${SR}" fill="#1c2433" opacity="0.10" filter="url(#s)"/>
 </svg>`);
 
 const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${SW}" height="${SH}"><rect width="${SW}" height="${SH}" rx="${SR}" fill="#fff"/></svg>`);
 const ui = await shot.resize(SW, SH, { kernel: 'lanczos3' }).ensureAlpha()
   .composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
 
-const bgBuf = await sharp(bg).blur(40).png().toBuffer();
+const bgBuf = await sharp(bg).png().toBuffer();
 const out = sharp(bgBuf).composite([
   { input: panel, left: 0, top: 0 },
   { input: ui, left: PX, top: PY },
