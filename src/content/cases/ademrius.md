@@ -29,6 +29,6 @@ sections:
   outcomes:
     text: "Ademrius launched with the patient portal: patients find a doctor, book in the clinic, online or at home, and keep one medical card across clinics, while doctors run a solo practice or work across several clinics from one schedule. The marketing website speaks to its two buyers separately, clinics and solo doctors, each with its own landing.\n\nNext time I'd set a success metric for the patient side before testing, so we'd come out with numbers, not just impressions."
     media:
-      - { kind: quote, quote: "Working with [Dim and Kate] was truly comfortable. In close collaboration, we went through a full-cycle product design process, and thanks to a skilled and productive team, the system prototype was ready for testing and development in just two months.", author: "Volodymyr Strohush · CEO, Ademrius" }
+      - { kind: quote, quote: "Working with the team was truly comfortable. In close collaboration, we went through a full-cycle product design process, and thanks to a skilled and productive team, the system prototype was ready for testing and development in just two months.", author: "Volodymyr Strohush · CEO, Ademrius, on working with Dim and Kate" }
 link: { label: "visit Ademrius", url: "https://ademrius.com/" }
 ---
