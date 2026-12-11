@@ -17,7 +17,7 @@ coverVideo: "/work/centegix/cover.mp4"
 hue: 160
 metrics:
   - { value: "1 month", label: "Customer onboarding", before: "4–5 months" }
-  - { value: "−48%", label: "Support requests", note: "after the MVP release, against the old figures" }
+  - { value: "−48%", label: "Support requests", note: "after the MVP release" }
   - { value: "+51%", label: "Discoverability", note: "usability test across the whole platform" }
 sections:
   input:
@@ -53,7 +53,7 @@ sections:
       - { kind: image, src: "/work/centegix/navigation.webp", alt: "Scalable navigation", caption: "Built to grow with the levels. One top bar and a sidebar that changes with the level: Global for CENTEGIX staff, who set the defaults every new account starts with; Account and Site with a picker to move between them." }
       - { kind: image, src: "/work/centegix/ai-workflow.webp", alt: "AI workflow", caption: "Seven products, four designers. Research, transcripts and decisions sit in one repository the whole team feeds and AI reads, so the screens from a client meeting are in Figma the same day, and components with their docs reach developers through Storybook." }
   outcomes:
-    text: "One structure for all seven products, built on global → account → site. Set something once at the top and every site below inherits it, so the site-by-site work that kept CENTEGIX's teams busy is gone: new customers go live in a month, and support hears from them far less.\n\nThe client's trust grew with the work. CENTEGIX extended the scope with a design system, branding and one more designer on the team."
+    text: "One structure for all seven products, built on global → account → site. Set once at the top, it reaches every site below, and the site-by-site work is gone.\n\nTrust grew with the work: CENTEGIX added a design system, branding and one more designer."
     media:
       - { kind: video, src: "/work/centegix/cascade.mp4", alt: "Set once, at the top", caption: "Set once, at the top. CENTEGIX staff create an asset type in Global admin, it turns up in every account for its admin to switch on, and it is already on every site's map, one click from showing. No one sets sites up one by one. The site-by-site work this case began with is gone." }
       - kind: slides
