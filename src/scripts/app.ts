@@ -86,10 +86,6 @@ function mount(id: PageId, el: HTMLElement, entering: boolean) {
     destroy = initLab(el, entering, () => go(labReturn, true, 'ascend'));
   }
   current = { id, el, destroy };
-  document.body.dataset.page = id;
-  ORDER.forEach((p) => document.body.classList.toggle(`is-${p}`, p === id));
-  updateNav(id, entering);
-  requestAnimationFrame(() => ScrollTrigger.refresh());
 }
 
 // ---------- nav indicator ----------
@@ -277,7 +273,6 @@ async function navigate(href: string, push: boolean, mode?: 'ascend') {
     current = { id: 'work', el: newEl, destroy: unparked.destroy };
     work = unparked.work;
     work.ambient(false);
-    document.body.dataset.page = 'work';
   } else {
     mount(target, newEl, true);
     if (target === 'work') work?.intro(0.35);
@@ -358,7 +353,9 @@ export function boot() {
   const slug = caseSlug(location.pathname);
   const skipIntro = document.documentElement.classList.contains('skip-intro');
   if (id === 'work') lenis.stop();
-  mount(id, el, false);
+  mount(id, el, false); // the build already set body.is-<page>; navigate sets it from then on
+  updateNav(id, false);
+  requestAnimationFrame(() => ScrollTrigger.refresh());
   if (slug) {
     work?.pause(true);
     lenis.stop();

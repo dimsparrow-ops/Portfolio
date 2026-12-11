@@ -24,7 +24,7 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
       try { if (localStorage.getItem('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#161618'); } } catch (e) {}
     </script>
   </head>
-  <body class:list={[`is-${page}`]} data-page={page}>
+  <body class:list={[`is-${page}`]}>
     <div class="loader" aria-hidden="true">
       <div class="loader-inner">
         <div class="loader-mark"></div>

@@ -56,22 +56,34 @@ function wire(article: HTMLElement, scroller: HTMLElement) {
   // crossed the reading line. Top of the case = Input; the very bottom = the last group (it may be too short to ever reach the line).
   const groups = Array.from(article.querySelectorAll<HTMLElement>('.media-group')).filter((g) => g.dataset.section);
   let current = groups[0]?.dataset.section ?? 'input';
+  // the shown groups and their tops in the scroller's content, measured on refresh (open, resize, a late image), so a
+  // scroll frame only compares numbers. The accordion sits in the other column and never moves them
+  let shown: HTMLElement[] = [];
+  let tops: number[] = [];
+  const measureGroups = () => {
+    shown = groups.filter((g) => g.offsetHeight > 0);
+    const base = scroller.getBoundingClientRect().top - scroller.scrollTop;
+    tops = shown.map((g) => g.getBoundingClientRect().top - base);
+  };
   const sync = () => {
-    if (!groups.length || !sideBySide.matches) return;
-    const visible = groups.filter((g) => g.offsetHeight > 0);
-    if (!visible.length) return;
-    const top = scroller.getBoundingClientRect().top;
-    const line = top + scroller.clientHeight * 0.62;
-    let key = visible[0].dataset.section!;
-    if (scroller.scrollTop >= 8) {
-      for (const g of visible) if (g.getBoundingClientRect().top <= line) key = g.dataset.section!;
-      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) key = visible[visible.length - 1].dataset.section!;
+    if (!shown.length || !sideBySide.matches) return;
+    const st = scroller.scrollTop;
+    const line = st + scroller.clientHeight * 0.62;
+    let key = shown[0].dataset.section!;
+    if (st >= 8) {
+      tops.forEach((t, i) => t <= line && (key = shown[i].dataset.section!));
+      if (st + scroller.clientHeight >= scroller.scrollHeight - 4) key = shown[shown.length - 1].dataset.section!;
     }
     if (key === current) return;
     current = key;
     openOnly(key);
   };
-  triggers.push(ScrollTrigger.create({ scroller, start: 0, end: 'max', onUpdate: sync, onRefresh: sync }));
+  const onRefresh = () => {
+    measureGroups();
+    sync();
+  };
+  triggers.push(ScrollTrigger.create({ scroller, start: 0, end: 'max', onUpdate: sync, onRefresh }));
+  measureGroups();
 
   // lazy images change the group heights as they load: re-measure so the open item always matches the zone on screen
   let measure = 0;
