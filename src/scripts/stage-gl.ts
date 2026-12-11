@@ -32,7 +32,7 @@ gl_FragColor=vec4(c*a,a);}`;
 export interface Plate {
   tex: WebGLTexture;
   aspect: number; // cover's natural width / height
-  m: DOMMatrix; // the card's transform, without the back-side mirror
+  m: Float32Array; // the card's transform (column-major), without the back-side mirror
   w: number;
   h: number;
   z: number; // depth of its centre, for back-to-front order
@@ -46,7 +46,7 @@ export interface Plate {
   v: number;
 }
 
-export interface StageGL {
+interface StageGL {
   texture(src: HTMLImageElement | HTMLVideoElement): WebGLTexture | null;
   /** A video cover's texture takes the frame the video shows now (same size as the one it was made from). */
   refresh(tex: WebGLTexture, video: HTMLVideoElement): void;
@@ -153,7 +153,7 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
       plates.sort((a, b) => a.z - b.z); // back to front, for the soft edges and the fades
       for (const pl of plates) {
         gl.bindTexture(gl.TEXTURE_2D, pl.tex);
-        gl.uniformMatrix4fv(u.m, false, pl.m.toFloat32Array());
+        gl.uniformMatrix4fv(u.m, false, pl.m);
         gl.uniform2f(u.box, pl.w, pl.h);
         gl.uniform1f(u.bend, pl.bend);
         gl.uniform1f(u.warpK, pl.warpK);

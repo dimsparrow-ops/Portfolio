@@ -17,8 +17,7 @@ const POSE_KEYS = ['x', 'y', 'z', 'ry', 's', 'w', 'h', 'o', 'curl', 'lean'] as c
 interface Card {
   el: HTMLElement;
   i: number;
-  placeholder: boolean; // filler with no case page (WorkStage.astro)
-  extra: boolean; // spiral-only: a placeholder or a repeat of a real case
+  extra: boolean; // spiral-only: a repeat of a real case (WorkStage.astro)
   from: Pose;
   cur: Pose;
   blend: { v: number };
@@ -61,9 +60,12 @@ const wrap = (v: number, n: number) => v - n * Math.round(v / n);
 // eases v toward `to` by f and lands on it exactly once within 1e-4, so a scene at rest stops changing (and redrawing)
 const approach = (v: number, to: number, f: number) => (Math.abs(to - v) < 1e-4 ? to : v + (to - v) * f);
 // whether `vals` differ from `last`, which then takes them on
-const changed = (last: number[], vals: number[]) => {
-  if (last.length === vals.length && vals.every((v, i) => v === last[i])) return false;
-  last.splice(0, last.length, ...vals);
+const changed = (last: number[], vals: ArrayLike<number>) => {
+  let same = last.length === vals.length;
+  for (let i = 0; same && i < vals.length; i++) same = vals[i] === last[i];
+  if (same) return false;
+  last.length = vals.length;
+  for (let i = 0; i < vals.length; i++) last[i] = vals[i];
   return true;
 };
 
@@ -78,6 +80,7 @@ export function initWork(
   // Save-Data (the still cover shows then), and load only once they first play. A frame is uploaded (and the
   // stage redrawn) only when the video has decoded a new one
   const clips = new Map<string, Clip>();
+  const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
   const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   const clipFor = (src: string): Clip | null => {
     if (!sgl || saveData) return null;
@@ -93,7 +96,7 @@ export function initWork(
     el.src = src;
     stage.append(el);
     const c: Clip = { el, tex: null, fresh: true, want: false, refused: false };
-    if ('requestVideoFrameCallback' in el) {
+    if (rvfc) {
       const onFrame = () => {
         c.fresh = true;
         el.requestVideoFrameCallback(onFrame);
@@ -103,7 +106,6 @@ export function initWork(
     clips.set(src, c);
     return c;
   };
-  const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
   const stopClips = () => clips.forEach((c) => c.el.paused || c.el.pause());
   const onVisibility = () => document.hidden && stopClips();
 
@@ -158,8 +160,7 @@ export function initWork(
   const cards: Card[] = Array.from(world.querySelectorAll<HTMLElement>('.card')).map((el, i) => ({
     el,
     i,
-    placeholder: el.hasAttribute('data-placeholder'),
-    extra: el.hasAttribute('data-placeholder') || el.hasAttribute('data-repeat'),
+    extra: el.hasAttribute('data-repeat'),
     from: { ...zero },
     cur: { ...zero },
     blend: { v: 0 },
@@ -209,7 +210,7 @@ export function initWork(
   }
   let lay = measure();
 
-  // only the spiral shows the filler (repeats or placeholders, see WorkStage.astro); kept per view, with each card's
+  // only the spiral shows the repeats (see WorkStage.astro); kept per view, with each card's
   // place in it, so the render loop never filters or searches the list
   const shownIn = (v: View) => cards.filter((c) => v === 'spiral' || !c.extra);
   let vis = shownIn(view);
@@ -456,27 +457,9 @@ export function initWork(
       // a fully shown card snaps to exactly 1: below 1 it becomes a backdrop root and the chips stop blurring; a faded
       // out one to exactly 0, and then its transform is not even built (the views that hide the filler keep a dozen)
       const op = p.o > 0.995 ? 1 : p.o < 0.002 ? 0 : p.o;
-      let plateM: DOMMatrix | null = null;
-      if (op > 0) {
-        const flipped = Math.abs((((p.ry % 360) + 540) % 360) - 180) > 90; // seen from behind: mirrored to read right
-        // one matrix for both: the CSS card takes it as its transform and the WebGL plate is drawn through it. About the
-        // axis (transform-origin 0 0 at the world point): the stage lean, then out to the card's centre
-        const m = new DOMMatrix()
-          .rotateSelf(-world3d.y * WORLD_TILT.x, 0, 0)
-          .rotateSelf(0, world3d.x * WORLD_TILT.y, 0)
-          .translateSelf(p.x, p.y + fy, p.z)
-          .rotateSelf(0, p.ry, 0)
-          .rotateSelf(0, 0, fz);
-        if (tt.a > 0.002) m.translateSelf(0, 0, -14 * tt.a).rotateSelf(-tt.y * TILT * tt.a, 0, 0).rotateSelf(0, tt.x * TILT * tt.a, 0);
-        m.scaleSelf(p.s * squeeze).skewXSelf(sk);
-        plateM = m.translate(-p.w / 2, -p.h / 2);
-        // the CSS card mirrors on its back so its chips read; the WebGL plate does not (see FRAG)
-        const tf = (flipped ? m.scaleSelf(-1, 1, 1).translateSelf(-p.w / 2, -p.h / 2) : plateM).toString();
-        if (tf !== o.tf) {
-          o.tf = tf;
-          c.el.style.transform = tf;
-          dirty = true;
-        }
+      if (op !== o.o && (op === 0 || op === 1 || Math.abs(op - o.o) > 0.002)) {
+        o.o = op;
+        c.el.style.opacity = String(op);
       }
 
       // the cover goes through WebGL while it is curled or warped under the cursor
@@ -499,35 +482,7 @@ export function initWork(
         const face = c.img?.parentElement;
         if (face) face.style.boxShadow = glOn ? 'none' : '';
       }
-      if (glOn && plateM && p.o > 0.01) {
-        if (c.clip) c.clip.want = true;
-        const sc = p.s * squeeze;
-        const plate: Plate = {
-          tex: tex!,
-          aspect: c.aspect,
-          m: plateM,
-          w: p.w,
-          h: p.h,
-          z: p.z,
-          // the plate bulges further and its middle leads its edges while it moves
-          bend: p.curl * sc * (1 + swell * Math.abs(rub) * t),
-          warpK: (p.lean * 0.1) / unit,
-          // rub is capped: a key press or a fling moves the offset far faster than the reference's wheel ever does
-          swirl: lead * rub * t * p.w * sc * sway,
-          cy: p.y + fy,
-          op: p.o,
-          warp,
-          u: (tt.x + 1) / 2,
-          v: 1 - (tt.y + 1) / 2,
-        };
-        plates.push(plate);
-        // the rest of what it is drawn with (its matrix is in tf)
-        if (changed(o.gl, [plate.bend, plate.warpK, plate.swirl, plate.op, warp, plate.u, plate.v])) dirty = true;
-      } else if (changed(o.gl, [])) dirty = true;
-      if (op !== o.o && (op === 0 || op === 1 || Math.abs(op - o.o) > 0.002)) {
-        o.o = op;
-        c.el.style.opacity = String(op);
-      }
+
       const isVis = idx >= 0;
       const facing = !ringed || (isVis && Math.abs(wrap(place(idx, view) - offset - front, vis.length)) < 1.5);
       const live = isVis && p.o > 0.3 && facing;
@@ -536,6 +491,60 @@ export function initWork(
         c.el.style.pointerEvents = live ? 'auto' : 'none';
         if (!live) hoverOff(c); // a hovered card that turns away drops its hover at once
       }
+
+      if (op > 0) {
+        const flipped = Math.abs((((p.ry % 360) + 540) % 360) - 180) > 90; // seen from behind: mirrored to read right
+        // one matrix for both: the CSS card takes it as its transform and the WebGL plate is drawn through it. About the
+        // axis (transform-origin 0 0 at the world point): the stage lean, then out to the card's centre
+        const m = new DOMMatrix()
+          .rotateSelf(-world3d.y * WORLD_TILT.x, 0, 0)
+          .rotateSelf(0, world3d.x * WORLD_TILT.y, 0)
+          .translateSelf(p.x, p.y + fy, p.z)
+          .rotateSelf(0, p.ry, 0)
+          .rotateSelf(0, 0, fz);
+        if (tt.a > 0.002) m.translateSelf(0, 0, -14 * tt.a).rotateSelf(-tt.y * TILT * tt.a, 0, 0).rotateSelf(0, tt.x * TILT * tt.a, 0);
+        m.scaleSelf(p.s * squeeze).skewXSelf(sk);
+        const plateM = m.translate(-p.w / 2, -p.h / 2);
+        // the CSS card carries only the chips, the focus ring and the hit area: while WebGL draws its cover and it can be
+        // neither hovered nor focused it shows nothing, so its transform is left alone (most of the spiral's cards)
+        if (!glOn || live || focused === c) {
+          // the CSS card mirrors on its back so its chips read; the WebGL plate does not (see FRAG)
+          const tf = (flipped ? m.scaleSelf(-1, 1, 1).translateSelf(-p.w / 2, -p.h / 2) : plateM).toString();
+          if (tf !== o.tf) {
+            o.tf = tf;
+            c.el.style.transform = tf;
+          }
+        }
+        if (glOn && p.o > 0.01) {
+          if (c.clip) c.clip.want = true;
+          const sc = p.s * squeeze;
+          const mf = plateM.toFloat32Array();
+          const plate: Plate = {
+            tex: tex!,
+            aspect: c.aspect,
+            m: mf,
+            w: p.w,
+            h: p.h,
+            z: p.z,
+            // the plate bulges further and its middle leads its edges while it moves
+            bend: p.curl * sc * (1 + swell * Math.abs(rub) * t),
+            warpK: (p.lean * 0.1) / unit,
+            // rub is capped: a key press or a fling moves the offset far faster than the reference's wheel ever does
+            swirl: lead * rub * t * p.w * sc * sway,
+            cy: p.y + fy,
+            op: p.o,
+            warp,
+            u: (tt.x + 1) / 2,
+            v: 1 - (tt.y + 1) / 2,
+          };
+          plates.push(plate);
+          // everything it is drawn with: its matrix and the rest
+          const sig = [plate.bend, plate.warpK, plate.swirl, plate.op, warp, plate.u, plate.v, p.w, p.h];
+          for (let i = 0; i < 16; i++) sig.push(mf[i]);
+          if (changed(o.gl, sig)) dirty = true;
+        } else if (changed(o.gl, [])) dirty = true;
+      } else if (changed(o.gl, [])) dirty = true;
+
       // chips undo the depth scale, so they read at one size on every card (the showcase's front card, at z 0). Only
       // the cards that can be hovered show chips, so only theirs is kept current: each change restyles the chip row
       if (live) {
@@ -653,7 +662,6 @@ export function initWork(
       dragged = false;
       return;
     }
-    if (a.hasAttribute('data-placeholder')) return; // filler has no case page yet
     if (e.metaKey || e.ctrlKey) {
       window.open((a as HTMLAnchorElement).href, '_blank');
       return;
@@ -683,7 +691,7 @@ export function initWork(
   };
   // x, y: where it shows up, if it shows up from nothing
   const labelOn = (c: Card, x: number, y: number) => {
-    if (!label || !labelEl || c.placeholder) return;
+    if (!label || !labelEl) return;
     if (labelEl.dataset.case !== c.el.dataset.case || !label.on) tagType!.write(c.el.dataset.task ?? '');
     labelEl.dataset.case = c.el.dataset.case;
     if (label.gone) label.follow(x, y, true);

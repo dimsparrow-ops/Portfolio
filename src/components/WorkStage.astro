@@ -4,22 +4,12 @@ import Ph from './Ph.astro';
 interface Props { cases: CollectionEntry<'cases'>[]; }
 const { cases } = Astro.props;
 
-// Spiral filler: the spiral needs a ring of sixteen plates (see work.ts), or its seam shows on screen. FILL 'repeat'
-// runs the real cases round again (the reference does the same with its ten), 'placeholder' puts placeholder projects
-// between them, 'none' shows only the real cases. Only the spiral shows the filler.
+// Spiral filler: the spiral needs a ring of sixteen plates (see work.ts), or its seam shows on screen, so the real
+// cases run round again (the reference does the same with its ten). Only the spiral shows the repeats.
 const RING = 16;
-const FILL = 'repeat' as 'none' | 'repeat' | 'placeholder';
-type Slot = { kind: 'case'; c: CollectionEntry<'cases'>; repeat: boolean } | { kind: 'placeholder'; n: number };
-const realAt = new Map(cases.map((c, i) => [Math.round((i * RING) / cases.length), c]));
-let ph = 0;
-const slots: Slot[] = cases.length >= RING || FILL === 'none'
-  ? cases.map((c) => ({ kind: 'case', c, repeat: false }))
-  : FILL === 'repeat'
-    ? Array.from({ length: RING }, (_, k) => ({ kind: 'case', c: cases[k % cases.length], repeat: k >= cases.length }))
-    : Array.from({ length: RING }, (_, k) => {
-        const c = realAt.get(k);
-        return c ? { kind: 'case', c, repeat: false } : { kind: 'placeholder', n: ++ph };
-      });
+const slots = cases.length
+  ? Array.from({ length: Math.max(RING, cases.length) }, (_, k) => ({ c: cases[k % cases.length], repeat: k >= cases.length }))
+  : [];
 
 const platformLabel = { desktop: 'Web', mobile: 'Mobile', 'web-mobile': 'Web · Mobile' } as Record<string, string>;
 // chips sit in one row and a chip that does not fit drops out of sight, so a long `product` can be shortened with `chip`
@@ -30,7 +20,7 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
   <h1 class="sr-only">Selected work</h1>
   <div class="stage is-spiral" data-stage>
     <div class="stage-world" data-world>
-      {slots.map((s) => s.kind === 'case' ? (
+      {slots.map((s) => (
         <a
           class="card"
           href={`/work/${s.c.id}/`}
@@ -51,15 +41,6 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
             {chipsOf(s.c.data).map((t, i) => <span class="chip" style={`--i:${i}`}>{t}</span>)}
           </span>
         </a>
-      ) : (
-        <span class="card" data-placeholder data-task="Placeholder project. Case details are on their way." aria-hidden="true">
-          <span class="card-face">
-            <img src={`/work/placeholders/p${s.n}.svg`} alt="" loading="eager" decoding="async" />
-          </span>
-          <span class="card-chips" aria-hidden="true">
-            {['Placeholder', 'Web', '2026'].map((t, i) => <span class="chip" style={`--i:${i}`}>{t}</span>)}
-          </span>
-        </span>
       ))}
     </div>
   </div>
