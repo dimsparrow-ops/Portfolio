@@ -33,6 +33,8 @@
   --glass-light: rgba(255, 255, 255, 0.5); /* hover label, Services description */
   --theme-thumb: #e8e8e8;
   --theme-off: #b4b4b8;
+  --think-bg: #e9eef9;                /* Services "think" pill */
+  --think-ink: #3b66c9;
 
   /* type */
   --font: 'Geist Variable', system-ui, sans-serif;
@@ -109,6 +111,8 @@
   --glass-light: rgba(28, 28, 30, 0.6);
   --theme-thumb: #3a3a3d;
   --theme-off: #6e6e72;
+  --think-bg: rgba(77, 130, 255, 0.16);
+  --think-ink: #8fb0ff;
   --shadow-s: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 /* while the theme switches, colours ease over instead of snapping */
@@ -289,7 +293,7 @@ body:not(.is-work) .ctrl { opacity: 0; transform: translateY(var(--s-4)); pointe
   }
   .nav a { padding: 0 var(--s-1); flex: 1 1 auto; justify-content: center; }
   .ctrl { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); gap: var(--s-3); }
-  .ctrl--view { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); } /* four views no longer fit beside the filter on a phone: they stack */
+  .ctrl--view { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); } /* the views no longer fit beside the filter on a phone: they stack */
   .nav a.sayhi-btn { padding: 0 var(--s-3); margin-left: var(--s-1); flex: none; gap: var(--s-1); }
   .logo { top: var(--s-4); }
 }
@@ -351,9 +355,9 @@ html.is-loaded .loader { display: none; }
 .stage-world {
   position: absolute; left: 50%; top: 46%;
   perspective: 1500px; perspective-origin: 0 0;
-  transition: top 0.75s var(--ease-inout), perspective 0.75s var(--ease-inout); /* the spiral moves its axis lower (work.ts spiralAxis) */
+  transition: top 0.75s var(--ease-inout), perspective 0.75s var(--ease-inout); /* the spiral moves its axis lower (work.ts measure: axis) */
 }
-.stage.is-spiral .stage-world { perspective: 158.6vh; } /* the reference's camera: 8 units out at fov 35° (work.ts spiralUnit) */
+.stage.is-spiral .stage-world { perspective: 158.6vh; } /* the reference's camera: 8 units out at fov 35° (work.ts measure) */
 @media (max-width: 899px) { .stage.is-spiral .stage-world { perspective: 120.7vh; } } /* fov 45° under 900px wide */
 .card {
   position: absolute; left: 0; top: 0;
@@ -398,7 +402,7 @@ html.is-loaded .loader { display: none; }
   display: flex; align-items: center; gap: var(--s-4); min-height: 80px;
   padding: var(--s-2) var(--s-6) var(--s-2) var(--s-2); border-radius: var(--r-pill);
 }
-.spiral-tag-text { flex: 1; min-width: 0; overflow: hidden; font-size: 16px; line-height: var(--lh-body); text-wrap: pretty; }
+.spiral-tag-text { flex: 1; min-width: 0; overflow: hidden; font-size: var(--fs-s); line-height: var(--lh-body); text-wrap: pretty; }
 /* the white arrow disc (once the case cursor) */
 .spiral-tag-go {
   flex: none; display: grid; place-items: center;
@@ -531,7 +535,7 @@ html.is-loaded .loader { display: none; }
 }
 /* touch: no hover to reveal it, so the note sits under the image */
 @media not ((hover: hover) and (pointer: fine)) {
-  .fig-note { position: static; opacity: 1; transform: none; padding: var(--s-2) var(--s-1) var(--s-3); }
+  .fig-note { position: static; opacity: 1; transform: none; }
   /* the figure now ends under the note: the chip and the slides bar keep to the image's bottom edge */
   .case-fig.has-note::after, .case-fig.has-note .slides-bar { bottom: calc(var(--note-h, 0px) + var(--s-4)); }
 }
@@ -592,7 +596,7 @@ html.is-loaded .loader { display: none; }
   -webkit-backdrop-filter: var(--glass);
   opacity: 0; transform: scale(0.6);
 }
-.svc-desc { margin: 0; padding: var(--s-4) var(--s-5) var(--s-4); border-radius: 24px; display: grid; gap: var(--s-3); text-align: left; }
+.svc-desc { margin: 0; padding: var(--s-4) var(--s-5); border-radius: 24px; display: grid; gap: var(--s-3); text-align: left; }
 /* rainbow edge: a conic gradient spins behind a masked 2px ring, a blurred copy gives the glow */
 @property --svc-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .svc-desc::before, .svc-desc::after, .spiral-tag::before, .spiral-tag::after {
@@ -606,7 +610,7 @@ html.is-loaded .loader { display: none; }
 /* the spin repaints the edge and its blurred glow on the main thread every frame: it only runs while the box is shown */
 :is(.svc-desc, .spiral-tag):not(.is-on)::before, :is(.svc-desc, .spiral-tag):not(.is-on)::after,
 :is(.svc-desc, .spiral-tag):not(.is-on) .svc-caret::after { animation-play-state: paused; }
-.svc-desc-text { margin: 0; overflow: hidden; font-size: 16px; line-height: var(--lh-body); text-wrap: pretty; }
+.svc-desc-text { margin: 0; overflow: hidden; font-size: var(--fs-s); line-height: var(--lh-body); text-wrap: pretty; }
 .svc-caret { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: text-bottom; }
 .svc-caret::after {
   content: ''; position: absolute; left: 1px; top: 2px; width: 2px; height: calc(100% - 4px); background: var(--key);
@@ -619,24 +623,24 @@ html.is-loaded .loader { display: none; }
 .svc-ai svg { width: 16px; height: 16px; }
 .svc-think {
   display: inline-flex; align-items: center; gap: var(--s-1); height: 32px; padding: 0 var(--s-3);
-  border-radius: var(--r-pill); background: #e9eef9; color: #3b66c9; font-size: 12px;
+  border-radius: var(--r-pill); background: var(--think-bg); color: var(--think-ink); font-size: var(--fs-xs);
 }
 .svc-send {
   display: inline-flex; align-items: center; gap: var(--s-2); height: 36px; padding: 0 var(--s-4) 0 var(--s-5);
-  border-radius: var(--r-pill); background: var(--key); color: var(--on-dark); font-size: 16px; white-space: nowrap;
+  border-radius: var(--r-pill); background: var(--key); color: var(--on-dark); font-size: var(--fs-s); white-space: nowrap;
 }
 
 /* phones: no hover box, and no room kept for the hover shift, so every service fits on one line */
 @media (max-width: 767px) { .svc-desc { display: none; } .svc-item { padding-inline: 0; } }
 
 /* ---------- about (laurent.fyi + joshpuckett.me) ---------- */
-.about { --about-sub: #6b6b70; --about-body: #3c3c40; position: relative; } /* local greys: AA on white, darker than --ink-2/-body */
-:root[data-theme='dark'] .about { --about-sub: #9a9aa0; --about-body: #c8c8cc; }
+.about { --about-sub: #6b6b70; --about-body: #3c3c40; --about-dim: #959595; position: relative; } /* local greys: AA on white, darker than --ink-2/-body */
+:root[data-theme='dark'] .about { --about-sub: #9a9aa0; --about-body: #c8c8cc; --about-dim: #707074; }
 .about-content { position: relative; z-index: 2; background: var(--bg); padding: 200px var(--gutter) var(--s-40); border-radius: 0 0 var(--r-l) var(--r-l); box-shadow: var(--shadow-l); } /* 200 = clear of the logo */
 .about-col { max-width: 800px; margin: 0 auto; display: grid; gap: var(--s-16); }
 /* two-tone intro: the name drops to grey */
 .intro { margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); text-wrap: pretty; } /* 40 = intro size, off the type scale on purpose */
-.intro .dim { color: #959595; } /* 3:1 on white = AA minimum for large text */
+.intro .dim { color: var(--about-dim); } /* ≈3:1 on white and on the dark --bg = AA minimum for large text */
 /* word masks for the reveal; the padding keeps descenders unclipped */
 [data-words] .w, .now .w, .tl-item .w, .svc-item .w, .case .w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: 4px; margin-bottom: -4px; }
 [data-words] .wi, .now .wi, .tl-item .wi, .svc-item .wi, .case .wi { display: inline-block; }
@@ -730,7 +734,7 @@ html:has(> body.is-lab) { overscroll-behavior-y: none; } /* its pull up to go ba
 .masonry { columns: 4 260px; column-gap: var(--s-4); }
 .lab-item { break-inside: avoid; margin: 0 0 var(--s-4); border-radius: var(--r-m); overflow: hidden; position: relative; }
 .lab-item .ph { width: 100%; }
-.lab-chip { position: absolute; left: var(--s-3); top: var(--s-3); z-index: 1; padding: var(--s-1) var(--s-2); border-radius: var(--r-pill); background: var(--scrim); color: var(--on-dark); font-size: var(--fs-xs); line-height: var(--lh-ui); --chip-glass: blur(8px); backdrop-filter: var(--chip-glass); -webkit-backdrop-filter: var(--chip-glass); }
+.lab-chip { position: absolute; left: var(--s-3); top: var(--s-3); z-index: 1; padding: var(--s-1) var(--s-2); border-radius: var(--r-pill); background: var(--scrim); color: var(--on-dark); font-size: var(--fs-xs); line-height: var(--lh-ui); --glass: blur(8px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); }
 
 /* touch: 44px-ish hit areas for the small text controls */
 @media (pointer: coarse) {
