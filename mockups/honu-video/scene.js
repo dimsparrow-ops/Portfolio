@@ -2,7 +2,9 @@
 // Positions come from atlas.json (screen coordinates of the 1440×1024 design). Timings are in T below.
 import { gsap } from '../../node_modules/gsap/index.js';
 
-const SIZE = [2000, 1250], FPS = 60, SCALE = 1.1;
+// ?cover: just the 1440×1024 screen, no backdrop, a soft touch dot for the cursor (the cover's tablet, mockups/honu-cover/pool)
+const COVER = new URLSearchParams(location.search).has('cover');
+const SIZE = COVER ? [1440, 1024] : [2000, 1250], FPS = 60, SCALE = COVER ? 1 : 1.1;
 const RECORD = new URLSearchParams(location.search).has('record');
 const { manifest, nums } = await (await fetch('atlas.json')).json();
 const M = Object.fromEntries(manifest.map(m => [m.name, m]));
@@ -82,6 +84,8 @@ const fmt = (v, d, comma) => { let s = v.toFixed(d); if (comma) s = s.replace(/\
 // cursor (stage space)
 const cursor = $('div', 'cursor', stage);
 cursor.innerHTML = `<div class="ring"></div><svg width="46" height="46" viewBox="0 0 30 30"><path d="M6 3.5 L6 24 L11.2 19.2 L14.8 27 L18.6 25.3 L15 17.6 L22 17.4 Z" fill="#1c1c1e" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+
+if (COVER) { document.body.classList.add('cover'); cursor.innerHTML = '<div class="ring"></div>'; }
 
 // ── state ──
 const st = { tog: 0, card: 0, sweep: 0, hover: 0, cur: { x: 1180, y: 860, o: 0, press: 0, ring: 0 } };

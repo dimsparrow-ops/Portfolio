@@ -31,6 +31,8 @@
   .cursor svg { position: absolute; left: 0; top: 0; }
   .cursor .ring { position: absolute; left: 9px; top: 5px; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
     border: 2px solid #3f7ff3; transform: scale(calc(.3 + var(--ring) * .9)); opacity: calc((1 - var(--ring)) * min(1, var(--ring) * 8)); }
+  .cover .blob, .cover #glass { display: none; } .cover #screen { border-radius: 0; box-shadow: none; }
+  .cover .cursor .ring { border: 0; background: rgba(28,28,30,.22); }
   #bar { display: none; }
   .preview #bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 56px; align-items: center; gap: 16px;
     padding: 0 16px; background: #111; color: #ddd; font: 13px/1 ui-monospace, monospace; }

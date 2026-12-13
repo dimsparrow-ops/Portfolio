@@ -12,6 +12,7 @@ role: "Senior product designer"
 mine: "Research and design end to end, from the first interviews to the UI that shipped sprint by sprint."
 summary: "An advisor for Shopify and WooCommerce stores: it spots problems and opportunities and turns them into a plan."
 cover: "/work/honu-ai/cover.webp"
+coverVideo: "/work/honu-ai/cover.mp4"
 hue: 175
 metrics:
   - { value: "$3.2M", label: "Raised by Honu to date", note: "Tracxn · pre-seed raised on this product" }
@@ -26,11 +27,11 @@ sections:
     media:
       - { kind: image, src: "/work/honu-ai/onboarding.webp", alt: "Onboarding", caption: "Onboarding is one connection. The owner picks a business type and connects the store; the only questions left are the ones data can't answer: how confident they feel in finance, marketing and operations, and who the team is missing." }
       - { kind: video, src: "/work/honu-ai/diagnosis.mp4", alt: "Business diagnosis", caption: "Then Honu reads the business: the store, accounting, marketing and team tools, mapped to the business model, finances and customer journey. Advice comes only after that." }
-      - { kind: video, src: "/work/honu-ai/cockpit.mp4", alt: "Overview and KPIs view", caption: "The result is the cockpit: two views of one business, the overview for a quick read and the wheel to open any KPI." }
   outcomes:
     text: "A working product: diagnosis, a cockpit, a month-by-month plan to the goal, and financing options. The founders used it as the demo to raise pre-seed from Chalfen Ventures and business angels."
     media:
-      - { kind: image, src: "/work/honu-ai/plan.webp", alt: "Plan to the goal", caption: "From the cockpit to a plan. The owner sets a goal and Honu breaks it into months: each month a short list of actions tied to KPIs, each KPI showing where it started and where it is now." }
+      - { kind: image, src: "/work/honu-ai/plan.webp", alt: "Plan to the goal", caption: "From the diagnosis to a plan. The owner sets a goal and Honu breaks it into months: each month a short list of actions tied to KPIs, each KPI showing where it started and where it is now." }
+      - { kind: video, src: "/work/honu-ai/cockpit.mp4", alt: "Overview and KPIs view", caption: "The cockpit keeps it all in sight: two views of one business, the overview for a quick read and the wheel to open any KPI." }
       - { kind: image, src: "/work/honu-ai/financing.webp", alt: "Financing options", caption: "Financing stops being guesswork. Honu shows the offers the business qualifies for today and the ones it unlocks as the plan moves, and simulates any of them on the revenue forecast before the owner applies." }
       - { kind: text, text: "Owners used to grow by trial and error, paying for every guess. Honu turned their own data into a next step, a plan and a way to fund it, and gave the founders a working product to raise pre-seed on." }
 link: { label: "visit Honu", url: "https://www.linkedin.com/company/honu-ai/about/" }
