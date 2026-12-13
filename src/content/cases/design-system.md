@@ -24,7 +24,7 @@ sections:
     media:
       - kind: compare
         alt: "One system"
-        caption: "Where it ended up: the new Home, light and dark from the same components. Drag the line."
+        caption: "Where it ended up: the new Home, light and dark from the same components."
         compare:
           - { src: "/work/design-system/hero-light.webp", alt: "Light" }
           - { src: "/work/design-system/hero-dark.webp", alt: "Dark" }
