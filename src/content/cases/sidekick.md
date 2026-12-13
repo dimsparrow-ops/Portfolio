@@ -13,6 +13,7 @@ role: "Product designer"
 mine: "Every screen, from the first chat to admin tools and the blog: I was the only designer on the product."
 summary: "Sidekick: Deloitte's internal GenAI assistant, designed from zero as the safe alternative to public chatbots."
 cover: "/work/sidekick/cover.webp"
+coverVideo: "/work/sidekick/cover.mp4"
 hue: 265
 sections:
   input:
