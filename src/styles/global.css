@@ -198,8 +198,10 @@ img, video { display: block; max-width: 100%; }
 .theme-switch {
   position: fixed; z-index: 55; top: calc(var(--s-6) - 4px); right: var(--gutter); /* centred on the logo's row */
   width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-  color: var(--theme-off); transition: color 0.3s var(--ease-ui);
+  color: var(--theme-off); transition: color 0.3s var(--ease-ui), opacity 0.3s var(--ease-ui), visibility 0.3s;
 }
+/* SUMMON ME is always dark: no theme to switch there (about.ts sets html.is-summon while it is uncovered) */
+html.is-summon .theme-switch { opacity: 0; visibility: hidden; pointer-events: none; }
 .theme-switch::before {
   content: ''; position: absolute; inset: var(--s-1); border-radius: 50%; background: var(--theme-thumb);
   opacity: 0; transform: scale(0.6);
@@ -648,9 +650,7 @@ html.is-loaded .loader { display: none; }
 .timeline { list-style: none; width: 100%; max-width: 560px; margin: 0 auto; padding: 0; display: grid; gap: var(--s-16); }
 .tl-item { display: grid; gap: var(--s-3); }
 .tl-when { font: 400 var(--fs-xs)/16px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--about-sub); }
-.tl-head { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--s-3); }
-.tl-company { font-size: var(--fs-m); line-height: 28px; font-weight: 500; letter-spacing: var(--ls-text); color: var(--ink); }
-.tl-role { font-size: var(--fs-s); line-height: 28px; color: var(--about-sub); }
+.tl-title { margin: 0; font-size: var(--fs-m); line-height: 28px; font-weight: 500; letter-spacing: var(--ls-text); color: var(--ink); }
 /* "Listening to" record deck (chrisandrews.xyz): hover slides the sleeve back, click pulls the record out, it spins faster each step */
 .now:not([data-ready]) { visibility: hidden; } /* the record is picked in initDeck, before the reveal */
 .now { display: grid; grid-template-columns: 160px minmax(0, 1fr); position: relative; padding-top: var(--s-8); transition: opacity 0.45s var(--ease-ui); }
@@ -687,7 +687,7 @@ html.is-loaded .loader { display: none; }
 }
 /* AI section murmuration (initFlock): while the letters fly, a fixed canvas draws them and the DOM text goes clear */
 .flock { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
-.tl-item.is-flock :is(.tl-when, p) { color: transparent; }
+.tl-item.is-flock :is(.tl-title, .tl-when, p) { color: transparent; }
 
 .tl-item p { margin: 0; color: var(--about-body); text-wrap: pretty; }
 
@@ -702,7 +702,10 @@ html.is-loaded .loader { display: none; }
 }
 .hi::before { --grid-line: rgba(255, 255, 255, 0.06); } /* the Work/Services grid (.page--work::before), white on the dark space */
 .hi-links { position: relative; z-index: 2; display: flex; justify-content: center; gap: var(--s-6); color: var(--on-dark-2); }
-.hi-links a { font: 14px/var(--lh-ui) var(--font-mono); letter-spacing: 0; text-transform: lowercase; transition: color var(--dur-micro) var(--ease-ui); }
+.hi-links a { display: inline-flex; align-items: center; gap: var(--s-2); font: 14px/var(--lh-ui) var(--font-mono); letter-spacing: 0; text-transform: lowercase; transition: color var(--dur-micro) var(--ease-ui); }
+.hi-links svg { width: 16px; height: 16px; flex: none; }
+.hi-links a.is-copied { color: var(--on-dark); }
+.hi-links a.is-copied svg { display: none; }
 .hi-links a:hover { color: var(--on-dark); }
 .hi-word {
   display: flex; justify-content: center; align-items: flex-end;
@@ -732,6 +735,8 @@ html:has(> body.is-lab) { overscroll-behavior-y: none; } /* its pull up to go ba
 .lab-head h1 { margin: 0; font-size: var(--fs-xl); font-weight: 500; letter-spacing: var(--ls-display); line-height: var(--lh-display); }
 .lab-head p { margin: 0; color: var(--on-dark-2); max-width: 34ch; }
 .masonry { columns: 4 260px; column-gap: var(--s-4); }
+/* empty Lab: one quiet block until the first item goes in */
+.lab-wip { display: grid; place-items: center; min-height: 50vh; border: 1px dashed var(--on-dark-2); border-radius: var(--r-m); color: var(--on-dark-2); }
 .lab-item { break-inside: avoid; margin: 0 0 var(--s-4); border-radius: var(--r-m); overflow: hidden; position: relative; }
 .lab-item .ph { width: 100%; }
 .lab-chip { position: absolute; left: var(--s-3); top: var(--s-3); z-index: 1; padding: var(--s-1) var(--s-2); border-radius: var(--r-pill); background: var(--scrim); color: var(--on-dark); font-size: var(--fs-xs); line-height: var(--lh-ui); --glass: blur(8px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); }

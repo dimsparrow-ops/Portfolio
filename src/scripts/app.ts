@@ -5,6 +5,7 @@ import { openCase, closeCase, caseIsOpen } from './case';
 import { initServices } from './services';
 import { initAbout } from './about';
 import { initLab } from './lab';
+import { initCopyEmail } from './email';
 
 /**
  * Router: keeps the shell (logo, Say hi, nav, controls) and swaps <main class="page">.
@@ -341,6 +342,7 @@ function runLoader(): Promise<void> {
 
 // ---------- boot ----------
 export function boot() {
+  initCopyEmail();
   lenis = new Lenis({ lerp: 0.1, smoothWheel: !reduced });
   onReducedChange((r) => (lenis.options.smoothWheel = !r));
   gsap.ticker.add((t) => lenis.raf(t * 1000));

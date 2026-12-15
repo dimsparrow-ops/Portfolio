@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, intro, nowPlaying, records, timeline, socials } from '../data/site';
+import { site, intro, nowPlaying, records, timeline } from '../data/site';
 ---
 <Base page="about" title="About">
   <main class="page page--about about" data-page="about">
@@ -29,13 +29,8 @@ import { site, intro, nowPlaying, records, timeline, socials } from '../data/sit
         <ol class="timeline">
           {timeline.map((t) => (
             <li class="tl-item" data-ai={t.ai ? "" : undefined}>
-              <span class="tl-when">{t.ai ? t.label : t.years}</span>
-              {t.company && (
-                <div class="tl-head">
-                  <span class="tl-company">{t.company}</span>
-                  <span class="tl-role">{t.role}</span>
-                </div>
-              )}
+              <h2 class="tl-title">{t.title}</h2>
+              <span class="tl-when">{t.ai ? t.label : `${t.company} · ${t.years} · ${t.role}`}</span>
               <p>{t.text}</p>
             </li>
           ))}
@@ -48,7 +43,7 @@ import { site, intro, nowPlaying, records, timeline, socials } from '../data/sit
         <span>S</span><span>U</span><span>M</span><span>M</span><span>O</span><span>N</span><span class="sp"></span><span>M</span><span>E</span>
       </div>
       <div class="hi-links mono">
-        <a href={`mailto:${site.email}`}>Email</a>{socials.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+        <a href={`mailto:${site.email}`} data-copy-email title="Copy email"><span data-copy-label>{site.email}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></a>
       </div>
     </section>
   </main>

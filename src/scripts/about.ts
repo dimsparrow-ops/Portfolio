@@ -127,7 +127,7 @@ function initReveals(root: HTMLElement, burst: () => void): Destroy {
   }
   // the timeline entries rise as they scroll in (long paragraphs get a tighter stagger so they never drag)
   root.querySelectorAll<HTMLElement>('.tl-item').forEach((li) => {
-    const t = riseOnScroll(Array.from(li.querySelectorAll<HTMLElement>('.tl-when, .tl-company, .tl-role, p')), li);
+    const t = riseOnScroll(Array.from(li.querySelectorAll<HTMLElement>('.tl-title, .tl-when, p')), li);
     if (t) triggers.push(t);
   });
   return () => {
@@ -136,17 +136,19 @@ function initReveals(root: HTMLElement, burst: () => void): Destroy {
   };
 }
 
-/** Only while SUMMON ME is uncovered, the nav's Say hi key becomes "email me" (mailto). */
+/** Only while SUMMON ME is uncovered, the nav's Say hi key becomes "email me" (mailto: opens the mail app, never copies)
+ *  and the theme switch hides (`html.is-summon`: SUMMON ME is dark in both themes). */
 function initSayHiKey(root: HTMLElement): Destroy {
   const key = document.querySelector<HTMLAnchorElement>('.nav .sayhi-btn');
   const label = key?.querySelector<HTMLElement>('.sayhi-label');
   const mail = root.querySelector<HTMLAnchorElement>('.hi-links a[href^="mailto:"]')?.href;
   const content = root.querySelector<HTMLElement>('.about-content');
   if (!key || !label || !mail || !content) return () => {};
-  const SAY_HI = 'Say hi';
+  const SAY_HI = 'Say hello';
   // where the key goes; its label is swapped separately
   const point = (email: boolean) => {
     key.dataset.mode = email ? 'email' : 'hi';
+    document.documentElement.classList.toggle('is-summon', email);
     if (email) {
       key.href = mail;
       key.removeAttribute('data-route');
@@ -154,7 +156,7 @@ function initSayHiKey(root: HTMLElement): Destroy {
     } else {
       key.setAttribute('href', '/about/#say-hi');
       key.setAttribute('data-route', '');
-      key.title = 'Say hi (Enter)';
+      key.title = 'Say hello (Enter)';
     }
   };
   const setKey = (email: boolean) => {
@@ -179,7 +181,7 @@ function initSayHiKey(root: HTMLElement): Destroy {
   onScroll();
   return () => {
     window.removeEventListener('scroll', onScroll);
-    // leaving About mid-swap or while it reads "email me": Say hi, whole, at once
+    // leaving About mid-swap or while it reads "email me": Say hello, whole, at once
     gsap.killTweensOf(label);
     if (key.dataset.mode === 'email') point(false);
     label.textContent = SAY_HI;

@@ -15,6 +15,9 @@ import { labItems } from '../data/site';
         <h1>Design Lab</h1>
         <p>Things that didn’t fit upstairs. Pull up to go back.</p>
       </header>
+      {labItems.length === 0 ? (
+        <div class="lab-wip" data-lab-item><span class="mono">WIP</span></div>
+      ) : (
       <div class="masonry">
         {labItems.map((it) => (
           <figure class="lab-item" data-lab-item>
@@ -23,6 +26,7 @@ import { labItems } from '../data/site';
           </figure>
         ))}
       </div>
+      )}
     </section>
   </main>
 </Base>

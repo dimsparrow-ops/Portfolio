@@ -65,9 +65,7 @@ export const timeline: { ai?: boolean; title: string; label?: string; company?: 
   { title: 'First design job', company: 'Thinkmobiles', years: '2016 — 2017', role: 'UX Designer', text: 'Political science didn’t lead anywhere, and the factory led somewhere I didn’t want to stay. A design course did the trick: Thinkmobiles hired me straight after. First year: layouts, flows, prototypes, and watching how senior designers made their calls.' },
 ];
 
-export const labItems = Array.from({ length: 14 }, (_, i) => ({
-  title: `Experiment ${String(i + 1).padStart(2, '0')}`,
-  h: [1.25, 0.8, 1, 1.4, 0.75, 1.1, 0.9, 1.3, 0.85, 1, 1.2, 0.7, 1.15, 0.95][i],
-  hue: (i * 47 + 200) % 360,
-  demo: i % 3 === 0,
-}));
+/** Design Lab items. h = placeholder height ratio for the masonry. */
+/** Design Lab items. Empty for now: the Lab shows a WIP block until the first real item goes in.
+ *  h = height / width of its tile, hue = placeholder colour, demo = a "Demo" chip on it. */
+export const labItems: { title: string; h: number; hue: number; demo?: boolean }[] = [];

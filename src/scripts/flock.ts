@@ -39,7 +39,7 @@ export function initFlock(root: HTMLElement): Destroy {
     gs = [];
     const ir = item.getBoundingClientRect();
     const range = document.createRange();
-    item.querySelectorAll<HTMLElement>('.tl-when, p').forEach((el) => {
+    item.querySelectorAll<HTMLElement>('.tl-title, .tl-when, p').forEach((el) => {
       const cs = getComputedStyle(el);
       const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       ctx.font = font;
