@@ -13,6 +13,7 @@ role: "Product designer"
 mine: "I took features from the requirements document to sign-off on the build, inside a process set up by the bank's design lead."
 summary: "ila Bank: new features for Bahrain's first digital bank, designed inside the bank's own process, from business brief to release."
 cover: "/work/ila-bank/cover.webp"
+glow: true
 hue: 30
 metrics:
   - { value: "#1", label: "Bank app in Bahrain", note: "iOS and Android" }

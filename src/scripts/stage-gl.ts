@@ -27,6 +27,47 @@ vec2 st=vec2(uv.x,1.-uv.y);vec3 c=texture2D(t,st).rgb;
 float b=smoothstep(.25,-.35,vFace);
 if(b>.002){vec3 bl=vec3(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)bl+=texture2D(t,st+vec2(float(i),float(j))*.0075).rgb*(3.-abs(float(i)))*(3.-abs(float(j)));c=mix(c,bl/81.,b);}
 gl_FragColor=vec4(c*a,a);}`;
+// a super case's aura (the case's `glow`), the light a winner stands in: a golden rim hugging the card, rays fanning up
+// from just under its middle, and sparks rising through them. It is a bigger sheet drawn through the card's own
+// matrix (pad: px past the card's left, top, right, bottom), bent, leaned and swayed like the plate (a flat sheet
+// left a gap under a plate seen from behind, whose middle bulges away from the eye), just before the plate
+// itself, outside the depth test (a farther plate cutting into it would show its edge): the plate and every plate
+// drawn after it, nearer the eye, cover it. It runs 16px in under the card at full strength, so no seam can open. vL: px from the card's centre
+const AURA_VERT = `attribute vec2 p;uniform mat4 m;uniform vec2 box;uniform vec4 pad;uniform float bend;uniform float warpK;uniform float swirl;
+uniform float cy;uniform float persp;uniform vec2 axis;uniform vec2 view;varying vec2 vL;
+void main(){vec2 uv=p*.5+.5;
+vec2 l=vec2(mix(-pad.x,box.x+pad.z,uv.x),mix(box.y+pad.w,-pad.y,uv.y));vL=l-box*.5;
+vec4 w=m*vec4(l,bend*cos(1.5708*clamp(vL.x/box.x*2.,-1.,1.)),1.);
+w.x+=warpK*(w.y*w.y-cy*cy)+swirl*cos(1.5708*clamp(vL.y/box.y*2.,-1.,1.));
+float d=(persp-w.z)/persp;
+vec2 s=axis+w.xy/d;
+gl_Position=vec4((s.x/view.x*2.-1.)*d,(1.-s.y/view.y*2.)*d,clamp(-w.z/8000.,-1.,1.)*d,d);}`;
+// amt: 0..~1.4 (hover brightens it); t: seconds; dark: 1 on the dark theme, where the light adds up instead of tinting
+// (gold on a light page only tints, so there it is drawn 1.5× as strong and more opaque)
+const AURA_FRAG = `precision highp float;uniform vec2 box;uniform vec4 pad;uniform float amt;uniform float t;uniform float dark;varying vec2 vL;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float spark(vec2 q,float sc,float sp,float th){vec2 g=q/sc+vec2(0.,t*sp);vec2 c=floor(g);vec2 f=fract(g)-.5;float r=h(c);
+vec2 o=vec2(h(c+3.1),h(c+7.7))-.5;float d=length(f-o*.6);
+return step(th,r)*smoothstep(.16,0.,d)*(.55+.45*sin(t*(2.+r*4.)+r*40.));}
+void main(){float s=min(box.x,box.y);
+vec2 q=abs(vL)-box*.5+8.;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-8.;
+if(sd<-16.)discard;
+float e=max(sd,0.)/s;
+float halo=exp(-e*14.)*.75+exp(-e*4.)*.25;
+vec2 o=vL-vec2(0.,box.y*.3);float a=atan(o.x,-o.y);
+float cone=smoothstep(1.,.1,abs(a));
+float r=pow(.5+.5*sin(a*9.+t*.45),3.)*.6+pow(.5+.5*sin(a*23.-t*.8+1.7),4.)*.5+pow(.5+.5*sin(a*41.+t*1.3+.4),6.)*.35;
+float up=smoothstep(.0,-.4,vL.y/box.y);
+float rays=r*cone*exp(-e*1.6)*(.35+.65*up)*(.85+.15*sin(t*1.7));
+float beam=smoothstep(box.x*.55,box.x*.1,abs(vL.x))*up*exp(-e*1.4)*.25;
+float sp=(spark(vL,s*.07,1.1,.86)+spark(vL+31.,s*.045,1.7,.9)*.8)*exp(-e*2.)*step(.0,sd);
+float core=clamp(halo*.8+beam*.6+sp,0.,1.);
+vec3 gold=mix(vec3(1.,.62,.1),vec3(1.,.84,.32),core);
+gold=mix(gold,vec3(1.,.97,.82),clamp(sp+halo*.5-.3,0.,1.)*dark);
+vec2 rim=vec2(box.x*.5+(vL.x<0.?pad.x:pad.z),box.y*.5+(vL.y<0.?pad.y:pad.w));
+float fade=smoothstep(1.,.35,length(vL/rim));
+float i=clamp((halo*.6+rays*.3+beam+sp*.7)*amt*fade*mix(1.5,1.,dark),0.,1.);
+gl_FragColor=vec4(gold*i,i*mix(.7,.25,dark));}`;
 
 /** One plate to draw this frame: the card's transform, its size, cover and the deformation (see VERT / FRAG). */
 export interface Plate {
@@ -44,6 +85,7 @@ export interface Plate {
   warp: number; // hover distortion amount and where (card uv)
   u: number;
   v: number;
+  glow: number; // a super case's aura (see AURA_FRAG): 0 = none, 1 at rest, more under the cursor
 }
 
 interface StageGL {
@@ -52,8 +94,8 @@ interface StageGL {
   refresh(tex: WebGLTexture, video: HTMLVideoElement): void;
   /** The canvas was resized, which clears it: it needs a draw even when nothing moved. */
   readonly stale: boolean;
-  /** ay: the axis' y in the stage (px); it sits mid-width. */
-  draw(plates: Plate[], persp: number, ay: number): void;
+  /** ay: the axis' y in the stage (px); it sits mid-width. t: seconds, for the auras' light; dark: the dark theme */
+  draw(plates: Plate[], persp: number, ay: number, t?: number, dark?: boolean): void;
   dispose(): void;
 }
 
@@ -69,10 +111,17 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
     gl.compileShader(o);
     return o;
   };
-  const pr = gl.createProgram()!;
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(pr);
+  // both programs read the same quad grid, at the same attribute slot
+  const program = (v: string, f: string) => {
+    const o = gl.createProgram()!;
+    gl.attachShader(o, sh(gl.VERTEX_SHADER, v));
+    gl.attachShader(o, sh(gl.FRAGMENT_SHADER, f));
+    gl.bindAttribLocation(o, 0, 'p');
+    gl.linkProgram(o);
+    return o;
+  };
+  const pr = program(VERT, FRAG);
+  const ar = program(AURA_VERT, AURA_FRAG);
   gl.useProgram(pr);
   // a grid of quads over the card (see VERT)
   const cols = 16;
@@ -90,9 +139,8 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ids), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(pr, 'p');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   gl.enable(gl.BLEND);
@@ -102,6 +150,11 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
   const u = {
     m: U('m'), box: U('box'), bend: U('bend'), warpK: U('warpK'), swirl: U('swirl'), cy: U('cy'), persp: U('persp'),
     axis: U('axis'), view: U('view'), mo: U('mo'), ratio: U('ratio'), k: U('k'), z: U('z'), op: U('op'),
+  };
+  const A = (n: string) => gl.getUniformLocation(ar, n);
+  const ua = {
+    m: A('m'), box: A('box'), pad: A('pad'), bend: A('bend'), warpK: A('warpK'), swirl: A('swirl'), cy: A('cy'), persp: A('persp'),
+    axis: A('axis'), view: A('view'), amt: A('amt'), t: A('t'), dark: A('dark'),
   };
   const texs: WebGLTexture[] = [];
   let vw = 0;
@@ -143,15 +196,40 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
     get stale() {
       return stale;
     },
-    draw(plates, persp, ay) {
+    draw(plates, persp, ay, t = 0, dark = false) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (!vw) return;
       stale = false;
+      if (plates.some((pl) => pl.glow > 0)) {
+        gl.useProgram(ar);
+        gl.uniform1f(ua.persp, persp);
+        gl.uniform2f(ua.axis, vw / 2, ay);
+        gl.uniform2f(ua.view, vw, vh);
+        gl.uniform1f(ua.t, t);
+        gl.uniform1f(ua.dark, dark ? 1 : 0);
+        gl.useProgram(pr);
+      }
       gl.uniform1f(u.persp, persp);
       gl.uniform2f(u.axis, vw / 2, ay);
       gl.uniform2f(u.view, vw, vh);
       plates.sort((a, b) => a.z - b.z); // back to front, for the soft edges and the fades
       for (const pl of plates) {
+        // its aura first, under it (see AURA_VERT): no depth test, so the plate and the nearer ones simply paint over it
+        if (pl.glow > 0) {
+          gl.useProgram(ar);
+          gl.disable(gl.DEPTH_TEST);
+          gl.uniformMatrix4fv(ua.m, false, pl.m);
+          gl.uniform2f(ua.box, pl.w, pl.h);
+          gl.uniform4f(ua.pad, pl.w * 0.5, pl.h * 1.1, pl.w * 0.5, pl.h * 0.4);
+          gl.uniform1f(ua.bend, pl.bend);
+          gl.uniform1f(ua.warpK, pl.warpK);
+          gl.uniform1f(ua.swirl, pl.swirl);
+          gl.uniform1f(ua.cy, pl.cy);
+          gl.uniform1f(ua.amt, pl.glow * pl.op);
+          gl.drawElements(gl.TRIANGLES, ids.length, gl.UNSIGNED_SHORT, 0);
+          gl.enable(gl.DEPTH_TEST);
+          gl.useProgram(pr);
+        }
         gl.bindTexture(gl.TEXTURE_2D, pl.tex);
         gl.uniformMatrix4fv(u.m, false, pl.m);
         gl.uniform2f(u.box, pl.w, pl.h);

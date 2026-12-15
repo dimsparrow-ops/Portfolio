@@ -31,6 +31,7 @@ interface Card {
   glOn: boolean; // drawn by WebGL this frame (its CSS face is see-through then)
   img: HTMLImageElement | null;
   clip: Clip | null; // its video cover, if the case has one
+  glow: boolean; // a super case (the case's `glow`): drawn in its aura (stage-gl.ts AURA_FRAG)
   // last values written to the DOM or drawn by WebGL, so unchanged ones aren't set again every frame
   out: { o: number; z: number; k: number; tf: string; gl: number[]; live: boolean; vis: boolean; tex: WebGLTexture | null };
 }
@@ -137,7 +138,7 @@ export function initWork(
   let time = 0;
   let autoHold = 0;
   let axis = ''; // the spiral's camera axis as last written to the stage (see render)
-  const drawn = { lens: 0, top: 0 }; // the camera the WebGL plates were last drawn with
+  const drawn = { lens: 0, top: 0, dark: false }; // the camera the WebGL plates were last drawn with
   // the world's perspective (lens) and top as CSS has them: re-read after a resize or a view change and while CSS
   // eases them (worldEasing counts its running transitions)
   let lens = 1500;
@@ -175,6 +176,7 @@ export function initWork(
     out: { o: -1, z: -1, k: 0, tf: '', gl: [], live: true, vis: true, tex: null },
     img: el.querySelector<HTMLImageElement>('.card-face img'),
     clip: el.dataset.video ? clipFor(el.dataset.video) : null,
+    glow: el.hasAttribute('data-glow'),
   }));
   const byDepth = [...cards]; // paint order, re-sorted every frame (it barely changes, so that is cheap)
 
@@ -416,7 +418,9 @@ export function initWork(
     const ringed = view === 'showcase' || view === 'spiral';
     const front = view === 'spiral' ? FRONT : 0;
     // nothing moved (reduced motion, a settled scene): the canvas keeps its last frame
-    let dirty = !!sgl?.stale || lens !== drawn.lens || worldTop !== drawn.top;
+    // the dark theme's auras add light instead of tinting (a theme switch redraws a settled scene)
+    const dark = document.documentElement.dataset.theme === 'dark';
+    let dirty = !!sgl?.stale || lens !== drawn.lens || worldTop !== drawn.top || dark !== drawn.dark;
 
     for (const c of cards) {
       const idx = visIdx.get(c) ?? -1;
@@ -536,8 +540,11 @@ export function initWork(
             warp,
             u: (tt.x + 1) / 2,
             v: 1 - (tt.y + 1) / 2,
+            glow: c.glow ? 1 + 0.4 * c.warp : 0,
           };
           plates.push(plate);
+          // its aura's light keeps moving, so a scene with a super case in it never settles (except under reduced motion)
+          if (c.glow && !reduced) dirty = true;
           // everything it is drawn with: its matrix and the rest
           const sig = [plate.bend, plate.warpK, plate.swirl, plate.op, warp, plate.u, plate.v, p.w, p.h];
           for (let i = 0; i < 16; i++) sig.push(mf[i]);
@@ -593,9 +600,10 @@ export function initWork(
 
     // the world is a 0×0 point at the axis: left 50%, top as CSS has it this frame (it eases between views)
     if (sgl && dirty) {
-      sgl.draw(plates, lens, worldTop);
+      sgl.draw(plates, lens, worldTop, reduced ? 0 : time, dark);
       drawn.lens = lens;
       drawn.top = worldTop;
+      drawn.dark = dark;
     }
 
     // the spiral's camera axis sits lower than the other views' (measure: axis); CSS eases it in and out

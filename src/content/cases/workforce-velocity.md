@@ -15,6 +15,7 @@ mine: "I led the design process end to end: discovery, client talks, reviews, va
 summary: "HRTech platform for workforce planning, recruitment, payroll and timekeeping."
 cover: "/work/wfv/cover.webp"
 coverVideo: "/work/wfv/cover.mp4"
+glow: true
 hue: 130
 metrics:
   - { value: "90%", label: "Task success", before: "31%" }
