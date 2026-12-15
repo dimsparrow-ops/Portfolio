@@ -3,7 +3,7 @@
 export const site = {
   name: 'Dim Sivetskyi',
   role: 'Lead Product Designer',
-  email: 'dmsvtsk@gmail.com',
+  email: 'hello@dimsi.me',
   resume: '/resume.pdf',
   location: 'Lisbon, PT',
 };
@@ -24,20 +24,20 @@ export type PageId = (typeof pages)[number]['id'];
 
 export const services = [
   { title: 'Research & strategy', text: "We have strong opinions, a long backlog and zero evidence. Find out what our users actually struggle with, then turn it into a direction we can defend in front of the board." },
-  { title: 'Product design', text: "Conversion is flat, users drop off halfway and nobody knows why. Dig into the numbers, talk to real users and design changes that actually move revenue. No templates, please." },
-  { title: 'Enterprise UX', text: "We have seven products, seven logins, hundreds of edge cases and an admin panel only one person understands. Turn it all into one ecosystem that feels simple, without breaking anything." },
+  { title: 'Product design', text: "Conversion is flat, users drop off halfway and nobody knows why. Dig into the numbers, talk to real users and design changes that show up in revenue. No templates, please." },
+  { title: 'Enterprise UX', text: "We have seven products, seven logins, hundreds of edge cases and an admin panel only one person understands. Turn it all into one product that feels simple, without breaking anything." },
   { title: 'Design systems', text: "Five teams, five shades of blue, and every button is slightly different. Build us a system that lets us ship like one team, with docs people will actually read." },
-  { title: 'Design engineering', text: "Skip the 30-page spec. Show me a working prototype by Friday so we can test the idea for real. Use whatever AI magic gets us there." },
-  { title: 'Design leadership', text: "Our designers are talented, but nobody’s steering. Own the outcome, make the hard calls, get product and engineering on the same page, and help the team grow along the way." },
-  { title: 'Uncharted problems', text: "We’re building something nobody has built before. No playbook, no precedent, no obvious answer. Are you in?" },
+  { title: 'Design engineering', text: "Skip the 30-page spec. We need a working prototype by Friday to test with real users. Code, AI, duct tape: whatever gets us there." },
+  { title: 'Design leadership', text: "Talented designers, no direction: every team ships its own version of the product. Take the lead, make the hard calls and grow the people while you’re at it." },
+  { title: 'Uncharted problems', text: "Our idea doesn’t fit any template, and that’s the point. Help us work out what it should be, then make it real. Are you in?" },
 ];
 
-/** About intro: the name and the closing phrase (tail) are set apart (rendered grey). */
+/** About intro: the name and the closing phrase (tail) are set apart (rendered grey). Tone: docs/tone-of-voice.md. */
 export const intro = {
   lead: "I'm ",
   accent: 'Dim',
-  text: '. I live in Lisbon and design the kind of software nobody posts on Dribbble but everybody depends on: ',
-  tail: 'the systems behind schools, hospitals, banks and HR teams.',
+  text: ', a lead product designer in Lisbon. Ten years in, I design ',
+  tail: 'the products schools, banks, hospitals and HR teams depend on. Lately, with a lot of AI.',
 };
 
 /** About "Listening to" record deck. One record is picked at random on every visit — add yours to the list.
@@ -53,17 +53,18 @@ export const records: Vinyl[] = [
   { artist: 'Queens of the Stone Age', track: 'Mosquito Song', meta: 'Songs for the Deaf · 2002', sleeve: '/player/songs-for-the-deaf-sleeve.jpg', disc: '#121212', label: '#b3202a' },
 ];
 
-/** About timeline, newest first. The AI entry has a free label; the rest are company · years · role. */
-export const timeline: { ai?: boolean; label?: string; company?: string; years?: string; role?: string; text: string }[] = [
-  { ai: true, label: 'AI · Ongoing · Everywhere', text: 'The day AI tools showed up, my curiosity went into overdrive. I poke at every new model, plug them into how I design, and build odd little experiments and real products with them. Half playground, half power tool.' },
-  { company: 'Qubstudio', years: '2023 — Now', role: 'Lead Product Designer', text: "Several products walk into one login. I'm merging a US life-safety ecosystem used in schools and hospitals into a single platform, leading the design team that makes it happen. On the side: design systems for fintechs, an HR-tech redesign, and AI products. Check the main page." },
-  { company: 'Qubstudio', years: '2021 — 2025', role: 'Design Manager', text: 'Ten designers, countless 1:1s, and a competency matrix that turned “How do I grow?” into a map. Somewhere along the way I realized a team is just another system worth designing.' },
-  { company: 'Qubstudio', years: '2020 — 2023', role: 'Product Designer', text: 'The deep-end years: dashboards, SaaS platforms and mobile apps for fintech, healthcare and safety clients. Research, flows, pixels, handoff, repeat.' },
-  { company: 'PettersonApps', years: '2017 — 2020', role: 'UX/UI Designer', text: "Wireframes, prototypes and usability tests where real people bravely tried my designs. That's where the fundamentals stuck." },
-  { company: 'Thinkmobiles', years: '2016 — 2017', role: 'UX Designer', text: 'First design job. First icons, first layouts, and a lot of watching senior designers work their magic.' },
+/** About timeline, newest first. Each entry: a title (a stage, not a job title), then a small line
+ *  (the AI entry's free label, the rest company · years · role), then the text. Name no single client project:
+ *  projects end, the timeline should not go stale (docs/tone-of-voice.md). */
+export const timeline: { ai?: boolean; title: string; label?: string; company?: string; years?: string; role?: string; text: string }[] = [
+  { ai: true, title: 'Half playground, half power tool', label: 'AI · Ongoing · Everywhere', text: 'I try every new model the week it comes out and plug the good ones into how I work. Some become odd little experiments, some become real products.' },
+  { title: 'Today', company: 'Qubstudio', years: '2023 — Now', role: 'Lead Product Designer', text: 'I lead a design team at Qubstudio and take on the complex products: safety platforms, banking apps, design systems, HR tools and AI.' },
+  { title: 'Growing a team', company: 'Qubstudio', years: '2021 — 2025', role: 'Product Designer + Design Manager', text: 'I managed ten designers without stepping away from my own product work. The competency matrix I built turned “How do I grow?” into a map.' },
+  { title: 'The deep-end years', company: 'Qubstudio', years: '2020 — 2023', role: 'Product Designer', text: 'Dashboards, SaaS platforms and mobile apps for fintech, healthcare and safety clients, each one from research to handoff.' },
+  { title: 'Where the fundamentals stuck', company: 'PettersonApps', years: '2017 — 2020', role: 'UX/UI Designer', text: 'Wireframes, prototypes and usability tests where real people bravely tried my designs.' },
+  { title: 'First design job', company: 'Thinkmobiles', years: '2016 — 2017', role: 'UX Designer', text: 'Political science didn’t lead anywhere, and the factory led somewhere I didn’t want to stay. A design course did the trick: Thinkmobiles hired me straight after. First year: layouts, flows, prototypes, and watching how senior designers made their calls.' },
 ];
 
-/** Design Lab items. h = placeholder height ratio for the masonry. */
 export const labItems = Array.from({ length: 14 }, (_, i) => ({
   title: `Experiment ${String(i + 1).padStart(2, '0')}`,
   h: [1.25, 0.8, 1, 1.4, 0.75, 1.1, 0.9, 1.3, 0.85, 1, 1.2, 0.7, 1.15, 0.95][i],

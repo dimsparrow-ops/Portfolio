@@ -10,7 +10,7 @@ industry: "Safety Tech"
 product: "B2G SaaS platform"
 role: "Lead designer"
 team: "3 designers + BA"
-mine: "Leading the design process, the client relationship, the team's AI workflow, and parts of the platform by hand."
+mine: "I led the design process, the client relationship and the team's AI workflow, and designed parts of the platform myself."
 summary: "Safety platform for schools, hospitals and correctional facilities: seven products built at different times by different people, brought together into one consistent, account-centric platform."
 cover: "/work/centegix/cover.webp"
 glow: true
@@ -30,7 +30,7 @@ sections:
           - { src: "/work/centegix/before-1.webp", alt: "CrisisAlert map, before", caption: "Seven products, seven experiences. Each opens on its own page, with its own login, navigation and look: this map lives in CrisisAlert, and its twin in Safety Blueprint looks nothing like it. Staff hop between apps to finish one job." }
           - { src: "/work/centegix/before-2.webp", alt: "Safety Blueprint sites, before", caption: "Site by site. A district shows up as a list of separate sites, page 1 of 312, each set up on its own. One change across 250 schools is 250 changes." }
           - { src: "/work/centegix/before-3.webp", alt: "Users, before", caption: "Who's who, per site. Users, roles and badges are managed one site at a time, and people on several sites are hidden by default. Customers can't fix a contact themselves, so every small change is a call to CENTEGIX." }
-          - { src: "/work/centegix/before-4.webp", alt: "Installer app, before", caption: "Months to go live. Installation runs in its own app, cut off from the rest of the platform, while site lists and floor plans arrive by email and spreadsheet. A new customer takes four to five months to go live." }
+          - { src: "/work/centegix/before-4.webp", alt: "Installer app, before", caption: "Months to go live. Installation runs in its own app, cut off from the rest of the platform, while site lists and floor plans arrive by email and spreadsheet. So a new customer waits four to five months." }
   approach:
     text: "The first call: don't reskin seven products, change what they're built around. Everything now starts from the account, not the site: global → account → site, one place to create people, roles and settings, and anything set at the top reaches every site below.\n\nResearch started inside CENTEGIX, with the teams doing the manual work: onboarding, support, account managers, installers. Client workshops turned that into one structure, tested with users. To cover seven products with four designers, I built an AI workflow: it turns each client meeting into Figma screens the same day, and builds the design system with its docs."
     media:
@@ -50,18 +50,18 @@ sections:
           - { src: "/work/centegix/concept-1.webp", alt: "Concept 1" }
           - { src: "/work/centegix/concept-2.webp", alt: "Concept 2" }
       - { kind: image, src: "/work/centegix/final-sites.webp", alt: "Agreed direction", caption: "Where we landed: one calm, consistent look, run from the account down. Public schools and hospitals buy it, so every screen meets WCAG 2.1 AA and Section 508, and holds up in the product's VPAT." }
-      - { kind: image, src: "/work/centegix/navigation.webp", alt: "Scalable navigation", caption: "Built to grow with the levels. One top bar and a sidebar that changes with the level: Global for CENTEGIX staff, who set the defaults every new account starts with; Account and Site with a picker to move between them." }
+      - { kind: image, src: "/work/centegix/navigation.webp", alt: "Scalable navigation", caption: "Built to grow with the levels. Instead of a menu per product, the navigation follows the level: Global for CENTEGIX staff, who set the defaults every new account starts with, then Account and Site, with a picker to move between them." }
       - { kind: image, src: "/work/centegix/ai-workflow.webp", alt: "AI workflow", caption: "Seven products, four designers. Research, transcripts and decisions sit in one repository the whole team feeds and AI reads, so the screens from a client meeting are in Figma the same day, and components with their docs reach developers through Storybook." }
   outcomes:
-    text: "One structure for all seven products, built on global → account → site. Set once at the top, it reaches every site below, and the site-by-site work is gone.\n\nTrust grew with the work: CENTEGIX added a design system, branding and one more designer."
+    text: "One structure for all seven products, built on global → account → site. A new customer now goes live in a month, not four to five.\n\nTrust grew with the work: CENTEGIX added a design system, branding and one more designer."
     media:
-      - { kind: video, src: "/work/centegix/cascade.mp4", alt: "Set once, at the top", caption: "Set once, at the top. CENTEGIX staff create an asset type in Global admin, it turns up in every account for its admin to switch on, and it is already on every site's map, one click from showing. No one sets sites up one by one. The site-by-site work this case began with is gone." }
+      - { kind: video, src: "/work/centegix/cascade.mp4", alt: "Set once, at the top", caption: "Set once, at the top. CENTEGIX staff create an asset type in Global admin, it turns up in every account for its admin to switch on, and it is already on every site's map, one click from showing. The site-by-site work this case began with is gone." }
       - kind: slides
         alt: "After unification"
         slides:
           - { src: "/work/centegix/final-monitor.webp", alt: "Responder view", caption: "What responders see, decided once. In Global admin, CENTEGIX chooses which assets, alerts and labels appear on the map during an incident, for every account and site." }
           - { src: "/work/centegix/final-roles.webp", alt: "Roles & permissions", caption: "People and roles, in one place. Internal roles live in Global admin, external ones at the account level, kept apart, so a role is added or removed once, not site by site. Customers now manage their own people at the account level, with no call to CENTEGIX." }
-          - { src: "/work/centegix/final-site-admin.webp", alt: "Site admin", caption: "And at the site, it stays simple. A site admin picks an asset type, places it on the floor map and adds its details. Only the types enabled for the account are on the list." }
+          - { src: "/work/centegix/final-site-admin.webp", alt: "Site admin", caption: "And at the site, it stays simple. The account decides which asset types exist, so a site admin only picks one from a short list, places it on the floor map and adds its details." }
       - { kind: text, text: "CENTEGIX sells one ecosystem, and now ships one platform. A school district, a hospital network or a corrections department runs as one account, and the teams behind it spend their time on customers, not on settings." }
       - { kind: quote, quote: "I have worked with Dim for a year and counting, and have been extremely impressed with his work. His design skills allow him to address familiar problems with industry best practices, as well as solve novel problems with creativity and pragmatism. And his collaboration skills and temperament are perfect for the complex negotiation of product design, with product managers, developers, and stakeholders alike.", author: "Jason Vacare · VP, Software Development, CENTEGIX", url: "https://www.linkedin.com/in/dimsi/details/recommendations/" }
 link: { label: "visit CENTEGIX", url: "https://www.centegix.com/" }

@@ -1,6 +1,6 @@
 ---
 title: "Design System"
-task: "One bank, six apps, three countries: a design system that makes them one product"
+task: "Six banking apps in three countries on one design system, instead of three ways to do the same thing"
 client: "Al Baraka Group"
 order: 5
 year: 2024
@@ -48,10 +48,10 @@ sections:
       - { kind: image, src: "/work/design-system/tokens.webp", alt: "Tokens", caption: "One decision, made once. A colour that reads well on light fails on dark, so the theme swaps it, and every field in every product follows." }
       - { kind: image, src: "/work/design-system/button.webp", alt: "Button", caption: "One component, all the way down: parts, spacing, states and the rules that ship with it. A team picks it up with the decisions already made." }
   outcomes:
-    text: "All three banks moved onto the system, and banks outside the original scope picked it up too."
+    text: "All three banks moved onto the system, and other banks in the group followed."
     media:
       - { kind: video, src: "/work/design-system/theme-rtl.mp4", alt: "Theme and direction", caption: "Dark mode and Arabic come with the system: the same screen switches theme and direction without being redrawn." }
       - { kind: image, src: "/work/design-system/system.webp", alt: "The system in numbers", caption: "What every team got on day one: 48 ready components, light and dark, English and Arabic." }
-      - { kind: text, text: "Before, the group paid for the same work three times, and customers felt the difference from bank to bank. Now each part is built once, and every bank ships faster on top of it." }
+      - { kind: text, text: "Before, the group paid for the same work three times, and customers felt the difference from bank to bank. Now each part is built once, and a feature takes almost half the front-end time it used to." }
 link: { label: "visit Al Baraka", url: "https://www.albaraka.com/en" }
 ---

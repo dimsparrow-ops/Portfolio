@@ -11,7 +11,7 @@ industry: "AI"
 product: "Enterprise assistant"
 role: "Product designer"
 mine: "Every screen, from the first chat to admin tools and the blog: I was the only designer on the product."
-summary: "Sidekick: Deloitte's internal GenAI assistant, designed from zero as the safe alternative to public chatbots."
+summary: "Sidekick: Deloitte's internal AI assistant, designed from zero as the safe alternative to public chatbots."
 cover: "/work/sidekick/cover.webp"
 coverVideo: "/work/sidekick/cover.mp4"
 hue: 265
@@ -22,13 +22,13 @@ sections:
       - { kind: image, src: "/work/sidekick/hero.webp", alt: "Sidekick home" }
       - { kind: image, src: "/work/sidekick/inside.webp", alt: "Before vs with Sidekick", caption: "Before, a Deloitte employee pasted a client file into a public chatbot, and it left the company. With Sidekick, the file, the prompt and the answer stay inside Deloitte." }
   approach:
-    text: "Sidekick started from zero and grew sprint by sprint: from the first chat to sources, reasoning, files and voice, skills, decks, a mobile version, admin tools and the blog.\n\nEvery feature ran the same loop. Deloitte's product manager brought the need from the business. A BA turned it into requirements. I designed the flows and screens, within the Deloitte brand but with room for custom solutions where they worked better. We reviewed the design together, then it went to development, and QA tested it before release.\n\nTesting never stopped after release: regular testing rounds, and a feedback form inside the product that brought notes from real use into the next sprint's requirements."
+    text: "Sidekick started from zero, with one chat, and grew sprint by sprint.\n\nEvery feature ran the same loop. Deloitte's product manager brought the need from the business. A BA turned it into requirements. I designed the flows and screens, within the Deloitte brand but with room for custom solutions where they worked better. We reviewed the design together, then it went to development, and QA tested it before release.\n\nTesting never stopped after release: regular testing rounds, and a feedback form inside the product that brought notes from real use into the next sprint's requirements."
     media:
       - { kind: image, src: "/work/sidekick/composer.webp", alt: "Anatomy of the composer", caption: "I rebuilt the composer again and again. Every new requirement landed here: sources, a reasoning model, files, voice. Adding one icon meant checking dozens of states and edge cases, from an empty field to long text, attached files, dragging, dictating and disabled, before it went to development." }
-      - { kind: video, src: "/work/sidekick/reasoning.mp4", alt: "Advanced Reasoning", caption: "One feature from need to release: Advanced Reasoning. Deloitte's product manager asked for answers people could check and cite to a client, a BA turned that into requirements, I designed the flow from the chip in the composer to the answer with its references, we reviewed it together, and QA tested it before release." }
-      - { kind: image, src: "/work/sidekick/feedback.webp", alt: "Feedback", caption: "Testing didn't stop at release. A feedback form inside the product collected notes from real use, and they went into the next sprint's requirements, next to the regular testing rounds." }
+      - { kind: video, src: "/work/sidekick/reasoning.mp4", alt: "Advanced Reasoning", caption: "One feature from need to release: Advanced Reasoning. Consultants needed answers they could check and cite to a client, so the flow runs from a chip in the composer to an answer with its references." }
+      - { kind: image, src: "/work/sidekick/feedback.webp", alt: "Feedback", caption: "The loop closed inside the product: people left notes as they worked, and the next sprint's requirements started from them." }
   outcomes:
-    text: "Sidekick rolled out to all of Deloitte and kept growing through 2025, every feature through the same loop: decks in the Deloitte template, skills, a mobile version, Dow Jones and Gemini as sources, Deloitte's knowledge base, admin tools and a blog."
+    text: "Sidekick rolled out to all of Deloitte and kept growing through 2025: decks in the Deloitte template, skills, a mobile version, Dow Jones and Gemini as sources, Deloitte's knowledge base, admin tools and a blog."
     media:
       - { kind: video, src: "/work/sidekick/pptx.mp4", alt: "Decks in the Deloitte template", caption: "Ask for a deck and Sidekick builds it in the Deloitte template: a .pptx you can scroll through right in the chat, then download." }
       - kind: compare

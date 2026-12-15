@@ -1,6 +1,6 @@
 ---
 title: "Gulf Bank"
-task: "A redesign that took a Kuwaiti bank's app from 1.9 to 4.8 in the App Store"
+task: "A Kuwaiti bank's app, redesigned flow by flow, from 1.9 to 4.8 in the App Store"
 client: "Gulf Bank"
 order: 7
 year: 2026
@@ -10,7 +10,7 @@ platform: mobile
 industry: "Fintech"
 product: "Mobile banking"
 role: "Product designer"
-mine: "Onboarding, the home screen, accounts and cards, AlDanah and the Arabic version. I also helped keep the design system up to date."
+mine: "I designed onboarding, the home screen, accounts and cards, AlDanah and the Arabic version, and helped keep the design system up to date."
 summary: "Gulf Bank: the app of one of Kuwait's leading banks, redesigned flow by flow, from requirements to release."
 cover: "/work/gulf-bank/cover.webp"
 hue: 0
@@ -25,13 +25,13 @@ sections:
     media:
       - { kind: image, src: "/work/gulf-bank/hero.webp", alt: "Cards and accounts" }
   approach:
-    text: "We studied the old app and the market, and turned that into a roadmap of what to fix first.\n\nThen I worked flow by flow: the bank's requirements, how other apps solved the same problem, the structure, and the design together with the BA.\n\nApprovals went through many hands, and nobody wants to break what already works. So for bigger changes we brought a pitch, with the numbers the bank could get.\n\nWe tested key flows with people and made Arabic and dark versions. I stayed through development until the build matched the design."
+    text: "We studied the old app and the market, and turned that into a roadmap of what to fix first.\n\nThen I worked flow by flow: the bank's requirements, how other apps solved the same problem, the structure, and the design together with the BA.\n\nApprovals went through many hands, and nobody wanted to break what already worked. So for bigger changes we brought a pitch, with the numbers the bank could get.\n\nWe tested key flows with people and made Arabic and dark versions. I stayed through development until the build matched the design."
     media:
       - { kind: image, src: "/work/gulf-bank/cardless.webp", alt: "Cardless cash", caption: "Moving the bank to the phone meant moving cash there too. Like every flow, it started with the bank's requirements, and I went through them with the BA before designing anything. Now people can walk up to an ATM with just their phone and leave with cash." }
-      - { kind: image, src: "/work/gulf-bank/red-plus.webp", alt: "Red Plus", caption: "The bank wanted all its products within reach on the phone. So we studied the live app and the leading banking apps in the world, and rethought how people choose and order a card. Now a student can get one and start paying right away, without going to a branch." }
+      - { kind: image, src: "/work/gulf-bank/red-plus.webp", alt: "Red Plus", caption: "The bank wanted all its products within reach on the phone. So we studied the live app and banking apps from around the world, and rethought how people choose and order a card. A student can get one and start paying right away, without going to a branch." }
       - { kind: video, src: "/work/gulf-bank/red-plus.mp4", alt: "Applying for Red Plus", caption: "A bank needs a lot of details before it gives someone a card. So we started with the structure: which steps are really needed and in what order. Then the BA and I designed the screens together. Now people can order a card the way they order anything else on their phone." }
-      - { kind: image, src: "/work/gulf-bank/home.webp", alt: "Home", caption: "The bank has something for everyone, but everyone uses something different. So there was no single right home screen, and we decided to leave that choice to people. Now each person opens their own bank, not the same one for everybody." }
-      - { kind: image, src: "/work/gulf-bank/account.webp", alt: "Salary account", caption: "The bank has many different accounts and cards. Instead of designing each one separately, we made one design that works for all of them. Now if people know how to use one account, they know how to use the rest." }
+      - { kind: image, src: "/work/gulf-bank/home.webp", alt: "Home", caption: "The bank has something for everyone, but everyone uses something different. So there was no single right home screen, and we decided to leave that choice to people. Each person opens their own bank, not the same one for everybody." }
+      - { kind: image, src: "/work/gulf-bank/account.webp", alt: "Salary account", caption: "The bank has many different accounts and cards. Instead of designing each one separately, we made one design that works for all of them. Learn one account, and you know them all." }
       - { kind: image, src: "/work/gulf-bank/onboarding.webp", alt: "Onboarding", caption: "Opening an account is where everything starts, and this change was the hardest to get approved. The old version worked and nobody wanted to break it, so we came with a pitch and numbers. We also tested both versions with seven people each: six finished the old one, all seven finished the new one. In the new version, people open an account and get into the app in one go." }
       - kind: compare
         alt: "Transfer receipt"
@@ -57,7 +57,8 @@ sections:
         alt: "In the details"
         slides:
           - { src: "/work/gulf-bank/craft-dormant.webp", alt: "Dormant account", caption: "When an account isn't used for a long time, the bank puts it to sleep. Waking it up has a lot of rules, so we mapped every case first and kept only what people need to see. Now they can bring the account back themselves, from the phone." }
-          - { src: "/work/gulf-bank/craft-details.webp", alt: "Account details", caption: "People open their account details when they need to send them to someone. We asked if that needs a separate screen and decided it doesn't. Now the details are always at hand, and people don't lose their place." }
-          - { src: "/work/gulf-bank/craft-receipt.webp", alt: "Transfer completed", caption: "After sending money, people want to know one thing: did it arrive? We designed every status a transfer can have, and I stayed through development until the build matched the design. Now people always know what's happening with their money." }
+          - { src: "/work/gulf-bank/craft-details.webp", alt: "Account details", caption: "People open their account details when they need to send them to someone. We asked if that needs a separate screen and decided it doesn't. The details are always at hand, and people don't lose their place." }
+          - { src: "/work/gulf-bank/craft-receipt.webp", alt: "Transfer completed", caption: "After sending money, people want to know one thing: did it arrive? We designed every status a transfer can have, so people always know what's happening with their money." }
       - { kind: text, text: "The bank wanted the phone to be the main way to bank. We worked towards it one flow at a time: understand the rules, find the simplest way through them, prove it to the bank, and stay until it was built." }
+link: { label: "visit Gulf Bank", url: "https://www.e-gulfbank.com/en/personal/" }
 ---
