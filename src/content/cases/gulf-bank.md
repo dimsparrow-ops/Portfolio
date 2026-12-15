@@ -46,7 +46,7 @@ sections:
           - { src: "/work/gulf-bank/theme-light.webp", alt: "Light" }
           - { src: "/work/gulf-bank/theme-dark.webp", alt: "Dark" }
   outcomes:
-    text: "The app went from 1.9 to 4.8 in the App Store and won an iF Design Award in 2025.\n\nThe bank still brings me in when there's something new to design. The latest is the iPhone Duo: the same app, rearranged for a phone that folds."
+    text: "The app went from 1.9 to 4.8 in the App Store and won an iF Design Award in 2025."
     media:
       - kind: slides
         alt: "iPhone Duo"
