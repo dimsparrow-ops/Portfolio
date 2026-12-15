@@ -35,7 +35,8 @@ function initSummon(root: HTMLElement): Destroy {
     cancelAnimationFrame(fitRaf);
     fitRaf = requestAnimationFrame(fit);
   };
-  window.addEventListener('resize', onResize);
+  const ac = new AbortController();
+  window.addEventListener('resize', onResize, { signal: ac.signal });
 
   // letters rise as the section is uncovered
   gsap.set(letters, { yPercent: 30, scaleY: 0.4 });
@@ -72,15 +73,13 @@ function initSummon(root: HTMLElement): Destroy {
   const onLeave = () => to.forEach((t) => (t.sy(1), t.sx(1)));
   const dock = finePointer() && !reduced;
   if (dock) {
-    hi.addEventListener('pointermove', onMove);
-    hi.addEventListener('pointerleave', onLeave);
+    hi.addEventListener('pointermove', onMove, { signal: ac.signal });
+    hi.addEventListener('pointerleave', onLeave, { signal: ac.signal });
   }
   return () => {
     trigger.kill();
-    hi.removeEventListener('pointermove', onMove);
-    hi.removeEventListener('pointerleave', onLeave);
+    ac.abort();
     cancelAnimationFrame(fitRaf);
-    window.removeEventListener('resize', onResize);
     gsap.killTweensOf(letters);
   };
 }
@@ -235,22 +234,16 @@ function initDeck(root: HTMLElement): { stop: Destroy; burst: () => void } {
     deck.setAttribute('aria-pressed', String(pulled));
     setRate();
   };
-  const onEnter = () => ((hovered = true), setRate());
-  const onLeave = () => ((hovered = false), setRate());
-  deck.addEventListener('click', onClick);
-  const hover = finePointer();
-  if (hover) {
-    deck.addEventListener('pointerenter', onEnter);
-    deck.addEventListener('pointerleave', onLeave);
+  const ac = new AbortController();
+  deck.addEventListener('click', onClick, { signal: ac.signal });
+  if (finePointer()) {
+    deck.addEventListener('pointerenter', () => ((hovered = true), setRate()), { signal: ac.signal });
+    deck.addEventListener('pointerleave', () => ((hovered = false), setRate()), { signal: ac.signal });
   }
   const stop = () => {
     gsap.killTweensOf(state);
     spin?.cancel();
-    deck.removeEventListener('click', onClick);
-    if (hover) {
-      deck.removeEventListener('pointerenter', onEnter);
-      deck.removeEventListener('pointerleave', onLeave);
-    }
+    ac.abort();
   };
   return { stop, burst };
 }

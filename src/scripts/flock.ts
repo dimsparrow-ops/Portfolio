@@ -170,19 +170,17 @@ export function initFlock(root: HTMLElement): Destroy {
   };
   // the layout under the flock changed: land every letter at once
   const onResize = () => raf && stop();
-  item.addEventListener('pointerenter', enter);
-  item.addEventListener('pointermove', move);
-  item.addEventListener('pointerleave', leave);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onResize);
+  const ac = new AbortController();
+  const on = { passive: true, signal: ac.signal };
+  item.addEventListener('pointerenter', enter, on);
+  item.addEventListener('pointermove', move, on);
+  item.addEventListener('pointerleave', leave, on);
+  window.addEventListener('scroll', onScroll, on);
+  window.addEventListener('resize', onResize, on);
 
   return () => {
     stop();
-    item.removeEventListener('pointerenter', enter);
-    item.removeEventListener('pointermove', move);
-    item.removeEventListener('pointerleave', leave);
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('resize', onResize);
+    ac.abort();
     cv.remove();
   };
 }

@@ -94,17 +94,16 @@ export function initLab(root: HTMLElement, entering: boolean, onAscend: () => vo
     if (isTyping(e)) return;
     add(PULL / 2, 1200);
   };
-  window.addEventListener('wheel', onWheel, { passive: true });
-  window.addEventListener('touchstart', onTouchStart, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
-  window.addEventListener('keydown', onKey);
+  const ac = new AbortController();
+  const on = { passive: true, signal: ac.signal };
+  window.addEventListener('wheel', onWheel, on);
+  window.addEventListener('touchstart', onTouchStart, on);
+  window.addEventListener('touchmove', onTouchMove, on);
+  window.addEventListener('keydown', onKey, on);
 
   return () => {
     triggers.forEach((t) => t.kill());
     clearTimeout(idle);
-    window.removeEventListener('wheel', onWheel);
-    window.removeEventListener('touchstart', onTouchStart);
-    window.removeEventListener('touchmove', onTouchMove);
-    window.removeEventListener('keydown', onKey);
+    ac.abort();
   };
 }

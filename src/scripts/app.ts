@@ -6,14 +6,14 @@ import { initServices } from './services';
 import { initAbout } from './about';
 import { initLab } from './lab';
 import { initCopyEmail } from './email';
+import { pages, type PageId } from '../data/site';
 
 /**
  * Router: keeps the shell (logo, Say hi, nav, controls) and swaps <main class="page">.
  * Pages slide sideways in nav order; Design Lab is the exception — the previous page
  * rises and stays above as a ceiling while the dark lab opens below.
  */
-const ORDER = ['work', 'about', 'services', 'lab'] as const;
-type PageId = (typeof ORDER)[number];
+const ORDER: readonly PageId[] = pages.map((p) => p.id); // site.ts: nav order sets which way a page slides
 
 let lenis: Lenis;
 let current: { id: PageId; el: HTMLElement; destroy: () => void } | null = null;

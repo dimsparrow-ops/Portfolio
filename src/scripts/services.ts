@@ -19,8 +19,9 @@ export function initServices(root: HTMLElement): Destroy {
 
   const ABOVE = 90; // px the box hangs above the pointer
   const tag = hoverLabel(desc, (y) => y - ABOVE);
-  const onMove = (e: PointerEvent) => tag.follow(e.clientX, e.clientY);
-  const offs = items.map((it, i) => {
+  const ac = new AbortController();
+  const on = { signal: ac.signal };
+  items.forEach((it, i) => {
     const span = spans[i];
     const enter = () => {
       if (it.classList.contains('is-hover')) return;
@@ -45,21 +46,14 @@ export function initServices(root: HTMLElement): Destroy {
       tag.follow(r.right, r.top - 24 + ABOVE);
       enter();
     };
-    it.addEventListener('pointerenter', enter);
-    it.addEventListener('pointerleave', leave);
-    link.addEventListener('focus', onFocus);
-    link.addEventListener('blur', leave);
-    return () => {
-      it.removeEventListener('pointerenter', enter);
-      it.removeEventListener('pointerleave', leave);
-      link.removeEventListener('focus', onFocus);
-      link.removeEventListener('blur', leave);
-    };
+    it.addEventListener('pointerenter', enter, on);
+    it.addEventListener('pointerleave', leave, on);
+    link.addEventListener('focus', onFocus, on);
+    link.addEventListener('blur', leave, on);
   });
-  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointermove', (e) => tag.follow(e.clientX, e.clientY), on);
   return () => {
-    window.removeEventListener('pointermove', onMove);
-    offs.forEach((f) => f());
+    ac.abort();
     kill();
     tag.kill();
     gsap.killTweensOf([...spans, ...words.flat()]);

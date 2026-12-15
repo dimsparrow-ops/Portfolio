@@ -176,10 +176,11 @@ img, video { display: block; max-width: 100%; }
   left: var(--s-4);
   bottom: var(--s-4);
   max-width: calc(100% - 2 * var(--s-4));
-  --glass: blur(24px);
-  backdrop-filter: var(--glass);
-  -webkit-backdrop-filter: var(--glass);
 }
+/* glass blur only on placeholders outside a case: in Chromium a backdrop blur inside the rounded, scrolling case sheet
+   makes the images vanish whole or in tiles while scrolling back up, so the case media's chips stay unblurred */
+.ph::after { --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); }
+.case-media .ph::after { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* ---------- shell ---------- */
 .shell { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
@@ -279,10 +280,9 @@ html.theme-fade .theme-switch span { transition: opacity 0.3s var(--ease-ui), tr
   transition: opacity 0.4s var(--ease-ui), transform 0.5s var(--ease-out);
 }
 .ctrl .ctrl-ico { width: 20px; height: 20px; margin-right: var(--s-1); flex: none; }
-.ctrl a { display: inline-flex; align-items: center; color: var(--ink-3); padding: var(--s-2) 0; transition: color var(--dur-micro) var(--ease-ui); }
-.ctrl a:hover { color: var(--ink-body); }
-.ctrl button { color: var(--ink-3); transition: color var(--dur-micro) var(--ease-ui); padding: var(--s-2) 0; }
-.ctrl button:hover { color: var(--ink-body); }
+.ctrl :is(a, button) { color: var(--ink-3); padding: var(--s-2) 0; transition: color var(--dur-micro) var(--ease-ui); }
+.ctrl a { display: inline-flex; align-items: center; }
+.ctrl :is(a, button):hover { color: var(--ink-body); }
 .ctrl button.is-active { color: var(--ink); }
 .ctrl--view { left: var(--gutter); }
 .ctrl--filter { right: var(--gutter); }
@@ -756,7 +756,3 @@ html:has(> body.is-lab) { overscroll-behavior-y: none; } /* its pull up to go ba
   .svc-caret::after { animation: none; }
   .svc-desc::before, .svc-desc::after, .spiral-tag::before, .spiral-tag::after { animation: none; }
 }
-
-/* no backdrop blur on the case media's glass (chips, slides bar, compare handle): in Chromium a blur inside the
-   rounded, scrolling case sheet makes the images vanish whole or in tiles while scrolling back up */
-.case-media *, .case-media *::after, .case-media *::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

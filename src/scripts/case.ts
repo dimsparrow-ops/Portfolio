@@ -331,15 +331,11 @@ export function openCase(opts: { html?: string; onClose: () => void }) {
   const unwatch = onReducedChange((r) => lenis && (lenis.options.smoothWheel = !r));
   cleanup.push(() => gsap.ticker.remove(raf), unwatch);
 
-  const closeEls = L.querySelectorAll<HTMLElement>('[data-case-close]');
-  const onClose = () => opts.onClose();
-  closeEls.forEach((el) => el.addEventListener('click', onClose));
-  const onKey = (e: KeyboardEvent) => e.key === 'Escape' && opts.onClose();
-  window.addEventListener('keydown', onKey);
-  cleanup.push(() => {
-    closeEls.forEach((el) => el.removeEventListener('click', onClose));
-    window.removeEventListener('keydown', onKey);
-  });
+  // the close button and the backdrop live outside the case, so their listeners must go with it
+  const ac = new AbortController();
+  L.querySelectorAll<HTMLElement>('[data-case-close]').forEach((el) => el.addEventListener('click', () => opts.onClose(), { signal: ac.signal }));
+  window.addEventListener('keydown', (e) => e.key === 'Escape' && opts.onClose(), { signal: ac.signal });
+  cleanup.push(() => ac.abort());
 
   const tl = gsap
     .timeline({ onComplete: () => ScrollTrigger.refresh() })

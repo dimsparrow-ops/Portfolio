@@ -61,7 +61,8 @@ const wrap = (v: number, n: number) => v - n * Math.round(v / n);
 // eases v toward `to` by f and lands on it exactly once within 1e-4, so a scene at rest stops changing (and redrawing)
 const approach = (v: number, to: number, f: number) => (Math.abs(to - v) < 1e-4 ? to : v + (to - v) * f);
 // whether `vals` differ from `last`, which then takes them on
-const changed = (last: number[], vals: ArrayLike<number>) => {
+const NONE: number[] = [];
+const changed = (last: number[], vals: ArrayLike<number> = NONE) => {
   let same = last.length === vals.length;
   for (let i = 0; same && i < vals.length; i++) same = vals[i] === last[i];
   if (same) return false;
@@ -179,6 +180,7 @@ export function initWork(
     glow: el.hasAttribute('data-glow'),
   }));
   const byDepth = [...cards]; // paint order, re-sorted every frame (it barely changes, so that is cheap)
+  const sig: number[] = []; // scratch for a plate's draw values (render), reused so a frame allocates no arrays for it
 
   // ---------- layout ----------
   type Size = { w: number; h: number; gap: number; radius?: number };
@@ -303,8 +305,8 @@ export function initWork(
       c.from = { ...c.cur };
       c.hiddenPose = { ...c.cur };
       c.blend.v = 0;
-      const k = vis.indexOf(c);
-      const order = k < 0 ? 0 : Math.abs(k - offset);
+      const k = visIdx.get(c);
+      const order = k == null ? 0 : Math.abs(k - offset);
       gsap.to(c.blend, { v: 1, duration: dur.layout, ease: ease.inOut, delay: order * stagger.card });
     });
   }
@@ -334,7 +336,7 @@ export function initWork(
         v: 1,
         duration: dur.intro,
         ease: ease.out,
-        delay: delay + Math.abs(vis.indexOf(c) - (vis.length - 1) / 2) * 0.05,
+        delay: delay + Math.abs((visIdx.get(c) ?? -1) - (vis.length - 1) / 2) * 0.05,
         onComplete: () => (introDone = true),
       });
     });
@@ -546,11 +548,12 @@ export function initWork(
           // its aura's light keeps moving, so a scene with a super case in it never settles (except under reduced motion)
           if (c.glow && !reduced) dirty = true;
           // everything it is drawn with: its matrix and the rest
-          const sig = [plate.bend, plate.warpK, plate.swirl, plate.op, warp, plate.u, plate.v, p.w, p.h];
+          sig.length = 0;
+          sig.push(plate.bend, plate.warpK, plate.swirl, plate.op, warp, plate.u, plate.v, p.w, p.h);
           for (let i = 0; i < 16; i++) sig.push(mf[i]);
           if (changed(o.gl, sig)) dirty = true;
-        } else if (changed(o.gl, [])) dirty = true;
-      } else if (changed(o.gl, [])) dirty = true;
+        } else if (changed(o.gl)) dirty = true;
+      } else if (changed(o.gl)) dirty = true;
 
       // chips undo the depth scale, so they read at one size on every card (the showcase's front card, at z 0). Only
       // the cards that can be hovered show chips, so only theirs is kept current: each change restyles the chip row
@@ -694,9 +697,6 @@ export function initWork(
   const labelEl = stage.parentElement?.querySelector<HTMLElement>('[data-spiral-tag]') ?? null;
   const label = labelEl ? hoverLabel(labelEl, (y, h) => y - h / 2) : null;
   const tagType = labelEl ? typer(labelEl.querySelector<HTMLElement>('[data-tag-typed]')!) : null;
-  const onTagMove = (e: PointerEvent) => {
-    if (hovered && !byFocus) label?.follow(e.clientX, e.clientY);
-  };
   // x, y: where it shows up, if it shows up from nothing
   const labelOn = (c: Card, x: number, y: number) => {
     if (!label || !labelEl) return;
@@ -724,7 +724,10 @@ export function initWork(
     c.el.classList.remove('is-hover');
     label?.hide();
   };
-  const offs = cards.map((c) => {
+  // every listener goes through one signal, so destroy drops them all at once
+  const ac = new AbortController();
+  const on = { signal: ac.signal };
+  cards.forEach((c) => {
     // touch has no hover: a tap just opens the case (no tilt, WebGL warp or label)
     const enter = (e: PointerEvent) => {
       if (e.pointerType === 'touch' || dragging) return;
@@ -750,22 +753,19 @@ export function initWork(
     const onBlur = () => {
       if (focused === c) focused = null;
     };
-    c.el.addEventListener('pointerenter', enter);
-    c.el.addEventListener('pointerleave', leave);
-    c.el.addEventListener('focus', onFocus);
-    c.el.addEventListener('blur', onBlur);
-    return () => {
-      c.el.removeEventListener('pointerenter', enter);
-      c.el.removeEventListener('pointerleave', leave);
-      c.el.removeEventListener('focus', onFocus);
-      c.el.removeEventListener('blur', onBlur);
-    };
+    c.el.addEventListener('pointerenter', enter, on);
+    c.el.addEventListener('pointerleave', leave, on);
+    c.el.addEventListener('focus', onFocus, on);
+    c.el.addEventListener('blur', onBlur, on);
   });
 
+  // the pointer: the stage's lean, the hovered card's tilt, the label riding it, and a drag
   const onPointer = (e: PointerEvent) => {
     mx = e.clientX;
     my = e.clientY;
     inside = !ambient && e.pointerType !== 'touch' && my < window.innerHeight - NO_TILT_BOTTOM;
+    if (hovered && !byFocus) label?.follow(mx, my);
+    onMove(e);
   };
   const onOut = () => (inside = false);
   const onResize = () => {
@@ -782,21 +782,19 @@ export function initWork(
   };
   // as the Lab's ceiling: whether any of it is on screen
   const seen = new IntersectionObserver((es) => (onScreen = es[es.length - 1].isIntersecting));
-  window.addEventListener('pointermove', onPointer);
-  window.addEventListener('pointermove', onTagMove);
-  document.documentElement.addEventListener('pointerleave', onOut);
-  stage.addEventListener('wheel', onWheel, { passive: false });
-  stage.addEventListener('pointerdown', onDown);
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
-  window.addEventListener('pointercancel', onUp);
-  stage.addEventListener('click', onClick);
-  window.addEventListener('keydown', onKey);
-  window.addEventListener('resize', onResize);
-  document.addEventListener('visibilitychange', onVisibility);
-  world.addEventListener('transitionrun', onWorldRun);
-  world.addEventListener('transitionend', onWorldEnd);
-  world.addEventListener('transitioncancel', onWorldEnd);
+  window.addEventListener('pointermove', onPointer, on);
+  document.documentElement.addEventListener('pointerleave', onOut, on);
+  stage.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal });
+  stage.addEventListener('pointerdown', onDown, on);
+  window.addEventListener('pointerup', onUp, on);
+  window.addEventListener('pointercancel', onUp, on);
+  stage.addEventListener('click', onClick, on);
+  window.addEventListener('keydown', onKey, on);
+  window.addEventListener('resize', onResize, on);
+  document.addEventListener('visibilitychange', onVisibility, on);
+  world.addEventListener('transitionrun', onWorldRun, on);
+  world.addEventListener('transitionend', onWorldEnd, on);
+  world.addEventListener('transitioncancel', onWorldEnd, on);
 
   markView();
   gsap.ticker.add(render);
@@ -832,23 +830,8 @@ export function initWork(
         c.el.load(); // drops its buffers
         c.el.remove();
       });
-      document.removeEventListener('visibilitychange', onVisibility);
       sgl?.dispose();
-      offs.forEach((off) => off());
-      stage.removeEventListener('wheel', onWheel);
-      window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('pointermove', onTagMove);
-      document.documentElement.removeEventListener('pointerleave', onOut);
-      stage.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-      stage.removeEventListener('click', onClick);
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', onResize);
-      world.removeEventListener('transitionrun', onWorldRun);
-      world.removeEventListener('transitionend', onWorldEnd);
-      world.removeEventListener('transitioncancel', onWorldEnd);
+      ac.abort();
       tagType?.kill();
       label?.kill();
     },

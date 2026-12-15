@@ -24,7 +24,7 @@ Full detail per file: `docs/architecture.md`. **Read its section before editing 
 - `src/scripts/case.ts`: case overlay, Input/Approach/Outcomes accordion (scroll-synced from 901px, tap-only on phones). Media left, story right.
 - Page modules: `services.ts` (hover list), `about.ts` (`initSummon`, `initDeck`, `initReveals`, `initSayHiKey`), `flock.ts` (`initFlock`, the AI item), `lab.ts` (pull-back), `email.ts` (the SUMMON ME address copies on desktop, opens mail on touch; the "email me" key and Services always open mail). quickTo — never `overwrite`.
 - `src/scripts/motion.ts`: motion tokens + `rise`, `riseOnScroll`, `splitWords`, `typer`, `hoverLabel`, `isTyping`, `Destroy`. `reduced` is live.
-- `src/data/site.ts`: site info, nav, socials, services, timeline, lab items, records.
+- `src/data/site.ts`: site info, nav (its order = the router's slide order), services, timeline, lab items, records. The LinkedIn link (shown nowhere since December 2026) was removed; its URL is in git.
 
 ## Content
 - Tone of voice: `docs/tone-of-voice.md`. **Read it before writing or editing any copy.** It also records the approved About and Services copy. All site copy (About, Services, card lines, all eight cases) was rewritten to it in December 2026.

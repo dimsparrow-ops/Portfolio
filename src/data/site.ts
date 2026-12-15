@@ -8,10 +8,6 @@ export const site = {
   location: 'Lisbon, PT',
 };
 
-export const socials = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dimsi/' },
-];
-
 /** Page order drives the direction of the horizontal page slide. */
 export const pages = [
   { id: 'work', label: 'work', href: '/' },
@@ -65,7 +61,6 @@ export const timeline: { ai?: boolean; title: string; label?: string; company?: 
   { title: 'First design job', company: 'Thinkmobiles', years: '2016 — 2017', role: 'UX Designer', text: 'Political science didn’t lead anywhere, and the factory led somewhere I didn’t want to stay. A design course did the trick: Thinkmobiles hired me straight after. First year: layouts, flows, prototypes, and watching how senior designers made their calls.' },
 ];
 
-/** Design Lab items. h = placeholder height ratio for the masonry. */
 /** Design Lab items. Empty for now: the Lab shows a WIP block until the first real item goes in.
  *  h = height / width of its tile, hue = placeholder colour, demo = a "Demo" chip on it. */
 export const labItems: { title: string; h: number; hue: number; demo?: boolean }[] = [];
