@@ -43,7 +43,7 @@ float d=(persp-w.z)/persp;
 vec2 s=axis+w.xy/d;
 gl_Position=vec4((s.x/view.x*2.-1.)*d,(1.-s.y/view.y*2.)*d,clamp(-w.z/8000.,-1.,1.)*d,d);}`;
 // amt: 0..~1.4 (hover brightens it); t: seconds; dark: 1 on the dark theme, where the light adds up instead of tinting
-// (gold on a light page only tints, so there it is drawn 1.5× as strong and more opaque)
+// (gold on a light page only tints, so there it is drawn 1.6× as strong and more opaque)
 const AURA_FRAG = `precision highp float;uniform vec2 box;uniform vec4 pad;uniform float amt;uniform float t;uniform float dark;varying vec2 vL;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float spark(vec2 q,float sc,float sp,float th){vec2 g=q/sc+vec2(0.,t*sp);vec2 c=floor(g);vec2 f=fract(g)-.5;float r=h(c);
@@ -66,7 +66,7 @@ vec3 gold=mix(vec3(1.,.62,.1),vec3(1.,.84,.32),core);
 gold=mix(gold,vec3(1.,.97,.82),clamp(sp+halo*.5-.3,0.,1.)*dark);
 vec2 rim=vec2(box.x*.5+(vL.x<0.?pad.x:pad.z),box.y*.5+(vL.y<0.?pad.y:pad.w));
 float fade=smoothstep(1.,.35,length(vL/rim));
-float i=clamp((halo*.6+rays*.3+beam+sp*.7)*amt*fade*mix(1.5,1.,dark),0.,1.);
+float i=clamp((halo*.6+rays*.3+beam+sp*.7)*amt*fade*mix(1.6,1.,dark),0.,1.);
 gl_FragColor=vec4(gold*i,i*mix(.7,.25,dark));}`;
 
 /** One plate to draw this frame: the card's transform, its size, cover and the deformation (see VERT / FRAG). */
