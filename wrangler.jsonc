@@ -5,5 +5,12 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  // the site lives on dimsi.me only; without these two lines every deploy turns the workers.dev addresses back on
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "dimsi.me", "custom_domain": true },
+    { "pattern": "www.dimsi.me", "custom_domain": true }
+  ]
 }
