@@ -22,6 +22,9 @@
   --scrim: rgba(0, 0, 0, 0.5);        /* nav glass, case backdrop, chips on media */
   --nav-bg: rgba(232, 232, 232, 0.8); /* nav pill, greyer than the white page; ≈ #E9E9E9 on top of the page */
   --nav-ink: #a3a2a3;                 /* inactive nav tabs (design choice, ~2:1 on --nav-bg) */
+  --nav-bg-dark: rgba(44, 44, 46, 0.8); /* the dark nav: dark theme, and over SUMMON ME in both themes */
+  --nav-ink-dark: #7c7c80;
+  --nav-hover-dark: #f2f2f3;
   --key: #f26d90;                     /* say hi pink */
   --key-edge: #c4456a;
   --blue: #2979ff;                    /* focus ring */
@@ -102,8 +105,8 @@
   --ink-2: rgba(255, 255, 255, 0.5);
   --ink-3: rgba(255, 255, 255, 0.32);
   --line: rgba(255, 255, 255, 0.14);
-  --nav-bg: rgba(44, 44, 46, 0.8);
-  --nav-ink: #7c7c80;
+  --nav-bg: var(--nav-bg-dark);
+  --nav-ink: var(--nav-ink-dark);
   --page: #121214;
   --grid-line: rgba(255, 255, 255, 0.06);
   --button: #2a2a2c;
@@ -251,7 +254,10 @@ html.theme-fade .theme-switch span { transition: opacity 0.3s var(--ease-ui), tr
   --glass: blur(80px) saturate(1.4);
   backdrop-filter: var(--glass);
   -webkit-backdrop-filter: var(--glass);
+  transition: background-color 0.45s var(--ease-ui);
 }
+/* over SUMMON ME (dark in both themes) the nav is always the dark one; --ink here only drives the tabs' hover */
+html.is-summon .nav { --nav-bg: var(--nav-bg-dark); --nav-ink: var(--nav-ink-dark); --ink: var(--nav-hover-dark); }
 .nav a {
   position: relative; z-index: 1; -webkit-tap-highlight-color: transparent;
   height: var(--control-h); padding: 0 var(--s-4);
