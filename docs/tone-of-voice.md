@@ -90,7 +90,7 @@ At most two "actually" on the page (Research & strategy, Design systems). Rewrit
 
 Intro (the bold part renders grey):
 
-> I'm **Dim** — lead product designer in Lisbon. Ten years in, I design **the products schools, banks,
+> I'm **Dim** – lead product designer in Lisbon. Ten years in, I design **the products schools, banks,
 > hospitals and HR teams depend on. Lately, with a lot of AI.**
 
 Timeline: each entry gets a title (a stage of life, not a job title); company · years · role move to the small line under it.
@@ -104,7 +104,7 @@ Timeline: each entry gets a title (a stage of life, not a job title); company ·
 | Where the fundamentals stuck | PettersonApps · 2017 — 2020 · UX/UI Designer | Wireframes, prototypes and usability tests where real people bravely tried my designs. |
 | First design job | Thinkmobiles · 2016 — 2017 · UX Designer | Political science didn't lead anywhere, and the factory led somewhere I didn't want to stay. A design course did the trick: Thinkmobiles hired me straight after. First year: layouts, flows, prototypes, and watching how senior designers made their calls. |
 
-The intro and all timeline texts are approved by Dim (the intro reconfirmed on 2026-12-15 over four alternatives; on 2026-12-16 Dim swapped ", a lead" for "— lead"). The timeline names no single client project:
+The intro and all timeline texts are approved by Dim (the intro reconfirmed on 2026-12-15 over four alternatives; on 2026-12-16 Dim swapped ", a lead" for "– lead", an en dash: the em dash read as AI). The timeline names no single client project:
 projects end, the timeline should not go stale.
 
 Rejected on the way (don't bring back): titles that name one project ("Several products walk into one login")

@@ -32,7 +32,7 @@ export const services = [
 export const intro = {
   lead: "I'm ",
   accent: 'Dim',
-  text: '\u00a0— lead product designer in Lisbon. Ten years in, I design ', // no-break space: the dash never starts a line
+  text: '\u00a0– lead product designer in Lisbon. Ten years in, I design ', // no-break space: the dash never starts a line
   tail: 'the products schools, banks, hospitals and HR teams depend on. Lately, with a lot of AI.',
 };
 
