@@ -17,8 +17,8 @@ hue: 0
 metrics:
   - { value: "4.8", label: "App Store rating", before: "1.9" }
   - { value: "4.8", label: "Google Play rating", before: "2.8" }
-  - { value: "+186%", label: "Logins", note: "2022 to 2023" }
-  - { value: "+78%", label: "Users", note: "2020 to 2023" }
+  - { value: "42%", label: "Activation rate", before: "25%" }
+  - { value: "36%", label: "Retention", before: "22.5%" }
 sections:
   input:
     text: "Gulf Bank is one of Kuwait's leading banks, with more than 50 branches and a full range of accounts, cards and loans. Its app didn't live up to that: people rated it 1.9 in the App Store.\n\nThe bank asked for a redesign that would win back trust, catch up with the competition and make the phone the main way to bank. A standard banking app wouldn't do. It had to fit Kuwaiti habits and local regulation, and every department had its own requirements."
