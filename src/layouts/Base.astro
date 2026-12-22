@@ -17,7 +17,7 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     <script is:inline>
       // Loader shows once per browser session; later visits land directly.
       try { if (sessionStorage.getItem('seen')) document.documentElement.classList.add('is-loaded', 'skip-intro'); } catch (e) {}
