@@ -10,7 +10,7 @@ platform: mobile
 industry: "Fintech"
 product: "Mobile banking"
 role: "Product designer"
-mine: "I designed onboarding, the home screen, accounts and cards, AlDanah and the Arabic version, and helped keep the design system up to date."
+mine: "I worked on the redesign of the app and designed onboarding, the home screen, accounts and cards, Red Plus, cardless cash, AlDanah and the Arabic version. I also helped keep the design system up to date."
 summary: "Gulf Bank: the app of one of Kuwait's leading banks, redesigned flow by flow, from requirements to release."
 cover: "/work/gulf-bank/cover.webp"
 hue: 0
@@ -30,9 +30,9 @@ sections:
       - { kind: image, src: "/work/gulf-bank/cardless.webp", alt: "Cardless cash", caption: "Moving the bank to the phone meant moving cash there too. Like every flow, it started with the bank's requirements, and I went through them with the BA before designing anything. Now people can walk up to an ATM with just their phone and leave with cash." }
       - { kind: image, src: "/work/gulf-bank/red-plus.webp", alt: "Red Plus", caption: "The bank wanted all its products within reach on the phone. So we studied the live app and banking apps from around the world, and rethought how people choose and order a card. A student can get one and start paying right away, without going to a branch." }
       - { kind: video, src: "/work/gulf-bank/red-plus.mp4", alt: "Applying for Red Plus", caption: "A bank needs a lot of details before it gives someone a card. So we started with the structure: which steps are really needed and in what order. Then the BA and I designed the screens together. Now people can order a card the way they order anything else on their phone." }
-      - { kind: image, src: "/work/gulf-bank/home.webp", alt: "Home", caption: "The bank has something for everyone, but everyone uses something different. So there was no single right home screen, and we decided to leave that choice to people. Each person opens their own bank, not the same one for everybody." }
       - { kind: image, src: "/work/gulf-bank/account.webp", alt: "Salary account", caption: "The bank has many different accounts and cards. Instead of designing each one separately, we made one design that works for all of them. Learn one account, and you know them all." }
-      - { kind: image, src: "/work/gulf-bank/onboarding.webp", alt: "Onboarding", caption: "Opening an account is where everything starts, and this change was the hardest to get approved. The old version worked and nobody wanted to break it, so we came with a pitch and numbers. We also tested both versions with seven people each: six finished the old one, all seven finished the new one. In the new version, people open an account and get into the app in one go." }
+      - { kind: image, src: "/work/gulf-bank/onboarding.webp", alt: "Onboarding", caption: "Only 25% of new customers became active. They opened an account, then had to register in the app separately. We made it one journey, brought the bank a pitch with numbers and tested it with people. Activation is now 42%." }
+      - { kind: image, src: "/work/gulf-bank/home.webp", alt: "Home", caption: "The phone becomes the main way to bank only if people keep coming back to it. Everyone uses something different, so we let each person set up their own home screen. With the new design and more customers active from the start, retention grew from 22.5% to 36%." }
       - kind: compare
         alt: "Transfer receipt"
         caption: "Then came the Arabic version. It reads from right to left, so we rebuilt the layouts instead of only translating the words."
@@ -46,7 +46,7 @@ sections:
           - { src: "/work/gulf-bank/theme-light.webp", alt: "Light" }
           - { src: "/work/gulf-bank/theme-dark.webp", alt: "Dark" }
   outcomes:
-    text: "The app went from 1.9 to 4.8 in the App Store and won an iF Design Award in 2025."
+    text: "The bank wanted trust back, and the app went from 1.9 to 4.8 in the App Store. More new customers become active and more of them stay, so the phone is closer to being the main way to bank. In 2025 the app won an iF Design Award."
     media:
       - kind: slides
         alt: "iPhone Duo"
