@@ -4,7 +4,7 @@ Full detail moved out of CLAUDE.md. Read the section for a file before changing 
 
 ## Structure (src/)
 - `src/pages`: `index` (Work), `about`, `services`, `lab` (Design Lab), `work/[slug]` (case as overlay with its own URL).
-- `src/layouts/Base.astro`: loader, logo (`src/assets/logo.svg`, Dim's handwritten wordmark, inlined; white + `mix-blend-mode: difference`, so it is black on light and white on dark), Work controls, bottom nav, Say hi keycap, case layer.
+- `src/layouts/Base.astro`: loader (the same logo at 80px, swaying), logo (`src/assets/logo.svg`, Dim's handwritten wordmark, inlined; white + `mix-blend-mode: difference`, so it is black on light and white on dark), Work controls, bottom nav, Say hi keycap, case layer.
 - `src/scripts/app.ts`: client router (fetch + swap `main.page`). Pages slide horizontally in nav order;
   Design Lab is a "basement": the old page rises as a ceiling (`descend`), pull up at the top to go back (`ascend`).
   Work is never torn down when you leave it (`parked` in app.ts, `WorkApi.ambient(true)`: ignores pointer/wheel/keys, and stops rendering while out of sight or off the page, by an IntersectionObserver): building the stage again froze the slide back for ~300ms. Into the Lab its live page becomes the ceiling and climbing back brings it down as it was (no intro, same view and position); from About and Services the same page slides back in and replays its intro from the first project. Only a lost WebGL context (`WorkApi.lost`) makes a fresh one.

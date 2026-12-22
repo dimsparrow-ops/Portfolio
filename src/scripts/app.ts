@@ -334,7 +334,7 @@ function runLoader(): Promise<void> {
         .timeline({ onComplete: () => html.classList.add('is-loaded') })
         .to(p, { v: 100, duration: 0.35, ease: ease.ui, onUpdate: show })
         .to(meta, { yPercent: -120, duration: 0.5, ease: ease.in, stagger: 0.05 }, '+=0.1')
-        .to(mark, { scale: 0, rotateY: 180, duration: 0.6, ease: ease.inOut }, '<')
+        .to(mark, { scale: 0, rotateY: 90, duration: 0.6, ease: ease.inOut }, '<')
         .to(bar, { scaleY: 0, transformOrigin: 'bottom', duration: 0.3, ease: ease.ui }, '<')
         .fromTo(loader, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.0, ease: ease.inOut }, '-=0.15')
         .add(() => resolve(), '-=0.75');

@@ -325,15 +325,15 @@ body:not(.is-work) .ctrl { opacity: 0; transform: translateY(var(--s-4)); pointe
 }
 .loader-inner { display: grid; justify-items: center; gap: var(--s-6); perspective: 700px; }
 .loader-mark {
-  width: 80px; height: 80px; border-radius: var(--r-m); background: var(--ink);
-  animation: spin 2.4s linear infinite;
+  height: 80px; color: var(--ink);
   transform-style: preserve-3d;
-  box-shadow: var(--shadow-l);
 }
+/* the sway sits on the svg: app.ts moves .loader-mark on the way out, and a CSS animation there would override it */
+.loader-mark svg { display: block; height: 100%; width: auto; animation: sway 2.4s var(--ease-inout) infinite alternate; }
 .loader-meta { display: flex; gap: var(--s-4); color: var(--ink-2); overflow: hidden; }
 .loader-pct { color: var(--ink); min-width: 4ch; text-align: right; }
 .loader-bar { position: absolute; left: 0; bottom: 0; height: var(--s-1); width: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
-@keyframes spin { to { transform: rotateY(360deg) rotateX(12deg); } }
+@keyframes sway { from { transform: rotateY(-32deg) rotateX(8deg); } to { transform: rotateY(32deg) rotateX(-8deg); } } /* never past the side: a wordmark must not show mirrored */
 html.is-loaded .loader { display: none; }
 
 /* ---------- work stage ---------- */
