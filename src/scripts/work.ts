@@ -52,6 +52,8 @@ export interface WorkApi {
   pause(p: boolean): void;
   // the Lab keeps the live Work page as its ceiling: it keeps drifting but ignores the pointer, wheel and keys
   ambient(on: boolean): void;
+  /** Its WebGL context is gone: this stage cannot come back, a fresh one has to be made. */
+  readonly lost: boolean;
   destroy(): void;
 }
 
@@ -108,6 +110,24 @@ export function initWork(
     clips.set(src, c);
     return c;
   };
+  // still covers: one texture per image, shared by the case's repeats. texImage2D on an <img> decodes it on the main
+  // thread (~20ms each, a visible freeze for the whole set), so the file is decoded off it (createImageBitmap) and at
+  // most one is uploaded per frame; until then the card shows its CSS image
+  interface Cover { bmp: ImageBitmap | HTMLImageElement | null; tex: WebGLTexture | null; aspect: number }
+  const covers = new Map<string, Cover>();
+  let gone = false; // destroyed: a decode that lands later is dropped
+  const coverFor = (img: HTMLImageElement): Cover => {
+    let cover = covers.get(img.src);
+    if (cover) return cover;
+    const c: Cover = (cover = { bmp: null, tex: null, aspect: img.naturalWidth / img.naturalHeight });
+    covers.set(img.src, c);
+    fetch(img.src)
+      .then((r) => r.blob())
+      .then((b) => createImageBitmap(b))
+      .then((b) => (gone ? b.close() : (c.bmp = b)))
+      .catch(() => (c.bmp = img)); // an SVG, or no createImageBitmap: straight from the <img>
+    return c;
+  };
   const stopClips = () => clips.forEach((c) => c.el.paused || c.el.pause());
   const onVisibility = () => document.hidden && stopClips();
 
@@ -154,7 +174,11 @@ export function initWork(
   // where a plate faces the eye (angle π/2), counted in places from the middle of the ring
   const FRONT = Math.PI / 2 / 0.85;
   // the spiral opens with the first project (the newest) on the plate facing the eye
-  if (view === 'spiral') offset = target = prev = -Math.round(FRONT);
+  const toStart = () => {
+    offset = target = prev = view === 'spiral' ? -Math.round(FRONT) : 0;
+    vel = rub = rubV = 0;
+  };
+  toStart();
   // every view's plate bulges like the reference's: sin(πu)·0.2 on a 1.7-wide plate, out along the normal
   const BULGE = 0.2 / 1.7;
 
@@ -327,8 +351,13 @@ export function initWork(
     retarget();
   }
 
+  // also replayed when a parked stage comes back, so it starts over from the first project
   function intro(delay = 0) {
+    introDone = false;
+    toStart();
     cards.forEach((c, i) => {
+      gsap.killTweensOf(c.blend);
+      c.hiddenPose = undefined;
       c.from = { ...zero, ry: (i - 2.5) * 14 };
       c.cur = { ...c.from };
       c.blend.v = 0;
@@ -389,6 +418,7 @@ export function initWork(
     prev = offset;
     vel = approach(vel, d, k(0.25));
     const plates: Plate[] = [];
+    let uploaded = false; // one cover a frame (see coverFor)
     // the whole section leans toward the pointer too; the world is flat (see .stage-world), so each card carries the lean
     const wtx = inside && !reduced ? (mx / window.innerWidth) * 2 - 1 : 0;
     const wty = inside && !reduced ? (my / window.innerHeight) * 2 - 1 : 0;
@@ -471,8 +501,15 @@ export function initWork(
       // the cover goes through WebGL while it is curled or warped under the cursor
       const warp = reduced ? 0 : c.warp;
       if (sgl && c.img && !c.tex && c.img.complete && c.img.naturalWidth) {
-        c.tex = sgl.texture(c.img);
-        c.aspect = c.img.naturalWidth / c.img.naturalHeight;
+        const cover = coverFor(c.img);
+        if (!cover.tex && cover.bmp && !uploaded) {
+          cover.tex = sgl.texture(cover.bmp);
+          if ('close' in cover.bmp) cover.bmp.close();
+          cover.bmp = null;
+          uploaded = true;
+        }
+        c.tex = cover.tex;
+        c.aspect = cover.aspect;
       }
       // a playing video cover replaces the still once it has a frame
       const tex = (!reduced && c.clip?.tex) || c.tex;
@@ -780,7 +817,7 @@ export function initWork(
     worldEasing = Math.max(0, worldEasing - 1);
     worldRead = true;
   };
-  // as the Lab's ceiling: whether any of it is on screen
+  // parked (the Lab's ceiling, or off the page while you are on About or Services): whether any of it is on screen
   const seen = new IntersectionObserver((es) => (onScreen = es[es.length - 1].isIntersecting));
   window.addEventListener('pointermove', onPointer, on);
   document.documentElement.addEventListener('pointerleave', onOut, on);
@@ -808,7 +845,8 @@ export function initWork(
     },
     ambient(on) {
       ambient = on;
-      worldRead = true; // the stage moves between the page and the Lab's ceiling
+      worldRead = true; // the stage moves between the page and the Lab's ceiling, or leaves the page for a while
+      worldEasing = 0; // off the page its transitions end without an event
       if (on) {
         if (hovered) hoverOff(hovered);
         focused = null;
@@ -819,7 +857,12 @@ export function initWork(
         onScreen = true;
       }
     },
+    get lost() {
+      return !!sgl?.lost;
+    },
     destroy() {
+      gone = true;
+      covers.forEach((c) => c.bmp && 'close' in c.bmp && c.bmp.close());
       gsap.ticker.remove(render);
       clearTimeout(idle);
       seen.disconnect();

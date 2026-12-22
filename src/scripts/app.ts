@@ -18,8 +18,9 @@ const ORDER: readonly PageId[] = pages.map((p) => p.id); // site.ts: nav order s
 let lenis: Lenis;
 let current: { id: PageId; el: HTMLElement; destroy: () => void } | null = null;
 let work: WorkApi | null = null;
-// Work while you are down in the Lab: its live page is the Lab's ceiling, and climbing back brings that same page
-// down again, so the stage carries on from where it was instead of loading and playing its intro again
+// Work while you are elsewhere: its live page is kept, never torn down, because building the stage again (WebGL, every
+// cover decoded and uploaded) froze the slide back for ~300ms. In the Lab it is the ceiling, and climbing back brings it
+// down as it was; from About and Services it slides in with its intro played again. Off screen it does not render
 let parked: { el: HTMLElement; work: WorkApi; destroy: () => void } | null = null;
 let busy = false;
 let caseFromPush = false;
@@ -125,6 +126,8 @@ function slide(oldEl: HTMLElement, newEl: HTMLElement, dir: 1 | -1) {
     .to(oldEl, { xPercent: -30 * dir, duration: dur.page, ease: ease.inOut }, 0)
     .add(() => {
       oldEl.remove();
+      oldEl.classList.remove('is-transit'); // Work comes back as this same element
+      gsap.set(oldEl, { clearProps: 'transform,zIndex' });
       newEl.classList.remove('is-transit');
       gsap.set(newEl, { clearProps: 'transform,zIndex' });
     });
@@ -239,25 +242,29 @@ async function navigate(href: string, push: boolean, mode?: 'ascend') {
     location.href = href;
     return;
   }
-  let newEl = document.importNode(fresh, true);
   const oldEl = current.el;
   const from = current.id;
   if (target === 'lab') labReturn = norm(location.pathname);
-  if (target === 'lab' && from === 'work' && work) {
-    // Work keeps moving while it rises into the ceiling (it only stops listening to the pointer)
+  if (from === 'work' && work) {
+    // Work keeps moving while it leaves (it only stops listening to the pointer)
     parked = { el: oldEl, work, destroy: current.destroy };
     work.ambient(true);
     work = null;
   } else current.destroy();
-  // back to Work from the Lab: take the parked page out of the ceiling instead of a fresh copy (not named `back`: that
-  // would shadow back() for the case overlay's onClose above, which then throws)
-  const unparked = target === 'work' && from === 'lab' && parked ? parked : null;
+  // back to Work: the parked page instead of a fresh copy (not named `back`: that would shadow back() for the case
+  // overlay's onClose above, which then throws)
+  if (target === 'work' && parked?.work.lost) {
+    parked.destroy();
+    parked = null;
+  }
+  const unparked = target === 'work' ? parked : null;
+  const fromCeiling = !!unparked && oldEl.contains(unparked.el);
   if (unparked) {
     parked = null;
     unparked.el.inert = false;
     unparked.el.classList.remove('is-ceiling');
-    newEl = unparked.el;
   }
+  const newEl = unparked?.el ?? document.importNode(fresh, true);
   if (push) history.pushState({}, '', path + url.hash);
   document.title = doc.title;
 
@@ -274,16 +281,12 @@ async function navigate(href: string, push: boolean, mode?: 'ascend') {
     current = { id: 'work', el: newEl, destroy: unparked.destroy };
     work = unparked.work;
     work.ambient(false);
+    if (!fromCeiling) work.intro(0.35);
   } else {
     mount(target, newEl, true);
     if (target === 'work') work?.intro(0.35);
   }
   await tl.then();
-  // left the Lab for another page: the parked Work went with the Lab's ceiling
-  if (from === 'lab' && target !== 'lab' && parked) {
-    parked.destroy();
-    parked = null;
-  }
   ScrollTrigger.refresh();
   busy = false;
   // new page: move focus into it so keyboard and screen-reader users start from the top

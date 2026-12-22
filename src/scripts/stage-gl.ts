@@ -89,11 +89,13 @@ export interface Plate {
 }
 
 interface StageGL {
-  texture(src: HTMLImageElement | HTMLVideoElement): WebGLTexture | null;
+  texture(src: HTMLImageElement | HTMLVideoElement | ImageBitmap): WebGLTexture | null;
   /** A video cover's texture takes the frame the video shows now (same size as the one it was made from). */
   refresh(tex: WebGLTexture, video: HTMLVideoElement): void;
   /** The canvas was resized, which clears it: it needs a draw even when nothing moved. */
   readonly stale: boolean;
+  /** The browser took the context away (GPU reset, memory): nothing draws any more. */
+  readonly lost: boolean;
   /** ay: the axis' y in the stage (px); it sits mid-width. t: seconds, for the auras' light; dark: the dark theme */
   draw(plates: Plate[], persp: number, ay: number, t?: number, dark?: boolean): void;
   dispose(): void;
@@ -163,12 +165,15 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
   const fit = () => {
     const w = stage.clientWidth;
     const h = stage.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h) return; // off the page (Work is parked)
     vw = w;
     vh = h;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    const cw = Math.round(w * dpr);
+    const ch = Math.round(h * dpr);
+    if (canvas.width === cw && canvas.height === ch) return; // back on the page at the same size: keep the frame
+    canvas.width = cw;
+    canvas.height = ch;
     gl.viewport(0, 0, canvas.width, canvas.height);
     stale = true;
   };
@@ -195,6 +200,9 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
     },
     get stale() {
       return stale;
+    },
+    get lost() {
+      return gl.isContextLost();
     },
     draw(plates, persp, ay, t = 0, dark = false) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
