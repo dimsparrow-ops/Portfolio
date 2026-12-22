@@ -72,5 +72,5 @@ Full detail per file: `docs/architecture.md`. **Read its section before editing 
 - Full UI kit with component notes: https://claude.ai/artifact/CztnpuM9zBNaH4N9JhsMRQ (may lag behind the code).
 
 ## Open items
-- Logo (yellow smiley "DiM"), original images, timeline dates on About.
+- Logo in the loader (still a plain square; the header has `src/assets/logo.svg`, the favicon is `public/favicon.svg`), original images, timeline dates on About.
 - White label on #F26D90 is ~2.9:1 contrast — darken toward #D94F75 if readability suffers.

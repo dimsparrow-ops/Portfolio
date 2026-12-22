@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Logo from '../assets/logo.svg';
 import { pages, site, type PageId } from '../data/site';
 import geistUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 
@@ -16,7 +17,7 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c1c1e'/%3E%3C/svg%3E" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       // Loader shows once per browser session; later visits land directly.
       try { if (sessionStorage.getItem('seen')) document.documentElement.classList.add('is-loaded', 'skip-intro'); } catch (e) {}
@@ -33,7 +34,7 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
       <div class="loader-bar"></div>
     </div>
 
-    <a class="logo" href="/" data-route aria-label={`${site.name} — home`}></a>
+    <a class="logo" href="/" data-route aria-label={`${site.name} — home`}><Logo aria-hidden="true" /></a>
     <button class="theme-switch" type="button" data-theme-switch aria-label="Switch to dark theme">
       <span class="is-sun" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.01 4C12.562 4 13.01 4.448 13.01 5C13.01 5.552 12.562 6 12.01 6H12C11.448 6 11 5.552 11 5C11 4.448 11.448 4 12 4H12.01ZM7.06 6.05C7.613 6.05 8.06 6.498 8.06 7.05C8.06 7.603 7.613 8.05 7.06 8.05H7.05C6.498 8.05 6.05 7.603 6.05 7.05C6.05 6.498 6.498 6.05 7.05 6.05H7.06ZM16.96 6.05C17.512 6.05 17.96 6.498 17.96 7.05C17.96 7.603 17.512 8.05 16.96 8.05H16.95C16.397 8.05 15.95 7.603 15.95 7.05C15.95 6.498 16.397 6.05 16.95 6.05H16.96ZM8 12C8 9.791 9.791 8 12 8C14.209 8 16 9.791 16 12C16 14.209 14.209 16 12 16C9.791 16 8 14.209 8 12ZM5.01 11C5.562 11 6.01 11.448 6.01 12C6.01 12.552 5.562 13 5.01 13H5C4.448 13 4 12.552 4 12C4 11.448 4.448 11 5 11H5.01ZM19.01 11C19.562 11 20.01 11.448 20.01 12C20.01 12.552 19.562 13 19.01 13H19C18.448 13 18 12.552 18 12C18 11.448 18.448 11 19 11H19.01ZM7.06 15.95C7.613 15.95 8.06 16.397 8.06 16.95C8.06 17.502 7.613 17.95 7.06 17.95H7.05C6.498 17.95 6.05 17.502 6.05 16.95C6.05 16.397 6.498 15.95 7.05 15.95H7.06ZM16.96 15.95C17.512 15.95 17.96 16.397 17.96 16.95C17.96 17.502 17.512 17.95 16.96 17.95H16.95C16.397 17.95 15.95 17.502 15.95 16.95C15.95 16.397 16.397 15.95 16.95 15.95H16.96ZM12.01 18C12.562 18 13.01 18.448 13.01 19C13.01 19.552 12.562 20 12.01 20H12C11.448 20 11 19.552 11 19C11 18.448 11.448 18 12 18H12.01Z"/></svg></span>
       <span class="is-moon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.214 15.893C19.064 20.98 13.196 23.361 8.10801 21.212C3.02101 19.062 0.637014 13.195 2.78601 8.10701C4.35201 4.40201 7.97701 1.996 12 2C12.425 2 12.803 2.268 12.944 2.669C13.084 3.07 12.956 3.516 12.625 3.781C10.295 5.645 9.91701 9.045 11.781 11.375C12.806 12.658 14.358 13.405 16 13.405C17.642 13.405 19.194 12.658 20.219 11.375C20.484 11.044 20.93 10.916 21.331 11.056C21.732 11.197 22 11.575 22 12C22.004 13.337 21.736 14.662 21.214 15.893Z"/></svg></span>

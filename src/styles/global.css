@@ -74,7 +74,7 @@
 
   /* radius */
   --r-s: 4px;       /* cards, focus */
-  --r-m: 12px;      /* media, tiles, sheet, logo */
+  --r-m: 12px;      /* media, tiles, sheet */
   --r-card: 8px;    /* project cards: slightly softened corners */
   --r-l: 32px;      /* white page → dark space */
   --r-pill: 999px;
@@ -191,10 +191,11 @@ img, video { display: block; max-width: 100%; }
 
 .logo {
   position: fixed; z-index: 55; top: var(--s-6); left: var(--gutter);
-  width: 32px; height: 32px; border-radius: var(--r-m); background: #fff;
+  height: 32px; color: #fff;
   mix-blend-mode: difference; /* stays visible on white and on the dark spaces */
   transition: transform var(--dur-micro) var(--ease-ui);
 }
+.logo svg { display: block; height: 100%; width: auto; }
 .logo:hover { transform: rotate(-8deg) scale(1.06); }
 
 /* theme toggle, top-right: one icon, the theme it switches TO (moon on light, sun on dark); hover lays the grey
