@@ -639,8 +639,25 @@ html.is-loaded .loader { display: none; }
   border-radius: var(--r-pill); background: var(--key); color: var(--on-dark); font-size: var(--fs-s); white-space: nowrap;
 }
 
-/* phones: no hover box, and no room kept for the hover shift, so every service fits on one line */
-@media (max-width: 767px) { .svc-desc { display: none; } .svc-item { padding-inline: 0; } }
+/* phones: no room kept for the hover shift, so every service fits on one line. The list is centred while the box
+   (services.ts initTap) fits between it and the nav; on a short screen it moves up, and its type shrinks a little */
+@media (max-width: 767px) {
+  .services { padding-block: 0; grid-template-rows: minmax(var(--s-16), 1fr) auto minmax(calc(244px + env(safe-area-inset-bottom, 0px)), 1fr); }
+  .svc-list { grid-row: 2; }
+  .svc-item { padding-inline: 0; }
+  .svc-item a { font-size: clamp(28px, min(9.6vw, 5.4vh), 40px); white-space: nowrap; }
+}
+/* tap version (services.ts initTap: touch, or a phone-wide window): the box is parked under the list, its button is live */
+.svc-desc.is-tap { right: 0; margin-inline: auto; padding: var(--s-3) var(--s-4); gap: var(--s-2); }
+.svc-desc.is-tap .svc-desc-text { font-size: 14px; line-height: 20px; }
+.svc-desc.is-tap.is-on { pointer-events: auto; }
+.svc-item a[role='button'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* the box's bar has to fit a phone's width */
+@media (max-width: 767px) {
+  .svc-desc { grid-template-columns: minmax(0, 1fr); }
+  .svc-send { gap: var(--s-1); padding: 0 var(--s-3); font-size: 14px; }
+}
+@media (max-width: 359px) { .svc-think { display: none; } }
 
 /* ---------- about (laurent.fyi + joshpuckett.me) ---------- */
 .about { --about-sub: #6b6b70; --about-body: #3c3c40; --about-dim: #959595; position: relative; } /* local greys: AA on white, darker than --ink-2/-body */
