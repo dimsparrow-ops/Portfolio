@@ -32,8 +32,8 @@ export const services = [
 export const intro = {
   lead: "I'm ",
   accent: 'Dim',
-  text: '\u00a0– lead product designer in Lisbon. Ten years in, I design ', // no-break space: the dash never starts a line
-  tail: 'the products schools, banks, hospitals and HR teams depend on. Lately, with a lot of AI.',
+  text: '\u00a0– a lead product designer in Lisbon who still designs. ', // no-break space: the dash never starts a line
+  tail: 'Complicated products, mostly. One more version away from done.',
 };
 
 /** About "Listening to" record deck. One record is picked at random on every visit — add yours to the list.
@@ -53,12 +53,12 @@ export const records: Vinyl[] = [
  *  (the AI entry's free label, the rest company · years · role), then the text. Name no single client project:
  *  projects end, the timeline should not go stale (docs/tone-of-voice.md). */
 export const timeline: { ai?: boolean; title: string; label?: string; company?: string; years?: string; role?: string; text: string }[] = [
-  { ai: true, title: 'Half playground, half power tool', label: 'AI · Ongoing · Everywhere', text: 'I try every new model the week it comes out and plug the good ones into how I work. Some become odd little experiments, some become real products.' },
-  { title: 'Today', company: 'Qubstudio', years: '2023 — Now', role: 'Lead Product Designer', text: 'I lead a design team at Qubstudio and take on the complex products: safety platforms, banking apps, design systems, HR tools and AI.' },
-  { title: 'Growing a team', company: 'Qubstudio', years: '2021 — 2025', role: 'Product Designer + Design Manager', text: 'I managed ten designers without stepping away from my own product work. The competency matrix I built turned “How do I grow?” into a map.' },
-  { title: 'The deep-end years', company: 'Qubstudio', years: '2020 — 2023', role: 'Product Designer', text: 'Dashboards, SaaS platforms and mobile apps for fintech, healthcare and safety clients, each one from research to handoff.' },
-  { title: 'Where the fundamentals stuck', company: 'PettersonApps', years: '2017 — 2020', role: 'UX/UI Designer', text: 'Wireframes, prototypes and usability tests where real people bravely tried my designs.' },
-  { title: 'First design job', company: 'Thinkmobiles', years: '2016 — 2017', role: 'UX Designer', text: 'Political science didn’t lead anywhere, and the factory led somewhere I didn’t want to stay. A design course did the trick: Thinkmobiles hired me straight after. First year: layouts, flows, prototypes, and watching how senior designers made their calls.' },
+  { ai: true, title: 'New model, new week', label: 'AI · Ongoing · Everywhere', text: 'I try every new one the week it comes out. The good ones join the way I work. The rest become odd little experiments, and a few of those turn into real products.' },
+  { title: 'Today', company: 'Qubstudio', years: '2023 — Now', role: 'Lead Product Designer', text: 'I lead a design team and take the products with the most roles, rules and exceptions. I like those.' },
+  { title: 'Growing a team', company: 'Qubstudio', years: '2021 — 2025', role: 'Product Designer + Design Manager', text: 'Ten designers, plus my own product work. I was new to managing, so I wrote things down. That’s how we got a competency matrix.' },
+  { title: 'The deep-end years', company: 'Qubstudio', years: '2020 — 2023', role: 'Product Designer', text: 'I stopped getting tasks and started getting whole products. Research, flows, edge cases, and every question the developers had afterwards.' },
+  { title: 'Where the fundamentals stuck', company: 'PettersonApps', years: '2017 — 2020', role: 'UX/UI Designer', text: 'I drew wireframes, built prototypes and ran usability tests. Real people bravely tried my designs. I took notes.' },
+  { title: 'First design job', company: 'Thinkmobiles', years: '2016 — 2017', role: 'UX Designer', text: 'Political science didn’t lead anywhere. The factory led somewhere I didn’t want to stay. A design course did the trick: Thinkmobiles hired me straight after. I spent the first year watching how senior designers made their calls.' },
 ];
 
 /** Design Lab items. Empty for now: the Lab shows a WIP block until the first real item goes in.

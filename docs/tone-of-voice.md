@@ -90,21 +90,21 @@ At most two "actually" on the page (Research & strategy, Design systems). Rewrit
 
 Intro (the bold part renders grey):
 
-> I'm **Dim** – lead product designer in Lisbon. Ten years in, I design **the products schools, banks,
-> hospitals and HR teams depend on. Lately, with a lot of AI.**
+> I'm **Dim** – a lead product designer in Lisbon who still designs. **Complicated products, mostly.
+> One more version away from done.**
 
 Timeline: each entry gets a title (a stage of life, not a job title); company · years · role move to the small line under it.
 
 | Title | Line | Text |
 |---|---|---|
-| Half playground, half power tool | AI · Ongoing · Everywhere | I try every new model the week it comes out and plug the good ones into how I work. Some become odd little experiments, some become real products. |
-| Today | Qubstudio · 2023 — Now · Lead Product Designer | I lead a design team at Qubstudio and take on the complex products: safety platforms, banking apps, design systems, HR tools and AI. |
-| Growing a team | Qubstudio · 2021 — 2025 · Product Designer + Design Manager | I managed ten designers without stepping away from my own product work. The competency matrix I built turned "How do I grow?" into a map. |
-| The deep-end years | Qubstudio · 2020 — 2023 · Product Designer | Dashboards, SaaS platforms and mobile apps for fintech, healthcare and safety clients, each one from research to handoff. |
-| Where the fundamentals stuck | PettersonApps · 2017 — 2020 · UX/UI Designer | Wireframes, prototypes and usability tests where real people bravely tried my designs. |
-| First design job | Thinkmobiles · 2016 — 2017 · UX Designer | Political science didn't lead anywhere, and the factory led somewhere I didn't want to stay. A design course did the trick: Thinkmobiles hired me straight after. First year: layouts, flows, prototypes, and watching how senior designers made their calls. |
+| New model, new week | AI · Ongoing · Everywhere | I try every new one the week it comes out. The good ones join the way I work. The rest become odd little experiments, and a few of those turn into real products. |
+| Today | Qubstudio · 2023 — Now · Lead Product Designer | I lead a design team and take the products with the most roles, rules and exceptions. I like those. |
+| Growing a team | Qubstudio · 2021 — 2025 · Product Designer + Design Manager | Ten designers, plus my own product work. I was new to managing, so I wrote things down. That's how we got a competency matrix. |
+| The deep-end years | Qubstudio · 2020 — 2023 · Product Designer | I stopped getting tasks and started getting whole products. Research, flows, edge cases, and every question the developers had afterwards. |
+| Where the fundamentals stuck | PettersonApps · 2017 — 2020 · UX/UI Designer | I drew wireframes, built prototypes and ran usability tests. Real people bravely tried my designs. I took notes. |
+| First design job | Thinkmobiles · 2016 — 2017 · UX Designer | Political science didn't lead anywhere. The factory led somewhere I didn't want to stay. A design course did the trick: Thinkmobiles hired me straight after. I spent the first year watching how senior designers made their calls. |
 
-The intro and all timeline texts are approved by Dim (the intro reconfirmed on 2026-12-15 over four alternatives; on 2026-12-16 Dim swapped ", a lead" for "– lead", an en dash: the em dash read as AI). The timeline names no single client project:
+The intro and all timeline texts are approved by Dim. The intro and the timeline were rewritten on 2026-12-23, in short dry sentences and without lists of industries. In the intro Dim dropped the years of experience and the list of industries, and doesn't want political science or the factory in it (they stay in the timeline). The dash is an en dash: the em dash read as AI. The timeline names no single client project:
 projects end, the timeline should not go stale.
 
 Rejected on the way (don't bring back): titles that name one project ("Several products walk into one login")
