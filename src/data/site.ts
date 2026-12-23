@@ -19,13 +19,13 @@ export const pages = [
 export type PageId = (typeof pages)[number]['id'];
 
 export const services = [
-  { title: 'Research & strategy', text: "We have strong opinions, a long backlog and zero evidence. Find out what our users actually struggle with, then turn it into a direction we can defend in front of the board." },
-  { title: 'Product design', text: "Conversion is flat, users drop off halfway and nobody knows why. Dig into the numbers, talk to real users and design changes that show up in revenue. No templates, please." },
-  { title: 'Enterprise UX', text: "We have seven products, seven logins, hundreds of edge cases and an admin panel only one person understands. Turn it all into one product that feels simple, without breaking anything." },
-  { title: 'Design systems', text: "Five teams, five shades of blue, and every button is slightly different. Build us a system that lets us ship like one team, with docs people will actually read." },
-  { title: 'Design engineering', text: "Skip the 30-page spec. We need a working prototype by Friday to test with real users. Code, AI, duct tape: whatever gets us there." },
-  { title: 'Design leadership', text: "Talented designers, no direction: every team ships its own version of the product. Take the lead, make the hard calls and grow the people while you’re at it." },
-  { title: 'Uncharted problems', text: "Our idea doesn’t fit any template, and that’s the point. Help us work out what it should be, then make it real. Are you in?" },
+  { title: 'Research & strategy', text: "Strong opinions, a long backlog, zero evidence. Find out what our users actually struggle with, then give us a direction we can defend in front of the board." },
+  { title: 'Product design', text: "Users drop off halfway and we have five theories about why. Find the real reason and fix it. Please don’t start with the button colour." },
+  { title: 'Enterprise UX', text: "Seven products, seven logins and an admin panel only one person understands. Turn it into one product. That person goes on holiday in June." },
+  { title: 'Design systems', text: "Five teams, five shades of blue, and every button is slightly different. Build us one system, with docs people will actually read." },
+  { title: 'Design engineering', text: "Skip the 30-page spec. We need a working prototype by Friday. Code, AI, duct tape: whatever gets us there." },
+  { title: 'Design leadership', text: "Good designers, no direction, and every team ships its own version of the product. Take the lead, make the hard calls and help the people grow while you’re at it." },
+  { title: 'Uncharted problems', text: "We can’t explain it yet, but we’re very excited about it. Help us work out what it is, then make it real." },
 ];
 
 /** About intro: the name and the closing phrase (tail) are set apart (rendered grey). Tone: docs/tone-of-voice.md. */

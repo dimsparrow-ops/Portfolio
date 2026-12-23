@@ -84,7 +84,7 @@ Say what was decided and why. Never describe what is on the screen: the visual s
 ## Services (on the site, `services` in `src/data/site.ts`)
 
 The page reads as a prompt typed to "dimAI", so every item is the client talking: an ironic, specific pain, then a plain request.
-At most two "actually" on the page (Research & strategy, Design systems). Rewritten to this ToV in December 2026.
+At most two "actually" on the page (Research & strategy, Design systems). Rewritten to this ToV in December 2026, shortened with Dim on 2026-12-23: all seven texts are approved.
 
 ## About (on the site, `intro` and `timeline` in `src/data/site.ts`)
 
