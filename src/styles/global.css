@@ -704,14 +704,16 @@ html.is-loaded .loader { display: none; }
 .track-meta { font: 400 var(--fs-xs)/16px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--about-sub); }
 @media (max-width: 767px) {
   .about-content { padding-top: var(--s-32); }
-  .intro { font-size: var(--fs-l); line-height: 40px; }
-  .now { grid-template-columns: 1fr; row-gap: var(--s-3); }
+  .intro { font-size: 24px; line-height: 28px; } /* same 1.2 as on desktop */
+  .now { grid-template-columns: 1fr; row-gap: var(--s-3); padding-top: var(--s-16); } /* the column's gap: the same above the divider, under it and under the record */
   .now-body { gap: var(--s-5); }
   .deck { --size: 128px; --slot: 40px; }
 }
 /* AI section murmuration (initFlock): while the letters fly, a fixed canvas draws them and the DOM text goes clear */
 .flock { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
+@media (max-width: 767px) { .flock { z-index: 40; } } /* the block often passes behind the nav here: the letters go under its glass, like the text */
 .tl-item.is-flock :is(.tl-title, .tl-when, p) { color: transparent; }
+@media (pointer: coarse) { .tl-item[data-ai] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } } /* a finger resting on it scatters the letters instead of selecting them */
 
 .tl-item p { margin: 0; color: var(--about-body); text-wrap: pretty; }
 
@@ -724,12 +726,14 @@ html.is-loaded .loader { display: none; }
   padding: var(--s-40) var(--gutter) var(--s-16);
   overflow: hidden;
 }
+@media (pointer: coarse) { .hi { user-select: none; -webkit-user-select: none; } } /* holding a finger lifts the letters, it must not select the address */
 .hi::before { --grid-line: rgba(255, 255, 255, 0.06); } /* the Work/Services grid (.page--work::before), white on the dark space */
 .hi-links { position: relative; z-index: 2; display: flex; justify-content: center; gap: var(--s-6); color: var(--on-dark-2); }
 .hi-links a { display: inline-flex; align-items: center; gap: var(--s-2); font: 14px/var(--lh-ui) var(--font-mono); letter-spacing: 0; text-transform: lowercase; transition: color var(--dur-micro) var(--ease-ui); }
 .hi-links svg { width: 16px; height: 16px; flex: none; }
 .hi-links a.is-copied { color: var(--on-dark); }
 .hi-links a.is-copied svg { display: none; }
+@media not ((hover: hover) and (pointer: fine)) { .hi-links svg { display: none; } } /* touch: the address opens mail, nothing is copied (email.ts) */
 .hi-links a:hover { color: var(--on-dark); }
 .hi-word {
   display: flex; justify-content: center; align-items: flex-end;

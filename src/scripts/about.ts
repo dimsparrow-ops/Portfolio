@@ -59,11 +59,11 @@ function initSummon(root: HTMLElement): Destroy {
     sy: gsap.quickTo(l, 'scaleY', { duration: 0.35, ease: 'power3' }),
     sx: gsap.quickTo(l, 'scaleX', { duration: 0.35, ease: 'power3' }),
   }));
-  const onMove = (e: PointerEvent) => {
+  const lift = (x: number) => {
     if (!risen) return;
     letters.forEach((l, i) => {
       const r = l.getBoundingClientRect();
-      const d = (e.clientX - (r.left + r.width / 2)) / (r.width * 0.7);
+      const d = (x - (r.left + r.width / 2)) / (r.width * 0.7);
       const inf = Math.exp(-d * d);
       to[i].sy(1 + 0.75 * inf);
       to[i].sx(1 + 0.08 * inf);
@@ -71,14 +71,30 @@ function initSummon(root: HTMLElement): Destroy {
   };
   // return through the same quickTo tweens (overwriting them would kill the dock for good)
   const onLeave = () => to.forEach((t) => (t.sy(1), t.sx(1)));
-  const dock = finePointer() && !reduced;
-  if (dock) {
-    hi.addEventListener('pointermove', onMove, { signal: ac.signal });
-    hi.addEventListener('pointerleave', onLeave, { signal: ac.signal });
+  let hold = 0;
+  if (!reduced) {
+    const on = { passive: true, signal: ac.signal };
+    hi.addEventListener('pointermove', (e) => e.pointerType !== 'touch' && lift(e.clientX), on);
+    hi.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && onLeave(), on);
+    // a finger: held down it keeps its letter up, sliding runs along the word. Touch events, as in flock.ts: pointer
+    // events are cancelled once the page scrolls. A quick tap still lifts the letter before it drops
+    const touch = (e: TouchEvent) => {
+      clearTimeout(hold);
+      lift(e.touches[0].clientX);
+    };
+    const untouch = () => {
+      clearTimeout(hold);
+      hold = window.setTimeout(onLeave, 200);
+    };
+    hi.addEventListener('touchstart', touch, on);
+    hi.addEventListener('touchmove', touch, on);
+    hi.addEventListener('touchend', untouch, on);
+    hi.addEventListener('touchcancel', untouch, on);
   }
   return () => {
     trigger.kill();
     ac.abort();
+    clearTimeout(hold);
     cancelAnimationFrame(fitRaf);
     gsap.killTweensOf(letters);
   };

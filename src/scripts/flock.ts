@@ -1,13 +1,14 @@
-import { gsap, finePointer, reduced, type Destroy } from './motion';
+import { gsap, reduced, type Destroy } from './motion';
 
 /**
- * AI timeline item, "murmuration" (studioblunt.com experiments): on hover its letters lift off the page as a flock.
+ * AI timeline item, "murmuration" (studioblunt.com experiments): on hover, or under a finger
+ * (a scroll that starts on it counts too), its letters lift off the page as a flock.
  * Letters within reach of the pointer scatter from it, swirling round it, and spring back home.
  * The DOM text stays put (transparent while the flock flies) and a fixed canvas draws the letters, measured per glyph.
  */
 export function initFlock(root: HTMLElement): Destroy {
   const item = root.querySelector<HTMLElement>('[data-ai]');
-  if (!item || !finePointer() || reduced) return () => {};
+  if (!item || reduced) return () => {};
 
   const R = 120; // px around the pointer that scares letters
   const K = 0.014; // spring home, per 60fps frame
@@ -26,10 +27,13 @@ export function initFlock(root: HTMLElement): Destroy {
   const ctx = cv.getContext('2d')!;
   document.body.append(cv);
   let dpr = 1;
+  let wide = 0; // the width the letters were measured at
   const size = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(innerWidth * dpr);
     cv.height = Math.round(innerHeight * dpr);
+    cv.style.height = `${innerHeight}px`; // a phone's 100% need not be its innerHeight while the toolbar moves
+    wide = innerWidth;
   };
 
   // every glyph of the label and the copy: its box (relative to the item), font and colour
@@ -133,9 +137,9 @@ export function initFlock(root: HTMLElement): Destroy {
     raf = requestAnimationFrame(frame);
   };
 
-  const enter = (e: PointerEvent) => {
-    px = e.clientX;
-    py = e.clientY;
+  const enter = (x: number, y: number) => {
+    px = x;
+    py = y;
     if (inside) return;
     // mid reveal the words are still down in their masks: no flock until they have landed
     if (Array.from(item.querySelectorAll('.wi')).some((w) => gsap.isTweening(w) || Number(gsap.getProperty(w, 'yPercent')) !== 0)) return;
@@ -150,26 +154,49 @@ export function initFlock(root: HTMLElement): Destroy {
       raf = requestAnimationFrame(frame);
     }
   };
-  const move = (e: PointerEvent) => (inside ? ((px = e.clientX), (py = e.clientY)) : enter(e));
   const leave = () => (inside = false);
+  const mouse = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch') enter(e.clientX, e.clientY);
+  };
+  // fingers go through touch events: pointer events are cancelled the moment the page starts to scroll, these keep
+  // coming. They are passive, so the scroll is never held up
+  let lift = 0;
+  const touch = (e: TouchEvent) => {
+    clearTimeout(lift);
+    enter(e.touches[0].clientX, e.touches[0].clientY);
+  };
+  const untouch = () => {
+    clearTimeout(lift);
+    lift = window.setTimeout(leave, 200); // a quick tap still scatters them
+  };
   // the page can scroll the item out from under a still pointer, with no pointerleave until the pointer moves
   const onScroll = () => {
     if (!inside) return;
     const r = item.getBoundingClientRect();
     if (px < r.left || px > r.right || py < r.top || py > r.bottom) leave();
   };
-  // the layout under the flock changed: land every letter at once
-  const onResize = () => raf && stop();
+  // the layout under the flock changed: land every letter at once. Height alone is a phone's toolbar sliding away
+  // mid scroll: the text has not moved, only the canvas has to follow
+  const onResize = () => {
+    if (!raf) return;
+    if (innerWidth === wide) size();
+    else stop();
+  };
   const ac = new AbortController();
   const on = { passive: true, signal: ac.signal };
-  item.addEventListener('pointerenter', enter, on);
-  item.addEventListener('pointermove', move, on);
-  item.addEventListener('pointerleave', leave, on);
+  item.addEventListener('pointerenter', mouse, on);
+  item.addEventListener('pointermove', mouse, on);
+  item.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && leave(), on);
+  item.addEventListener('touchstart', touch, on);
+  item.addEventListener('touchmove', touch, on);
+  item.addEventListener('touchend', untouch, on);
+  item.addEventListener('touchcancel', untouch, on);
   window.addEventListener('scroll', onScroll, on);
   window.addEventListener('resize', onResize, on);
 
   return () => {
     stop();
+    clearTimeout(lift);
     ac.abort();
     cv.remove();
   };
