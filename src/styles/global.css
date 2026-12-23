@@ -241,7 +241,7 @@ html.theme-fade .theme-switch span { transition: opacity 0.3s var(--ease-ui), tr
 }
 .sayhi-btn:hover { --depth: 2px; }
 .sayhi-btn:active, .sayhi-btn.is-pressed { --depth: 0px; }
-.sayhi-btn .sayhi-label { display: inline-block; }
+.sayhi-btn .sayhi-label { display: inline-block; min-width: calc(9 * (1ch + var(--ls-caps))); text-align: center; } /* as wide as "say hello" (9 mono letters), so the tabs stay put when it reads "email me" */
 .sayhi-btn .arrow { font-size: var(--fs-s); transform: translateY(-1px); }
 
 /* Bottom navigation pill (leoleo.studio) with blurred glass (Brand Appart) */
@@ -296,15 +296,45 @@ html.is-summon .nav { --nav-bg: var(--nav-bg-dark); --nav-ink: var(--nav-ink-dar
 body:not(.is-work) .ctrl { opacity: 0; transform: translateY(var(--s-4)); pointer-events: none; }
 
 @media (max-width: 767px) {
+  /* the key leaves the pill for the top-right corner (below), so its three tabs share the full width. The key is fixed inside
+     .nav: nothing on .nav may make it the containing block, hence no transform here and the glass on ::before */
   .nav {
-    bottom: calc(var(--s-3) + env(safe-area-inset-bottom, 0px)); width: calc(100% - var(--s-6)); justify-content: space-between; gap: 0;
-    --glass: blur(24px) saturate(1.4); /* 80px blur re-rasterises every frame over the moving cards: too heavy on phones */
+    bottom: calc(var(--s-3) + env(safe-area-inset-bottom, 0px)); left: var(--s-3); right: var(--s-3); transform: none; gap: 0;
+    background: none; backdrop-filter: none; -webkit-backdrop-filter: none;
   }
-  .nav a { padding: 0 var(--s-1); flex: 1 1 auto; justify-content: center; }
-  .ctrl { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); gap: var(--s-3); }
-  .ctrl--view { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); } /* the views no longer fit beside the filter on a phone: they stack */
-  .nav a.sayhi-btn { padding: 0 var(--s-3); margin-left: var(--s-1); flex: none; gap: var(--s-1); }
+  .nav a:not(.sayhi-btn) { flex: 1; justify-content: center; }
+  .nav::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--nav-bg); transition: background-color 0.45s var(--ease-ui);
+    --glass: blur(24px) saturate(1.4); /* 80px blur re-rasterises every frame over the moving cards: too heavy on phones */
+    backdrop-filter: var(--glass);
+    -webkit-backdrop-filter: var(--glass);
+  }
+  /* the views on the nav's own glass, 8px above it and centred: bare text got lost over the cards */
+  .ctrl--view {
+    left: 0; right: 0; width: fit-content; margin-inline: auto; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); height: var(--control-h); padding: 0 var(--s-4); gap: var(--s-4);
+    border-radius: var(--r-pill); background: var(--nav-bg); font-size: 14px;
+    --glass: blur(24px) saturate(1.4);
+    backdrop-filter: var(--glass);
+    -webkit-backdrop-filter: var(--glass);
+  }
+  .ctrl--view button { height: 100%; padding: 0; }
+  .ctrl--view button:not(.is-active) { color: var(--nav-ink); }
+  .ctrl--filter { display: none; } /* cases · design lab: off on phones for now (Dim, December 2026). To bring it back, drop this and give it a row above .ctrl--view: the two do not fit in one */
   .logo { top: var(--s-4); }
+  .theme-switch { top: calc(var(--s-4) - 4px); } /* follows the logo up: centred on it, as on desktop */
+  /* Say hello / email me: beside the theme switch, its face and edge centred on the logo; over SUMMON ME, where the
+     switch goes, it slides into its corner */
+  .nav a.sayhi-btn {
+    position: fixed; top: calc(var(--s-4) - 4px); right: calc(var(--gutter) + 40px + var(--s-1));
+    margin: 0; padding: 0 var(--s-3); gap: var(--s-1);
+    transition: transform 0.12s var(--ease-ui), box-shadow 0.12s var(--ease-ui), translate 0.45s var(--ease-inout);
+  }
+  html.is-summon .nav a.sayhi-btn { translate: calc(40px + var(--s-1)) 0; }
+}
+
+/* tablets (and windows of that width): centred as on desktop, the tabs a little roomier for a finger */
+@media (min-width: 768px) and (max-width: 1023px), (min-width: 768px) and (pointer: coarse) {
+  .nav a:not(.sayhi-btn) { padding-inline: var(--s-6); }
 }
 
 /* ---------- pages + router ---------- */
