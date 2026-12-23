@@ -6,6 +6,8 @@ import geistUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.w
 
 interface Props { page: PageId; title?: string; description?: string; }
 const { page, title, description = `${site.name} — ${site.role}. Selected work, services and experiments.` } = Astro.props;
+// Umami Cloud's website ID (Settings → Websites). Public by design; empty = no analytics at all
+const umamiId = '2e837ceb-05bb-4914-aad2-cfc943658a95';
 const fullTitle = title ? `${title} — Dim` : 'Dim';
 ---
 <!doctype html>
@@ -24,6 +26,9 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
       // theme before first paint (the switcher top-right stores it), so a dark visit never flashes white
       try { if (localStorage.getItem('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#161618'); } } catch (e) {}
     </script>
+    {import.meta.env.PROD && umamiId && (
+      <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={umamiId} data-domains="dimsi.me,www.dimsi.me"></script>
+    )}
   </head>
   <body class:list={[`is-${page}`]}>
     <div class="loader" aria-hidden="true">

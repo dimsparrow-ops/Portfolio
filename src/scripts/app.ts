@@ -6,6 +6,7 @@ import { initServices } from './services';
 import { initAbout } from './about';
 import { initLab } from './lab';
 import { initCopyEmail } from './email';
+import { initTracking, track } from './track';
 import { pages, type PageId } from '../data/site';
 
 /**
@@ -346,6 +347,7 @@ function runLoader(): Promise<void> {
 // ---------- boot ----------
 export function boot() {
   initCopyEmail();
+  initTracking();
   lenis = new Lenis({ lerp: 0.1, smoothWheel: !reduced });
   onReducedChange((r) => (lenis.options.smoothWheel = !r));
   gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -423,8 +425,10 @@ export function boot() {
     key.classList.add('is-pressed');
     setTimeout(() => {
       key.classList.remove('is-pressed');
-      if (key.href.startsWith('mailto:')) location.href = key.href; // on SUMMON ME the key is "email me"
-      else go(key.href);
+      if (key.href.startsWith('mailto:')) {
+        track('email', { page: location.pathname });
+        location.href = key.href; // on SUMMON ME the key is "email me"
+      } else go(key.href);
     }, 140);
   });
 }
