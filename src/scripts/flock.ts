@@ -2,19 +2,18 @@ import { gsap, finePointer, reduced, type Destroy } from './motion';
 
 /**
  * AI timeline item, "murmuration" (studioblunt.com experiments): on hover its letters lift off the page as a flock.
- * A small grey square chases the pointer; letters within reach scatter from it, swirling round it, and spring back home.
+ * Letters within reach of the pointer scatter from it, swirling round it, and spring back home.
  * The DOM text stays put (transparent while the flock flies) and a fixed canvas draws the letters, measured per glyph.
  */
 export function initFlock(root: HTMLElement): Destroy {
   const item = root.querySelector<HTMLElement>('[data-ai]');
   if (!item || !finePointer() || reduced) return () => {};
 
-  const R = 120; // px the square scares letters from
+  const R = 120; // px around the pointer that scares letters
   const K = 0.014; // spring home, per 60fps frame
   const DAMP = 0.9;
   const PUSH = 2.2;
-  const SWIRL = 0.9; // sideways share of the push: letters stream round the square instead of straight away
-  const SQ = 12; // the square's side
+  const SWIRL = 0.9; // sideways share of the push: letters stream round the pointer instead of straight away
 
   type P = { ch: string; g: number; w: number; hx: number; hy: number; x: number; y: number; vx: number; vy: number; s: number };
   type G = { font: string; color: string; lift: number };
@@ -72,9 +71,8 @@ export function initFlock(root: HTMLElement): Destroy {
   let inside = false;
   let px = 0; // pointer, client px
   let py = 0;
-  let sx = 0; // the square, client px
+  let sx = 0; // the point letters flee: the pointer with a lag, client px
   let sy = 0;
-  let sa = 0; // its opacity
   const stop = () => {
     cancelAnimationFrame(raf);
     raf = 0;
@@ -86,14 +84,13 @@ export function initFlock(root: HTMLElement): Destroy {
     const f = Math.min((now - last) / (1000 / 60), 3);
     last = now;
     const ir = item.getBoundingClientRect();
-    // the square chases the pointer with a lag, like the reference's predator
+    // it chases the pointer with a lag, like the reference's predator, so the flock turns smoothly
     sx += (px - sx) * Math.min(0.18 * f, 1);
     sy += (py - sy) * Math.min(0.18 * f, 1);
-    sa += ((inside ? 1 : 0) - sa) * Math.min(0.2 * f, 1);
     const qx = sx - ir.left;
     const qy = sy - ir.top;
     const damp = Math.pow(DAMP, f);
-    let busy = sa > 0.01;
+    let busy = inside;
     for (const p of ps) {
       p.vx += (p.hx - p.x) * K * f;
       p.vy += (p.hy - p.y) * K * f;
@@ -133,13 +130,6 @@ export function initFlock(root: HTMLElement): Destroy {
         ctx.fillText(p.ch, -p.w / 2, g.lift);
       }
     });
-    if (sa > 0.01) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = gs[0]?.color ?? '#888';
-      ctx.globalAlpha = sa * 0.45;
-      ctx.fillRect(Math.round(sx - SQ / 2), Math.round(sy - SQ / 2), SQ, SQ);
-      ctx.globalAlpha = 1;
-    }
     raf = requestAnimationFrame(frame);
   };
 
