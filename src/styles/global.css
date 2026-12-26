@@ -73,6 +73,7 @@
   --s-40: 160px;
   --gutter: var(--s-6);
   --control-h: 40px;
+  --nav-tab: var(--control-h); /* a tab of the bottom nav; taller on phones, and what stands above the nav follows it */
 
   /* radius */
   --r-s: 4px;       /* cards, focus */
@@ -99,7 +100,7 @@
   --dur-layout: 0.75s;
 }
 @media (max-width: 767px) {
-  :root { --gutter: var(--s-4); }
+  :root { --gutter: var(--s-4); --nav-tab: var(--s-12); }
 }
 /* dark theme (the switcher top-right, Base.astro): same tokens, darker values. Design Lab and SUMMON ME stay --lab */
 :root[data-theme='dark'] {
@@ -270,7 +271,7 @@ html.theme-fade .theme-switch span { transition: opacity 0.3s var(--ease-ui), tr
 html.is-summon .nav { --nav-bg: var(--nav-bg-dark); --nav-ink: var(--nav-ink-dark); --ink: var(--nav-hover-dark); }
 .nav a {
   position: relative; z-index: 1; -webkit-tap-highlight-color: transparent;
-  height: var(--control-h); padding: 0 var(--s-4);
+  height: var(--nav-tab); padding: 0 var(--s-4);
   display: inline-flex; align-items: center;
   font-size: var(--fs-s); color: var(--nav-ink);
   border-radius: var(--r-pill);
@@ -283,7 +284,7 @@ html.is-summon .nav { --nav-bg: var(--nav-bg-dark); --nav-ink: var(--nav-ink-dar
 /* keycap face (36px) + its 4px edge = the 40px row every tab sits in, so all insets stay 4px */
 .nav a.sayhi-btn { height: calc(var(--control-h) - 4px); align-self: flex-start; }
 .nav-indicator {
-  position: absolute; top: var(--s-1); left: 0; height: var(--control-h); width: 0;
+  position: absolute; top: var(--s-1); left: 0; height: var(--nav-tab); width: 0;
   border-radius: var(--r-pill); background: var(--white);
   box-shadow: var(--shadow-s);
 }
@@ -459,7 +460,7 @@ html.is-loaded .loader { display: none; }
 /* phones (work.ts park): above the nav, about the card at the front; it grows upwards. The same glass as on desktop
    (Dim's call), but its rainbow edge is still and without the glow: a spin over the moving cards costs frames */
 .spiral-tag.is-parked {
-  left: var(--s-3); right: var(--s-3); top: auto; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; min-height: 0;
+  left: var(--s-3); right: var(--s-3); top: auto; bottom: calc(var(--nav-tab) + 28px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; min-height: 0;
   gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3); border-radius: 24px;
   transform-origin: 50% 100%;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
@@ -749,7 +750,7 @@ html.is-loaded .loader { display: none; }
 /* phones: no room kept for the hover shift, so every service fits on one line. The list is centred while the box
    (services.ts initTap) fits between it and the nav; on a short screen it moves up, and its type shrinks a little */
 @media (max-width: 767px) {
-  .services { padding-block: 0; grid-template-rows: minmax(var(--s-16), 1fr) auto minmax(calc(244px + env(safe-area-inset-bottom, 0px)), 1fr); }
+  .services { padding-block: 0; grid-template-rows: minmax(var(--s-16), 1fr) auto minmax(calc(var(--nav-tab) + 204px + env(safe-area-inset-bottom, 0px)), 1fr); }
   .svc-list { grid-row: 2; }
   .svc-item { padding-inline: 0; }
   .svc-item a { font-size: clamp(28px, min(9.6vw, 5.4vh), 40px); white-space: nowrap; }
@@ -766,9 +767,9 @@ html.is-loaded .loader { display: none; }
 /* a phone on its side: all seven lines fit between the logo and the nav (9 = 7 lines of 1.28em); the tapped box has no
    room under the list, so the list takes the left half and the box the right one (services.ts `beside`) */
 @media (max-height: 500px) and (orientation: landscape) {
-  .services { padding-block: var(--s-16) calc(72px + env(safe-area-inset-bottom, 0px)); grid-template-rows: none; }
+  .services { padding-block: var(--s-16) calc(var(--nav-tab) + var(--s-8) + env(safe-area-inset-bottom, 0px)); grid-template-rows: none; }
   .svc-list { grid-row: auto; }
-  .svc-item a { font-size: clamp(16px, calc((100dvh - 136px - env(safe-area-inset-bottom, 0px)) / 9), 36px); white-space: nowrap; }
+  .svc-item a { font-size: clamp(16px, calc((100dvh - 96px - var(--nav-tab) - env(safe-area-inset-bottom, 0px)) / 9), 36px); white-space: nowrap; }
   .services:has(+ .svc-desc.is-tap) { grid-template-columns: 1fr 1fr; }
   .svc-desc.is-tap { left: 50%; right: max(var(--gutter), env(safe-area-inset-right, 0px)); width: auto; margin-inline: 0; }
   .svc-desc.is-tap .svc-think { display: none; } /* half a screen: the pink button needs the room */
