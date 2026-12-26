@@ -64,7 +64,7 @@ Full detail per file: `docs/architecture.md`. **Read its section before editing 
 - About: two-tone intro (name in grey `#6b6b70`), then a 560px timeline centred under the 800px intro (each entry: `.tl-title` 20/500, a mono line `company · years · role` or the AI label, then the text; the AI entry's flock takes all three); local greys `--about-sub` / `--about-body`.
 - Radius: `--r-s` 4, `--r-m` 12, `--r-card` 8, `--r-l` 32 (white page → dark space corners), `--r-pill`. Shadows: s / m / l.
 - Theme: light default, `html[data-theme=dark]` overrides `:root` tokens only. New colours = tokens with a dark value, never hard-coded.
-- Nav: bottom pill, dark glass, items `work · about · services`, lowercase. Work controls: `spiral · circle · slider` bottom-left, `cases · design lab` bottom-right (hidden on phones for now).
+- Nav: bottom pill, dark glass, items `work · about · services`, lowercase. Work controls: `spiral · circle · slider` bottom-left, `cases · design lab` bottom-right (both hidden on phones: spiral only there).
 - Cards: 10:11 portrait, radius 8, cover only at rest; hover = tilt, glass chips, pointer label from `data-task`.
 - Motion: ease-out (0.16,1,0.3,1) reveals; ease-inout (0.45,0,0.15,1) layout/page; ease-ui (0.215,0.61,0.355,1) hovers.
   Durations 0.2 / 0.45 / 0.75 / 0.85-in 0.5-out. Respect `prefers-reduced-motion` live. Loops run only while seen. Mobile = simplified.

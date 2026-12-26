@@ -27,9 +27,12 @@ let busy = false;
 let openSlug: string | null = null; // the case last opened
 let stageSlug: string | null = null; // the case opened from the Work stage as it stands; null when the visit started on a case
 
+// phones have the spiral only, no switcher (global.css hides it); the stored view waits for a wider window
+const phone = window.matchMedia('(max-width: 767px)');
 // the Work view, kept for the session; anything else stored (an old 'grid') falls back to the spiral
 const store = {
   get view(): View {
+    if (phone.matches) return 'spiral';
     try {
       const v = sessionStorage.getItem('view') as View | null;
       return v && VIEWS.includes(v) ? v : 'spiral';
@@ -401,19 +404,23 @@ export function boot() {
   window.addEventListener('popstate', () => go(location.href, false));
 
   // work controls
-  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => {
-    b.classList.toggle('is-active', b.dataset.view === store.view);
-    b.setAttribute('aria-pressed', String(b.dataset.view === store.view));
+  const views = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  const showView = (v: View) => {
+    views.forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.view === v);
+      b.setAttribute('aria-pressed', String(b.dataset.view === v));
+    });
+    (work ?? parked?.work)?.setView(v);
+  };
+  showView(store.view);
+  views.forEach((b) =>
     b.addEventListener('click', () => {
       const v = b.dataset.view as View;
       store.view = v;
-      document.querySelectorAll('[data-view]').forEach((x) => {
-        x.classList.toggle('is-active', x === b);
-        x.setAttribute('aria-pressed', String(x === b));
-      });
-      work?.setView(v);
-    });
-  });
+      showView(v);
+    }),
+  );
+  phone.addEventListener('change', () => showView(store.view));
   // the indicator follows its tab's box: one measure per frame while resizing
   let navRaf = 0;
   window.addEventListener('resize', () => {

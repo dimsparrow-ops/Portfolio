@@ -309,17 +309,7 @@ body:not(.is-work) .ctrl { opacity: 0; transform: translateY(var(--s-4)); pointe
     backdrop-filter: var(--glass);
     -webkit-backdrop-filter: var(--glass);
   }
-  /* the views on the nav's own glass, 8px above it and centred: bare text got lost over the cards */
-  .ctrl--view {
-    left: 0; right: 0; width: fit-content; margin-inline: auto; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); height: var(--control-h); padding: 0 var(--s-4); gap: var(--s-4);
-    border-radius: var(--r-pill); background: var(--nav-bg); font-size: 14px;
-    --glass: blur(24px) saturate(1.4);
-    backdrop-filter: var(--glass);
-    -webkit-backdrop-filter: var(--glass);
-  }
-  .ctrl--view button { height: 100%; padding: 0; }
-  .ctrl--view button:not(.is-active) { color: var(--nav-ink); }
-  .ctrl--filter { display: none; } /* cases · design lab: off on phones for now (Dim, December 2026). To bring it back, drop this and give it a row above .ctrl--view: the two do not fit in one */
+  .ctrl { display: none; } /* phones: the spiral only (app.ts), so no view switcher; cases · design lab is off for now too (Dim, December 2026) */
   .logo { top: var(--s-4); }
   .theme-switch { top: calc(var(--s-4) - 4px); } /* follows the logo up: centred on it, as on desktop */
   /* Say hello / email me: beside the theme switch, its face and edge centred on the logo; over SUMMON ME, where the
@@ -388,7 +378,6 @@ html.is-loaded .loader { display: none; }
 .stage.is-dragging { cursor: grabbing; }
 .page.is-transit .stage { position: absolute; }
 /* the camera: the world is a 0×0 point at the axis, so its perspective origin (0 0) is the axis. It stays flat on
-@media (max-width: 767px) { .stage.is-spiral .stage-world { perspective: min(324vw, 248vh); perspective: min(324vw, 248dvh); } } /* phones: sized by the width, 8 of work.ts measure's units; dvh = the innerHeight it reads */
    purpose: the CSS cards (chips and hit areas) paint in z-index order (work.ts sets it from depth); the covers are
    depth-sorted by the one WebGL canvas under them (stage-gl.ts). The pointer tilt of the whole stage is folded into
    each card's own transform (work.ts) */
@@ -399,6 +388,7 @@ html.is-loaded .loader { display: none; }
 }
 .stage.is-spiral .stage-world { perspective: 158.6vh; } /* the reference's camera: 8 units out at fov 35° (work.ts measure) */
 @media (max-width: 899px) { .stage.is-spiral .stage-world { perspective: 120.7vh; } } /* fov 45° under 900px wide */
+@media (max-width: 767px) { .stage.is-spiral .stage-world { perspective: min(324vw, 248vh); perspective: min(324vw, 248dvh); } } /* phones: sized by the width, 8 of work.ts measure's units; dvh = the innerHeight it reads */
 .card {
   position: absolute; left: 0; top: 0;
   width: 280px; height: 210px;
@@ -440,7 +430,6 @@ html.is-loaded .loader { display: none; }
    pointer). A pill here (its 64px disc sets the height); motion.ts hoverLabel moves, tilts and scales both */
 .spiral-tag {
   display: flex; align-items: center; gap: var(--s-4); min-height: 80px;
-@media (pointer: coarse) { .card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } } /* a finger resting on a card before a swipe must not open the link's preview */
   padding: var(--s-2) var(--s-6) var(--s-2) var(--s-2); border-radius: var(--r-pill);
 }
 .spiral-tag-text { flex: 1; min-width: 0; overflow: hidden; font-size: var(--fs-s); line-height: var(--lh-body); text-wrap: pretty; }
@@ -451,6 +440,7 @@ html.is-loaded .loader { display: none; }
   background: #fff; color: var(--on-light); box-shadow: var(--shadow-s);
 }
 .spiral-tag-go svg { width: 24px; height: 24px; }
+@media (pointer: coarse) { .card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } } /* a finger resting on a card before a swipe must not open the link's preview */
 @media (hover: none) { .spiral-tag { display: none; } } /* touch has no hover: a tap opens the case */
 
 /* ---------- case overlay (leoleo.studio) ---------- */
