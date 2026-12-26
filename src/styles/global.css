@@ -388,6 +388,7 @@ html.is-loaded .loader { display: none; }
 .stage.is-dragging { cursor: grabbing; }
 .page.is-transit .stage { position: absolute; }
 /* the camera: the world is a 0×0 point at the axis, so its perspective origin (0 0) is the axis. It stays flat on
+@media (max-width: 767px) { .stage.is-spiral .stage-world { perspective: min(324vw, 248vh); perspective: min(324vw, 248dvh); } } /* phones: sized by the width, 8 of work.ts measure's units; dvh = the innerHeight it reads */
    purpose: the CSS cards (chips and hit areas) paint in z-index order (work.ts sets it from depth); the covers are
    depth-sorted by the one WebGL canvas under them (stage-gl.ts). The pointer tilt of the whole stage is folded into
    each card's own transform (work.ts) */
@@ -439,6 +440,7 @@ html.is-loaded .loader { display: none; }
    pointer). A pill here (its 64px disc sets the height); motion.ts hoverLabel moves, tilts and scales both */
 .spiral-tag {
   display: flex; align-items: center; gap: var(--s-4); min-height: 80px;
+@media (pointer: coarse) { .card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } } /* a finger resting on a card before a swipe must not open the link's preview */
   padding: var(--s-2) var(--s-6) var(--s-2) var(--s-2); border-radius: var(--r-pill);
 }
 .spiral-tag-text { flex: 1; min-width: 0; overflow: hidden; font-size: var(--fs-s); line-height: var(--lh-body); text-wrap: pretty; }

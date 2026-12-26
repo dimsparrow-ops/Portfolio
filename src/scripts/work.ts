@@ -170,6 +170,7 @@ export function initWork(
   let worldEasing = 0;
   // cards per second; the spiral's strip runs back up, right to left, so the list comes to the front in its order
   const AUTO = { showcase: 0.12, spiral: -0.12, slider: 0.16 };
+  const GLIDE = -60 * Math.log(1 - follow.lerp); // per second: how fast the offset closes in on its target
   const NO_TILT_BOTTOM = 120; // px: controls + nav strip, no section tilt there
   const TILT = 10; // deg, bencho.dev
   const WORLD_TILT = { x: 4, y: 6 }; // deg, whole section
@@ -217,7 +218,11 @@ export function initWork(
     const mobile = vw < 768;
     // spiral: the reference's ProjectPlane, in px. Its camera sits 8 units out at fov 35° (45° under 900px wide), so a
     // unit is vh / (16·tan(fov/2)) px; .stage.is-spiral sets the matching perspective, 8 units (global.css)
-    const unit = vh / (16 * Math.tan(((vw < 900 ? 45 : 35) * Math.PI) / 360));
+    const base = vh / (16 * Math.tan(((vw < 900 ? 45 : 35) * Math.PI) / 360));
+    // phones: sized by the width instead, so the front plate (1.61 × 8/6 units) fills 87% of it however tall the browser's
+    // bars leave the window; on a phone held sideways 45% of the height caps it. global.css has the same two, times 8, as
+    // the perspective
+    const unit = mobile ? Math.min(0.405 * vw, 0.31 * vh) : base;
     // the reference's plates are 1.7 × 1 units and touch along the ring; ours are 1.61 wide, so neighbours keep a gap,
     // and 15% taller than the reference's shape
     const sw = 1.61 * unit;
@@ -225,8 +230,8 @@ export function initWork(
     // showcase: the spiral's landscape plates at the size they show at: its front plate sits 2 units nearer a camera 8
     // units out, so it looks 8/6 of its own size, while the showcase's front card sits at z 0. The slider uses the same
     // card in a row, one gap apart
-    const w = (sw * 8) / 6;
-    const h = (sh * 8) / 6;
+    const w = (sw / unit) * base * (8 / 6);
+    const h = (sh / unit) * base * (8 / 6);
     const size: Record<View, Size> = {
       spiral: { w: sw, h: sh, gap: 0 },
       showcase: { w, h, gap: 0, radius: mobile ? w : Math.max(w * 1.4, vw * 0.45) },
@@ -236,7 +241,10 @@ export function initWork(
     // stage's 46% so the plate facing the eye lands mid-screen. That plate sits (0.8 − 0.55·FRONT) units above the axis
     // and 2 units nearer, so it projects 8/6 as far; moving the axis moves the whole spiral without changing its shape
     const axis = 0.5 + ((0.55 * FRONT - 0.8) * unit * 8) / 6 / vh;
-    return { vw, vh, unit, axis, size };
+    // the settled front plate stands on a whole place, a touch past the angle that faces the eye, so it rests left of the
+    // middle. That is the look on wide screens; on phones, where it nearly fills the width, the ring turns to centre it
+    const turn = mobile ? Math.round(FRONT) * 0.85 - Math.PI / 2 : 0;
+    return { vw, vh, unit, axis, turn, size };
   }
   let lay = measure();
 
@@ -254,10 +262,11 @@ export function initWork(
     vh: number;
     unit: number;
     axis: number;
+    turn: number;
   }
   function frameFor(v: View): Frame {
     const sz = lay.size[v];
-    return { vis, sz, wraps: v === 'slider' && wrapsFor(vis.length, sz, lay.vw), vh: lay.vh, unit: lay.unit, axis: lay.axis };
+    return { vis, sz, wraps: v === 'slider' && wrapsFor(vis.length, sz, lay.vw), vh: lay.vh, unit: lay.unit, axis: lay.axis, turn: lay.turn };
   }
 
   // a card's place along the ring / row. The spiral counts backwards: its strip flows left to right, so the list
@@ -289,7 +298,7 @@ export function initWork(
       // spreads evenly above and below it, and the strip fades out at the top and bottom
       const u = f.unit;
       const rel = wrap(place(idx, v) - offset - FRONT, n) + FRONT;
-      const a = rel * 0.85;
+      const a = rel * 0.85 - f.turn;
       const y = (0.8 - 0.55 * rel) * u;
       const z = Math.sin(a) * 2 * u;
       const sy = f.axis * f.vh + (y * 8) / (8 - z / u); // its centre on screen
@@ -415,7 +424,8 @@ export function initWork(
     if (canAuto && (view !== 'slider' || frame.wraps)) target += AUTO[view] * dt;
     if (view === 'slider' && !frame.wraps) target = clamp(target, 0, Math.max(0, vis.length - 1));
     // reduced motion: the ring and the row jump straight to where they are sent (keys, focus, snap) instead of gliding
-    offset = reduced ? target : approach(offset, target, k(dragging ? follow.lerpDrag : follow.lerp));
+    // under a finger the cards keep to it exactly
+    offset = reduced || (dragging && touch && dragged) ? target : approach(offset, target, k(dragging ? follow.lerpDrag : follow.lerp));
     const d = offset - prev;
     prev = offset;
     vel = approach(vel, d, k(0.25));
@@ -660,13 +670,25 @@ export function initWork(
   // ---------- input ----------
   let dragging = false;
   let dragged = false;
+  let touch = false; // the drag is a finger's
+  let pointer = -1;
   let startX = 0;
+  let startY = 0;
   let startTarget = 0;
+  let upright = false; // the finger runs up or down the spiral, not across it
+  let trail: { t: number; at: number }[] = []; // where the finger had the cards over its last moments, for the fling
   let idle: number | undefined;
 
   const spacing = () => {
     const sz = lay.size[view];
     return view === 'slider' ? sz.w + sz.gap : sz.w * 0.95;
+  };
+  // cards per px of finger, so the front card stays under it: across, every view; up and down, the spiral's column. The
+  // spiral's cards come down and to the right as the offset grows, the ring's and the row's go left
+  const perPx = () => {
+    if (view === 'spiral') return 6 / (8 * lay.unit * (upright ? 0.55 : 0.85 * 2));
+    const sz = lay.size[view];
+    return -1 / (view === 'slider' ? sz.w + sz.gap : (sz.radius! * 2 * Math.PI) / Math.max(vis.length, 3));
   };
   const snap = (ms = 140) => {
     clearTimeout(idle);
@@ -682,27 +704,61 @@ export function initWork(
     snap();
   };
   const onDown = (e: PointerEvent) => {
-    if (paused || ambient || e.button !== 0) return;
+    if (paused || ambient || e.button !== 0 || !e.isPrimary) return;
     dragging = true;
     dragged = false;
+    touch = e.pointerType === 'touch';
+    pointer = e.pointerId;
     startX = e.clientX;
+    startY = e.clientY;
+    if (touch) {
+      clearTimeout(idle);
+      target = offset; // a finger catches cards that are still gliding
+      trail = [];
+    }
     startTarget = target;
   };
   const onMove = (e: PointerEvent) => {
-    if (!dragging) return;
+    if (!dragging || e.pointerId !== pointer) return;
     const dx = e.clientX - startX;
-    if (Math.abs(dx) > 6 && !dragged) {
+    const dy = e.clientY - startY;
+    if (!dragged && (Math.abs(dx) > 6 || (touch && view === 'spiral' && Math.abs(dy) > 6))) {
       dragged = true;
       stage.classList.add('is-dragging');
+      if (touch) {
+        // the drag starts here, not where the finger landed, or the cards would jump by the slack
+        upright = view === 'spiral' && Math.abs(dy) > Math.abs(dx);
+        startX = e.clientX;
+        startY = e.clientY;
+        trail = [{ t: e.timeStamp, at: target }];
+        return;
+      }
     }
-    if (dragged) target = startTarget - dx / spacing();
+    if (!dragged) return;
+    if (!touch) {
+      target = startTarget - dx / spacing();
+      return;
+    }
+    target = startTarget + (upright ? dy : dx) * perPx();
+    trail.push({ t: e.timeStamp, at: target });
+    while (trail.length > 2 && e.timeStamp - trail[0].t > 80) trail.shift();
   };
-  const onUp = () => {
-    if (!dragging) return;
+  const onUp = (e: PointerEvent) => {
+    if (!dragging || e.pointerId !== pointer) return;
     dragging = false;
     autoHold = performance.now() + 2500;
     stage.classList.remove('is-dragging');
-    target = Math.round(target - vel * 6);
+    if (!touch) {
+      target = Math.round(target - vel * 6);
+      return;
+    }
+    // the fling: the glide (follow.lerp) starts at the finger's speed when it has v / GLIDE to go. A flick always gets to
+    // the next card; a finger that stopped before it lifted lets go of them where they are
+    const first = trail[0];
+    const last = trail[trail.length - 1];
+    const v = dragged && last && last.t > first.t && e.timeStamp - last.t < 60 ? ((last.at - first.at) / (last.t - first.t)) * 1000 : 0;
+    const end = target + clamp(v / GLIDE, -6, 6);
+    target = Math.abs(v) < 0.8 ? Math.round(end) : v > 0 ? Math.ceil(end) : Math.floor(end);
   };
   const onClick = (e: MouseEvent) => {
     const a = (e.target as HTMLElement).closest<HTMLElement>('.card');
