@@ -13,6 +13,7 @@ team: "3 designers + BA"
 mine: "I led the design process, the client relationship and the team's AI workflow, and designed parts of the platform myself."
 summary: "Safety platform for schools, hospitals and correctional facilities: seven products built at different times by different people, brought together into one consistent, account-centric platform."
 cover: "/work/centegix/cover.webp"
+coverVideo: "/work/centegix/cover.mp4"
 glow: true
 hue: 160
 metrics:

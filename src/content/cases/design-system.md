@@ -13,6 +13,7 @@ team: "4 designers"
 mine: "I planned and ran the work: the audit, the principles and token structure, part of the components and review of all of them, team syncs, decisions with the client's leadership, then handover and support."
 summary: "A design system for Al Baraka Group: one visual language for six web and mobile banking products in Jordan, Tunisia and Turkey."
 cover: "/work/design-system/cover.webp"
+coverVideo: "/work/design-system/cover.mp4"
 hue: 10
 metrics:
   - { value: "−47%", label: "Front-end time per feature", note: "client data, before vs after" }

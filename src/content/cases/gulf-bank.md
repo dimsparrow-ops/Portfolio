@@ -13,6 +13,7 @@ role: "Product designer"
 mine: "I worked on the redesign of the app and designed onboarding, the home screen, accounts and cards, Red Plus, cardless cash, AlDanah and the Arabic version. I also helped keep the design system up to date."
 summary: "Gulf Bank: the app of one of Kuwait's leading banks, redesigned flow by flow, from requirements to release."
 cover: "/work/gulf-bank/cover.webp"
+coverVideo: "/work/gulf-bank/cover.mp4"
 hue: 0
 metrics:
   - { value: "4.8", label: "App Store rating", before: "1.9" }

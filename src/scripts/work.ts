@@ -42,7 +42,7 @@ interface Clip {
   el: HTMLVideoElement;
   tex: WebGLTexture | null; // made once the video has a frame; until then the card draws its still cover
   fresh: boolean; // a new frame was decoded and is not uploaded yet
-  want: boolean; // one of its cards was drawn this frame
+  near: number; // how near the eye its nearest card drawn this frame is (px); -Infinity if none was drawn
   refused: boolean; // the browser will not play it (autoplay off, Low Power Mode): the still stays
 }
 
@@ -91,6 +91,8 @@ export function initWork(
   const clips = new Map<string, Clip>();
   const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
   const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  // a video a card is a decode and an upload each per frame, so only the nearest few run; the others hold their last frame
+  const LIVE_CLIPS = 4;
   const clipFor = (src: string): Clip | null => {
     if (!sgl || saveData) return null;
     let clip = clips.get(src);
@@ -104,7 +106,7 @@ export function initWork(
     el.preload = 'none';
     el.src = src;
     stage.append(el);
-    const c: Clip = { el, tex: null, fresh: true, want: false, refused: false };
+    const c: Clip = { el, tex: null, fresh: true, near: -Infinity, refused: false };
     if (rvfc) {
       const onFrame = () => {
         c.fresh = true;
@@ -586,7 +588,8 @@ export function initWork(
         if (glOn && p.o > 0.01) {
           // phone: only the front card's video runs, and none during a swipe (three 1600px videos uploaded at once took
           // the frame rate down); the others hold the last frame they had
-          if (c.clip && (!small || (calm && c === foremost))) c.clip.want = true;
+          if (c.clip && (!small || (calm && c === foremost)))
+            c.clip.near = Math.max(c.clip.near, hovered === c ? Infinity : p.z - Math.hypot(p.x, p.y + fy) / 2);
           const sc = p.s * squeeze;
           const mf = plateM.toFloat32Array();
           const plate: Plate = {
@@ -649,10 +652,11 @@ export function initWork(
 
     if (parked) labelFront(introDone && !ambient && !(dragging && dragged) && Math.abs(vel) < 0.01 ? foremost : null);
 
-    // video covers: play the ones drawn, pause the rest, take their new frames
+    // video covers: play the nearest ones drawn, pause the rest, take their new frames
+    const cut = [...clips.values()].map((c) => c.near).sort((a, b) => b - a)[LIVE_CLIPS - 1] ?? -Infinity;
     for (const clip of clips.values()) {
-      const run = clip.want && !reduced && !clip.refused;
-      clip.want = false;
+      const run = clip.near > -Infinity && clip.near >= cut && !reduced && !clip.refused;
+      clip.near = -Infinity;
       if (run === clip.el.paused) {
         if (run) clip.el.play().catch((e: DOMException) => e.name === 'NotAllowedError' && (clip.refused = true));
         else clip.el.pause();

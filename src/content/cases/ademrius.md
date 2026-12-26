@@ -13,6 +13,7 @@ team: "2 designers"
 mine: "I did part of the research, the whole patient side (its role, flows and interface), part of the doctor side, the marketing website and the investor pitch deck."
 summary: "A clinic SaaS for doctors with a free portal for patients, built in 2020 when a visit to the doctor became a risk. I designed the patient side."
 cover: "/work/ademrius/cover.webp"
+coverVideo: "/work/ademrius/cover.mp4"
 hue: 30
 metrics:
   - { value: "2 months", label: "To a testable prototype", note: "per the client's CEO" }
