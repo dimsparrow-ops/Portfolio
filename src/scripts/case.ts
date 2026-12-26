@@ -317,7 +317,7 @@ function wireNav(article: HTMLElement) {
   });
   const swap = (z: (typeof zones)[number], named: boolean) => {
     z.text.style.setProperty('--w', `${(named ? z.title : z.label).offsetWidth}px`);
-    const move = { duration: 0.6, ease: ease.out, stagger: stagger.word, overwrite: true };
+    const move = { duration: dur.base, ease: ease.out, stagger: stagger.word, overwrite: true };
     gsap.to(z.labelWords, { yPercent: named ? -110 : 0, ...move });
     gsap.to(z.titleWords, { yPercent: named ? 0 : 110, ...move });
   };

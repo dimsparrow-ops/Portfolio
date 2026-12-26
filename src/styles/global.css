@@ -620,24 +620,23 @@ html.is-loaded .loader { display: none; }
 .case-nav { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--s-16); }
 .case-nav a {
   display: flex; align-items: center; justify-content: center; height: var(--s-32); border-radius: var(--r-m);
-  color: var(--ink-2); transition: background-color 0.4s var(--ease-ui), color 0.4s var(--ease-ui);
+  color: var(--ink-2); transition: background-color var(--dur-micro) var(--ease-ui), color var(--dur-micro) var(--ease-ui);
 }
 .case-nav-go {
   --off: calc(var(--s-12) * -1); /* at rest the disc takes no room, so the label sits dead centre */
   display: grid; place-items: center; flex: none; width: var(--s-12); height: var(--s-12); border-radius: var(--r-pill);
-  background: #fff; color: var(--on-light); font-weight: 500; box-shadow: var(--shadow-s);
+  background: #fff; color: var(--on-light); box-shadow: var(--shadow-s); /* the Work label's disc, smaller */
   opacity: 0; transform: scale(0.6);
-  transition: margin 0.6s var(--ease-out), transform 0.6s var(--ease-out), opacity 0.3s var(--ease-ui);
+  transition: margin 0.45s var(--ease-out), transform 0.45s var(--ease-out), opacity var(--dur-micro) var(--ease-ui);
 }
+.case-nav-go svg { width: var(--s-5); height: var(--s-5); }
 .case-nav-text + .case-nav-go { margin-right: var(--off); }
 /* the label and the case's title share one place; on hover the words swap and the box eases to the title's width (case.ts) */
-.case-nav-text { display: grid; width: var(--w); transition: width 0.6s var(--ease-out); }
+.case-nav-text { display: grid; width: var(--w); transition: width 0.45s var(--ease-out); }
 .case-nav-text > span { grid-area: 1 / 1; width: max-content; white-space: nowrap; }
 .case-nav-go:first-child { margin-left: var(--off); }
-@media (hover: hover) and (pointer: fine) { .case-nav a:hover { background: var(--fill); color: var(--ink); } }
-.case-nav a:focus-visible { background: var(--fill); color: var(--ink); }
-@media (hover: hover) and (pointer: fine) { .case-nav a:hover .case-nav-go { opacity: 1; transform: none; margin-inline: 0; } }
-.case-nav a:focus-visible .case-nav-go { opacity: 1; transform: none; margin-inline: 0; }
+.case-nav a:is(:hover, :focus-visible) { background: var(--fill); color: var(--ink); }
+.case-nav a:is(:hover, :focus-visible) .case-nav-go { opacity: 1; transform: none; margin-inline: 0; }
 .case-nav a:is(:hover, :focus-visible) .case-nav-text + .case-nav-go { margin-left: var(--s-6); }
 .case-nav a:is(:hover, :focus-visible) .case-nav-go:first-child { margin-right: var(--s-6); }
 /* touch has no hover: the zones are always filled and name their case under the label, a press darkens them */
@@ -648,7 +647,7 @@ html.is-loaded .loader { display: none; }
   .case-nav .case-nav-go { display: none; }
   .case-nav-text { width: auto; justify-items: center; gap: var(--s-1); padding: 0 var(--s-1); text-align: center; line-height: var(--lh-ui); }
   .case-nav-text > span { grid-area: auto; width: auto; white-space: normal; }
-  .case-nav-label { font-size: var(--fs-xs); color: var(--ink-2); }
+  .case-nav-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-2); } /* = .mono */
 }
 .case-peek {
   position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; width: 276px; height: 184px;
@@ -661,7 +660,7 @@ html.is-loaded .loader { display: none; }
 .case-peek.is-snap .case-peek-strip { transition: none; }
 .case-peek-slot { position: relative; width: 50%; height: 100%; }
 .case-peek :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.case-peek video { opacity: 0; transition: opacity 0.2s var(--ease-ui); } /* the still shows until the clip has a frame */
+.case-peek video { opacity: 0; transition: opacity var(--dur-micro) var(--ease-ui); } /* the still shows until the clip has a frame */
 .case-peek video.is-live { opacity: 1; }
 /* the case being left while the next one's sheet rises over it (case.ts leaveBehind) */
 .case-scroller.is-ghost { transform: none; pointer-events: none; overflow: hidden; }
