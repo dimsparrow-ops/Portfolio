@@ -2,8 +2,8 @@
 import type { CollectionEntry } from 'astro:content';
 import Ph from './Ph.astro';
 import { mediaSize } from '../lib/media-size';
-interface Props { entry: CollectionEntry<'cases'>; }
-const { entry } = Astro.props;
+interface Props { entry: CollectionEntry<'cases'>; prev: CollectionEntry<'cases'>; next: CollectionEntry<'cases'>; }
+const { entry, prev, next } = Astro.props;
 const d = entry.data;
 const order = ['input', 'approach', 'outcomes'] as const;
 const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
@@ -115,4 +115,13 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
       ))}
     </aside>
   </div>
+
+  <nav class="case-nav" aria-label="More cases" data-case-nav>
+    <a href={`/work/${prev.id}/`} data-route data-cover={prev.data.cover} data-video={prev.data.coverVideo} aria-label={`Previous case: ${prev.data.title}`}>
+      <span class="case-nav-go" aria-hidden="true">←</span><span class="case-nav-text"><span class="case-nav-label">Previous case</span><span class="case-nav-title">{prev.data.title}</span></span>
+    </a>
+    <a href={`/work/${next.id}/`} data-route data-cover={next.data.cover} data-video={next.data.coverVideo} aria-label={`Next case: ${next.data.title}`}>
+      <span class="case-nav-text"><span class="case-nav-label">Next case</span><span class="case-nav-title">{next.data.title}</span></span><span class="case-nav-go" aria-hidden="true">→</span>
+    </a>
+  </nav>
 </article>

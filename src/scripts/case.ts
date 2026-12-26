@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange, finePointer, RISE, rise, riseOnScroll, splitWords } from './motion';
+import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange, finePointer, RISE, rise, riseOnScroll, splitWords, hoverLabel, stagger } from './motion';
 
 /**
  * Case overlay (leoleo.studio): the panel rises over Work, keeps its own URL.
@@ -13,6 +13,8 @@ let triggers: ScrollTrigger[] = [];
 let cleanup: (() => void)[] = [];
 let isOpen = false;
 let opener: HTMLElement | null = null; // where keyboard focus returns on close
+let entrance: gsap.core.Timeline | null = null; // the sheet rising; killed if the case is left before it lands
+let ghost: HTMLElement | null = null; // the case being left, under the rising sheet of the next one
 // everything behind the dialog: made inert while it is open (focus trap + hidden from screen readers)
 const BACKGROUND = ['#pages', '.shell', '.logo'];
 const setBackgroundInert = (on: boolean) =>
@@ -283,13 +285,120 @@ function wireText(article: HTMLElement, scroller: HTMLElement) {
   const acc = article.querySelector<HTMLElement>('.acc');
   const t = acc && riseOnScroll(Array.from(acc.querySelectorAll<HTMLElement>('.acc-btn .mono, .acc-item.is-open .acc-panel p')), acc, scroller);
   if (t) triggers.push(t);
+  const nav = article.querySelector<HTMLElement>('[data-case-nav]');
+  const n = nav && riseOnScroll(Array.from(nav.querySelectorAll<HTMLElement>(finePointer() ? '.case-nav-label' : '.case-nav-label, .case-nav-title')), nav, scroller);
+  if (n) triggers.push(n);
 }
 
-export function openCase(opts: { html?: string; onClose: () => void }) {
+/**
+ * Previous / Next case: on hover the label's words give way to the case's title, and its cover (playing, if it has a
+ * video) rides the pointer with the Services box's motion (follow, tilt, scale in and out).
+ */
+function wireNav(article: HTMLElement) {
+  const nav = article.querySelector<HTMLElement>('[data-case-nav]');
+  const peek = layer().querySelector<HTMLElement>('[data-case-peek]');
+  if (!nav || !peek || !finePointer()) return; // touch: both lines always show (global.css)
+  const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const slots = Array.from(peek.querySelectorAll<HTMLElement>('.case-peek-slot'));
+  const clips = slots.map((s) => s.querySelector('video')!);
+  const ac = new AbortController();
+  const on = { signal: ac.signal };
+
+  const zones = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a')).map((a) => {
+    const text = a.querySelector<HTMLElement>('.case-nav-text')!;
+    const label = text.querySelector<HTMLElement>('.case-nav-label')!;
+    const title = text.querySelector<HTMLElement>('.case-nav-title')!;
+    const split = Array.from(label.querySelectorAll<HTMLElement>('.wi')); // wireText has split it for the rise
+    const zone = { a, text, label, title, labelWords: split.length ? split : splitWords(label), titleWords: splitWords(title) };
+    gsap.set(zone.titleWords, { yPercent: 110 });
+    text.style.setProperty('--w', `${label.offsetWidth}px`);
+    if (a.dataset.cover) new Image().src = a.dataset.cover; // warm, so the first hover has it
+    return zone;
+  });
+  const swap = (z: (typeof zones)[number], named: boolean) => {
+    z.text.style.setProperty('--w', `${(named ? z.title : z.label).offsetWidth}px`);
+    const move = { duration: 0.6, ease: ease.out, stagger: stagger.word, overwrite: true };
+    gsap.to(z.labelWords, { yPercent: named ? -110 : 0, ...move });
+    gsap.to(z.titleWords, { yPercent: named ? 0 : 110, ...move });
+  };
+
+  let tag: ReturnType<typeof hoverLabel> | null = null; // made on the first hover: the last case's cover may still be fading out
+  const make = () => {
+    zones.forEach(({ a }, i) => {
+      slots[i].querySelector('img')!.src = a.dataset.cover ?? '';
+      clips[i].classList.remove('is-live');
+      if (a.dataset.video) clips[i].src = a.dataset.video;
+      else clips[i].removeAttribute('src');
+    });
+    // it hangs over the zone's top edge and answers the pointer's height only a little, so it never covers the arrow
+    return hoverLabel(peek, (py, h) => {
+      const r = nav.getBoundingClientRect();
+      return r.top + 28 - h - gsap.utils.clamp(0, r.height, r.bottom - py) * 0.25;
+    });
+  };
+  const show = (i: number, x: number, y: number) => {
+    const z = zones[i];
+    swap(z, true);
+    if (!z.a.dataset.cover) return;
+    tag ??= make();
+    const fresh = tag.gone;
+    peek.classList.toggle('is-snap', fresh);
+    peek.classList.toggle('is-next', i === 1);
+    tag.follow(x, y, fresh);
+    tag.show();
+    if (z.a.dataset.video && !reduced && !saveData) clips[i].play().catch(() => {}); // refused: the still stays
+  };
+  const hide = (i: number) => {
+    swap(zones[i], false);
+    clips[i].pause();
+    tag?.hide();
+  };
+  clips.forEach((v) => v.addEventListener('playing', () => v.classList.add('is-live'), on));
+  zones.forEach(({ a }, i) => {
+    a.addEventListener('pointerenter', (e) => show(i, e.clientX, e.clientY), on);
+    a.addEventListener('pointermove', (e) => tag?.on && tag.follow(e.clientX, e.clientY), on);
+    a.addEventListener('pointerleave', () => hide(i), on);
+    // keyboard: the same preview, parked above the zone's middle
+    a.addEventListener('focus', () => {
+      if (!a.matches(':focus-visible')) return;
+      const r = a.getBoundingClientRect();
+      show(i, r.left + r.width / 2, r.top + r.height / 2);
+    }, on);
+    a.addEventListener('blur', () => hide(i), on);
+  });
+  cleanup.push(() => {
+    ac.abort();
+    clips.forEach((v) => v.pause());
+    gsap.killTweensOf(zones.flatMap((z) => [...z.labelWords, ...z.titleWords]));
+    if (!tag) return;
+    tag.kill();
+    tag.hide();
+  });
+}
+
+/** Case to case: the open case moves into a sheet of its own that stays under the next one's, scrolled where it was. */
+function leaveBehind(scroller: HTMLElement, slot: HTMLElement) {
+  ghost?.remove();
+  ghost = document.createElement('div');
+  ghost.className = 'case-scroller is-ghost';
+  ghost.inert = true;
+  const st = scroller.scrollTop;
+  ghost.append(scroller.querySelector('.case-close')!.cloneNode(true), ...Array.from(slot.childNodes));
+  scroller.before(ghost);
+  ghost.scrollTop = st;
+}
+
+export function openCase(opts: { slug: string; html?: string; onClose: () => void }) {
   const L = layer();
   const scroller = L.querySelector<HTMLElement>('.case-scroller')!;
   const slot = L.querySelector<HTMLElement>('.case-slot')!;
   const backdrop = L.querySelector<HTMLElement>('.case-backdrop')!;
+  const over = isOpen; // from another case: its sheet stays under this one
+  const from = opener;
+  if (over) {
+    leaveBehind(scroller, slot);
+    void closeCase(false); // tears down in the same tick
+  }
   if (opts.html != null) slot.innerHTML = opts.html;
   const article = slot.querySelector<HTMLElement>('.case');
   if (!article) return;
@@ -297,6 +406,8 @@ export function openCase(opts: { html?: string; onClose: () => void }) {
   isOpen = true;
   const active = document.activeElement as HTMLElement | null;
   opener = active && active !== document.body && active.matches(':focus-visible') ? active : null;
+  // focus goes back to Work on this case's card, which is the one in front there (app.ts)
+  if (over) opener = from && document.querySelector<HTMLElement>(`.card[data-case="${opts.slug}"]:not([data-repeat])`);
   setBackgroundInert(true);
   L.classList.add('is-open');
   L.setAttribute('aria-hidden', 'false');
@@ -339,8 +450,11 @@ export function openCase(opts: { html?: string; onClose: () => void }) {
 
   const tl = gsap
     .timeline({ onComplete: () => ScrollTrigger.refresh() })
-    .fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: dur.base, ease: ease.ui }, 0)
+    .fromTo(backdrop, { opacity: over ? 1 : 0 }, { opacity: 1, duration: dur.base, ease: ease.ui }, 0)
     .fromTo(scroller, { y: '105%' }, { y: 0, duration: dur.overlayIn, ease: ease.out }, 0);
+  entrance = tl;
+  // the case being left sinks back into the backdrop
+  if (ghost) tl.to(ghost, { yPercent: -8, opacity: 0.5, duration: dur.overlayIn, ease: ease.out, onComplete: () => { ghost?.remove(); ghost = null; } }, 0);
   if (!reduced) {
     const meta = article.querySelector<HTMLElement>('.case-meta');
     const titleWords = splitWords(article.querySelector<HTMLElement>('.case-title')!);
@@ -357,6 +471,7 @@ export function openCase(opts: { html?: string; onClose: () => void }) {
   wireNotes(article);
   wireSlides(article, scroller);
   wireCompare(article, scroller);
+  wireNav(article);
   document.title = `${article.dataset.title} — Dim`;
   setTimeout(() => scroller.querySelector<HTMLElement>('.case-close')?.focus({ preventScroll: true, focusVisible: false } as FocusOptions), 50);
 }
@@ -364,6 +479,12 @@ export function openCase(opts: { html?: string; onClose: () => void }) {
 export function closeCase(animate = true): Promise<void> {
   if (!isOpen) return Promise.resolve();
   isOpen = false;
+  entrance?.kill();
+  entrance = null;
+  if (animate) {
+    ghost?.remove();
+    ghost = null;
+  }
   const L = layer();
   const scroller = L.querySelector<HTMLElement>('.case-scroller')!;
   const backdrop = L.querySelector<HTMLElement>('.case-backdrop')!;

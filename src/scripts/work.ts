@@ -50,6 +50,8 @@ export interface WorkApi {
   setView(v: View): void;
   intro(delay?: number): void;
   pause(p: boolean): void;
+  /** Puts a case in front at once, with no glide. */
+  front(slug: string): void;
   // the Lab keeps the live Work page as its ceiling: it keeps drifting but ignores the pointer, wheel and keys
   ambient(on: boolean): void;
   /** Its WebGL context is gone: this stage cannot come back, a fresh one has to be made. */
@@ -761,6 +763,13 @@ export function initWork(
     c.el.classList.remove('is-hover');
     label?.hide();
   };
+  // where the offset has to be for the idx-th visible card to stand in front, the shortest way round
+  const toFront = (idx: number) => {
+    const base = Math.round(target);
+    // the spiral's plate facing the eye sits FRONT places on: two, at rest
+    const front = view === 'spiral' ? Math.round(FRONT) : 0;
+    return base + (view === 'slider' && !sliderWraps() ? idx - base : wrap(place(idx, view) - front - base, vis.length));
+  };
   // every listener goes through one signal, so destroy drops them all at once
   const ac = new AbortController();
   const on = { signal: ac.signal };
@@ -780,10 +789,7 @@ export function initWork(
       focused = c;
       const idx = visIdx.get(c) ?? -1;
       if (!paused && idx >= 0) {
-        const base = Math.round(target);
-        // the spiral's plate facing the eye sits FRONT places on: two, at rest
-        const front = view === 'spiral' ? Math.round(FRONT) : 0;
-        target = base + (view === 'slider' && !sliderWraps() ? idx - base : wrap(place(idx, view) - front - base, vis.length));
+        target = toFront(idx);
         autoHold = performance.now() + 2500;
       }
     };
@@ -842,6 +848,14 @@ export function initWork(
     pause(p) {
       paused = p;
       if (p && hovered) hoverOff(hovered);
+    },
+    front(slug) {
+      const idx = vis.findIndex((c) => !c.extra && c.el.dataset.case === slug);
+      if (idx < 0) return;
+      clearTimeout(idle);
+      offset = target = prev = toFront(idx);
+      vel = rub = rubV = 0;
+      autoHold = performance.now() + 2500;
     },
     ambient(on) {
       ambient = on;

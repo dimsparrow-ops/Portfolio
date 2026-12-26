@@ -24,7 +24,8 @@ let work: WorkApi | null = null;
 // down as it was; from About and Services it slides in with its intro played again. Off screen it does not render
 let parked: { el: HTMLElement; work: WorkApi; destroy: () => void } | null = null;
 let busy = false;
-let caseFromPush = false;
+let openSlug: string | null = null; // the case last opened
+let stageSlug: string | null = null; // the case opened from the Work stage as it stands; null when the visit started on a case
 
 // the Work view, kept for the session; anything else stored (an old 'grid') falls back to the spiral
 const store = {
@@ -200,15 +201,18 @@ async function navigate(href: string, push: boolean, mode?: 'ascend') {
 
   // case overlay over Work
   if (slug && current?.id === 'work') {
-    if (caseIsOpen()) await closeCase(false);
     busy = true;
     const doc = await load(path);
     const html = doc.querySelector('.case-slot')?.innerHTML ?? '';
-    if (push) history.pushState({ case: slug }, '', path);
-    caseFromPush = push;
+    // depth = how many cases back Work is, so ✕ returns there however many Next were pressed; 0 = no Work entry behind
+    // (the visit started on a case)
+    if (!caseIsOpen()) stageSlug = slug;
+    openSlug = slug;
+    const depth = caseIsOpen() ? (history.state?.depth ? history.state.depth + 1 : 0) : 1;
+    if (push) history.pushState({ case: slug, depth }, '', path);
     work?.pause(true);
     lenis.stop();
-    openCase({ html, onClose: () => back() });
+    openCase({ slug, html, onClose: () => back() });
     busy = false;
     return;
   }
@@ -217,9 +221,11 @@ async function navigate(href: string, push: boolean, mode?: 'ascend') {
   if (!slug && target === 'work' && current?.id === 'work') {
     if (caseIsOpen()) {
       if (push) history.pushState({}, '', '/');
+      // read on to another case: Work comes back with that one in front, moved there while the sheet still covers it
+      if (openSlug && openSlug !== stageSlug) work?.front(openSlug);
+      work?.pause(false);
       await closeCase();
       document.title = 'Dim';
-      work?.pause(false);
       lenis.start();
     }
     return;
@@ -305,7 +311,8 @@ function scrollToHi(duration: number) {
 }
 
 function back() {
-  if (caseFromPush) history.back();
+  const depth = history.state?.depth;
+  if (depth) history.go(-depth);
   else go('/', true);
 }
 
@@ -372,8 +379,8 @@ export function boot() {
     if (id === 'work') work?.intro(skipIntro ? 0 : 0.1);
     if (id === 'work' && !slug) lenis.start();
     if (slug) {
-      caseFromPush = false;
-      openCase({ onClose: () => back() });
+      openSlug = slug;
+      openCase({ slug, onClose: () => back() });
     }
     if (location.hash === '#say-hi') setTimeout(() => scrollToHi(1.8), 300);
   });

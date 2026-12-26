@@ -98,6 +98,8 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
         <button class="case-close" type="button" data-case-close aria-label="Close case">✕</button>
         <div class="case-slot"><slot name="case" /></div>
       </div>
+      {/* cover preview of Previous / Next case (case.ts wireNav); outside the scroller, whose transform would trap a fixed box */}
+      <div class="case-peek" data-case-peek aria-hidden="true"><div class="case-peek-strip"><div class="case-peek-slot"><img alt="" decoding="sync" /><video muted loop playsinline preload="none"></video></div><div class="case-peek-slot"><img alt="" decoding="sync" /><video muted loop playsinline preload="none"></video></div></div></div>
     </div>
 
     <script>
