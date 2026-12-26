@@ -5,7 +5,7 @@ import { pages, site, type PageId } from '../data/site';
 import geistUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 
 interface Props { page: PageId; title?: string; description?: string; }
-const { page, title, description = `${site.name} – ${site.role}. Selected work, services and experiments.` } = Astro.props;
+const { page, title, description = `${site.name} – a lead product designer who still designs.` } = Astro.props;
 // Umami Cloud's website ID (Settings → Websites). Public by design; empty = no analytics at all
 const umamiId = '2e837ceb-05bb-4914-aad2-cfc943658a95';
 const fullTitle = title ? `${title} — Dim` : 'Dim';
