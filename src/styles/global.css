@@ -475,6 +475,7 @@ html.is-loaded .loader { display: none; }
   background: var(--button); color: var(--ink); opacity: 1; display: grid; place-items: center; font-size: var(--fs-m);
   transition: background-color var(--dur-micro) var(--ease-ui), transform var(--dur-micro) var(--ease-ui);
 }
+.case-close svg { width: var(--s-6); height: var(--s-6); } /* drawn, not a ✕ character: phones take that from another font, off centre */
 .case-close:hover { background: var(--button-hover); transform: rotate(90deg); }
 .case { padding: var(--s-24) clamp(var(--s-4), 4vw, var(--s-16)) var(--s-24); max-width: 1480px; margin: 0 auto; }
 .case-head { display: grid; gap: var(--s-6); margin-bottom: var(--s-16); }
@@ -498,6 +499,11 @@ html.is-loaded .loader { display: none; }
 .case-link-disc { display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
 .case-link-disc svg { width: var(--s-5); height: var(--s-5); transition: transform 0.6s var(--ease-out); }
 .case-link:hover .case-link-disc svg { transform: rotate(45deg); }
+/* no hover on touch: the visit link stays open, or nothing says where it leads */
+@media (hover: none), (max-width: 767px) {
+  .case-link:not(.case-quote-link) .case-link-clip { grid-template-columns: 1fr; }
+  .case-link:not(.case-quote-link) .case-link-text { opacity: 1; }
+}
 /* metrics live inside the Outcomes panel of the story column; 48 is the one size outside the type scale (set apart like the About intro) */
 .metrics { margin-top: var(--s-3); }
 .metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
@@ -632,7 +638,7 @@ html.is-loaded .loader { display: none; }
 .case-nav-go {
   --off: calc(var(--s-12) * -1); /* at rest the disc takes no room, so the label sits dead centre */
   display: grid; place-items: center; flex: none; width: var(--s-12); height: var(--s-12); border-radius: var(--r-pill);
-  background: #fff; color: var(--on-light); box-shadow: var(--shadow-s); /* the Work label's disc, smaller */
+  background: #fff; color: var(--on-light); /* the Work label's disc, smaller and with no shadow */
   opacity: 0; transform: scale(0.6);
   transition: margin 0.45s var(--ease-out), transform 0.45s var(--ease-out), opacity var(--dur-micro) var(--ease-ui);
 }
@@ -646,16 +652,16 @@ html.is-loaded .loader { display: none; }
 .case-nav a:is(:hover, :focus-visible) .case-nav-go { opacity: 1; transform: none; margin-inline: 0; }
 .case-nav a:is(:hover, :focus-visible) .case-nav-text + .case-nav-go { margin-left: var(--s-6); }
 .case-nav a:is(:hover, :focus-visible) .case-nav-go:first-child { margin-right: var(--s-6); }
-/* touch has no hover: the zones are always filled and name their case under the label, a press darkens them */
-@media not ((hover: hover) and (pointer: fine)) {
-  .case-nav { gap: var(--s-2); }
-  .case-nav a { height: var(--s-24); background: var(--fill); color: var(--ink); -webkit-tap-highlight-color: transparent; }
-  .case-nav a:active { background: var(--button-hover); }
-  .case-nav .case-nav-go { display: none; }
-  .case-nav-text { width: auto; justify-items: center; gap: var(--s-1); padding: 0 var(--s-1); text-align: center; line-height: var(--lh-ui); }
-  .case-nav-text > span { grid-area: auto; width: auto; white-space: normal; }
-  .case-nav-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--ink-2); } /* = .mono */
-}
+/* touch has no hover, and a window under 768px no room for it: the zones are always filled and name their case under an arrow, a press darkens them. Keyed to the
+   class wireNav (case.ts) sets for a mouse, not to a media query: the pointer can change while a case is open, and then
+   the two lines, which only the script tells apart, lay on top of each other */
+.case-nav:not(.is-mouse) { gap: var(--s-2); }
+.case-nav:not(.is-mouse) a { flex-direction: column; gap: var(--s-3); background: var(--fill); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+.case-nav:not(.is-mouse) a:active { background: var(--button-hover); }
+.case-nav:not(.is-mouse) .case-nav-go { order: -1; margin: 0; opacity: 1; transform: none; } /* the same white disc as on hover, over the title: it says previous / next */
+.case-nav:not(.is-mouse) .case-nav-text { width: auto; padding: 0 var(--s-1); text-align: center; line-height: var(--lh-ui); }
+.case-nav:not(.is-mouse) .case-nav-text > span { grid-area: auto; width: auto; white-space: normal; }
+.case-nav:not(.is-mouse) .case-nav-label { display: none; } /* still in the link's aria-label */
 .case-peek {
   position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; width: 276px; height: 184px;
   overflow: hidden; border-radius: var(--r-card); background: var(--button); box-shadow: var(--shadow-l);

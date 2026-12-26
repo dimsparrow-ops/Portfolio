@@ -22,6 +22,8 @@ const setBackgroundInert = (on: boolean) =>
 // the story column sits beside the media from 901px (global.css). Stacked above it, it doesn't follow the scroll: its
 // panels would open and close out of sight and shift the media under the reader
 const sideBySide = window.matchMedia('(min-width: 901px)');
+// Previous / Next case: the hover version needs a mouse and room for the arrow and a long title; otherwise two plain tiles
+const navHovers = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
 
 export const caseIsOpen = () => isOpen;
 
@@ -286,7 +288,7 @@ function wireText(article: HTMLElement, scroller: HTMLElement) {
   const t = acc && riseOnScroll(Array.from(acc.querySelectorAll<HTMLElement>('.acc-btn .mono, .acc-item.is-open .acc-panel p')), acc, scroller);
   if (t) triggers.push(t);
   const nav = article.querySelector<HTMLElement>('[data-case-nav]');
-  const n = nav && riseOnScroll(Array.from(nav.querySelectorAll<HTMLElement>(finePointer() ? '.case-nav-label' : '.case-nav-label, .case-nav-title')), nav, scroller);
+  const n = nav && riseOnScroll(Array.from(nav.querySelectorAll<HTMLElement>(navHovers.matches ? '.case-nav-label' : '.case-nav-label, .case-nav-title')), nav, scroller);
   if (n) triggers.push(n);
 }
 
@@ -297,7 +299,8 @@ function wireText(article: HTMLElement, scroller: HTMLElement) {
 function wireNav(article: HTMLElement) {
   const nav = article.querySelector<HTMLElement>('[data-case-nav]');
   const peek = layer().querySelector<HTMLElement>('[data-case-peek]');
-  if (!nav || !peek || !finePointer()) return; // touch: both lines always show (global.css)
+  if (!nav || !peek || !navHovers.matches) return; // touch or a narrow window: an arrow and the title always show (global.css)
+  nav.classList.add('is-mouse');
   const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   const slots = Array.from(peek.querySelectorAll<HTMLElement>('.case-peek-slot'));
   const clips = slots.map((s) => s.querySelector('video')!);
@@ -366,14 +369,23 @@ function wireNav(article: HTMLElement) {
     }, on);
     a.addEventListener('blur', () => hide(i), on);
   });
-  cleanup.push(() => {
+  const stop = () => {
     ac.abort();
     clips.forEach((v) => v.pause());
     gsap.killTweensOf(zones.flatMap((z) => [...z.labelWords, ...z.titleWords]));
     if (!tag) return;
     tag.kill();
     tag.hide();
-  });
+    tag = null;
+  };
+  // the window got narrow (or lost its mouse) with the case open: over to the tiles, the title in place. They stay
+  // until the next case, so nothing has to be split and hidden again halfway
+  navHovers.addEventListener('change', () => {
+    stop();
+    nav.classList.remove('is-mouse');
+    gsap.set(zones.flatMap((z) => [...z.labelWords, ...z.titleWords]), { yPercent: 0 });
+  }, on);
+  cleanup.push(stop);
 }
 
 /** Case to case: the open case moves into a sheet of its own that stays under the next one's, scrolled where it was. */
