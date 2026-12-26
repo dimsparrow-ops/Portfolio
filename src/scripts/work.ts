@@ -1,19 +1,14 @@
 import { gsap, ease, dur, stagger, follow, reduced, typer, hoverLabel, isTyping } from './motion';
 import { createStageGL, type Plate } from './stage-gl';
+import { createCovers, type Clip } from './stage-covers';
+import { VIEWS, POSE_KEYS, FRONT, REST, clamp, wrap, measure, place, poseFor, rowWraps, perPx, type Pose, type View } from './stage-layout';
 
 /**
  * Work stage — one render loop drives all three views (approach from avea.studio):
  * every card always has a target pose for the active view; switching views tweens
  * each card's blend from its last pose to the new one, staggered (the "cards fly
- * into a new arrangement" feel of laurent.fyi).
+ * into a new arrangement" feel of laurent.fyi). Where the cards stand: stage-layout.ts; their covers: stage-covers.ts.
  */
-export const VIEWS = ['spiral', 'showcase', 'slider'] as const;
-export type View = (typeof VIEWS)[number];
-
-// curl: how far the card's middle bulges out along its normal (px); lean: how much of the spiral's column lean and sway applies
-type Pose = { x: number; y: number; z: number; ry: number; s: number; w: number; h: number; o: number; curl: number; lean: number };
-const POSE_KEYS = ['x', 'y', 'z', 'ry', 's', 'w', 'h', 'o', 'curl', 'lean'] as const;
-
 interface Card {
   el: HTMLElement;
   i: number;
@@ -36,16 +31,6 @@ interface Card {
   out: { o: number; z: number; k: number; tf: string; gl: number[]; live: boolean; vis: boolean; tex: WebGLTexture | null };
 }
 
-// a video cover (the case's coverVideo, the card's data-video): one hidden <video> per source, shared by the case's
-// repeats in the spiral, feeds one WebGL texture
-interface Clip {
-  el: HTMLVideoElement;
-  tex: WebGLTexture | null; // made once the video has a frame; until then the card draws its still cover
-  fresh: boolean; // a new frame was decoded and is not uploaded yet
-  near: number; // how near the eye its nearest card drawn this frame is (px); -Infinity if none was drawn
-  refused: boolean; // the browser will not play it (autoplay off, Low Power Mode): the still stays
-}
-
 export interface WorkApi {
   setView(v: View): void;
   intro(delay?: number): void;
@@ -59,9 +44,7 @@ export interface WorkApi {
   destroy(): void;
 }
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const wrap = (v: number, n: number) => v - n * Math.round(v / n);
 // eases v toward `to` by f and lands on it exactly once within 1e-4, so a scene at rest stops changing (and redrawing)
 const approach = (v: number, to: number, f: number) => (Math.abs(to - v) < 1e-4 ? to : v + (to - v) * f);
 // whether `vals` differ from `last`, which then takes them on
@@ -81,63 +64,12 @@ export function initWork(
 ): WorkApi {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const world = root.querySelector<HTMLElement>('[data-world]')!;
+  let lay = measure();
   // phones draw less for the same look: covers at the size they show at, a lighter blur, one video at a time and auras
-  // on the near plates only (each is marked `phone` below)
-  const phone = () => window.innerWidth < 768;
-  const sgl = createStageGL(stage, phone());
-  // video covers play only while one of their cards is drawn and the stage runs, never under reduced motion or
-  // Save-Data (the still cover shows then), and load only once they first play. A frame is uploaded (and the
-  // stage redrawn) only when the video has decoded a new one
-  const clips = new Map<string, Clip>();
-  const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
-  const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  // a video a card is a decode and an upload each per frame, so only the nearest few run; the others hold their last frame
-  const LIVE_CLIPS = 4;
-  const clipFor = (src: string): Clip | null => {
-    if (!sgl || saveData) return null;
-    let clip = clips.get(src);
-    if (clip) return clip;
-    const el = document.createElement('video');
-    el.className = 'stage-clip';
-    el.setAttribute('aria-hidden', 'true');
-    el.muted = true;
-    el.loop = true;
-    el.playsInline = true;
-    el.preload = 'none';
-    el.src = src;
-    stage.append(el);
-    const c: Clip = { el, tex: null, fresh: true, near: -Infinity, refused: false };
-    if (rvfc) {
-      const onFrame = () => {
-        c.fresh = true;
-        el.requestVideoFrameCallback(onFrame);
-      };
-      el.requestVideoFrameCallback(onFrame);
-    }
-    clips.set(src, c);
-    return c;
-  };
-  // still covers: one texture per image, shared by the case's repeats. texImage2D on an <img> decodes it on the main
-  // thread (~20ms each, a visible freeze for the whole set), so the file is decoded off it (createImageBitmap) and at
-  // most one is uploaded per frame; until then the card shows its CSS image. Phones squeeze it into a 1024px square (the
-  // plate stretches it back by `aspect`): a power of two can carry mipmaps, which the light blur reads (stage-gl.ts)
-  interface Cover { bmp: ImageBitmap | HTMLImageElement | null; tex: WebGLTexture | null; aspect: number }
-  const covers = new Map<string, Cover>();
-  let gone = false; // destroyed: a decode that lands later is dropped
-  const coverFor = (img: HTMLImageElement): Cover => {
-    let cover = covers.get(img.src);
-    if (cover) return cover;
-    const c: Cover = (cover = { bmp: null, tex: null, aspect: img.naturalWidth / img.naturalHeight });
-    covers.set(img.src, c);
-    fetch(img.src)
-      .then((r) => r.blob())
-      .then((b) => (phone() ? createImageBitmap(b, { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' }) : createImageBitmap(b)))
-      .then((b) => (gone ? b.close() : (c.bmp = b)))
-      .catch(() => (c.bmp = img)); // an SVG, or no createImageBitmap: straight from the <img>
-    return c;
-  };
-  const stopClips = () => clips.forEach((c) => c.el.paused || c.el.pause());
-  const onVisibility = () => document.hidden && stopClips();
+  // on the near plates only (lay.mobile below)
+  const sgl = createStageGL(stage, lay.mobile);
+  const covers = sgl && createCovers(stage, sgl, lay.mobile);
+  const onVisibility = () => document.hidden && covers?.stop();
 
   let view: View = opts.view;
   let offset = 0;
@@ -184,16 +116,12 @@ export function initWork(
   const NO_TILT_BOTTOM = 120; // px: controls + nav strip, no section tilt there
   const TILT = 10; // deg, bencho.dev
   const WORLD_TILT = { x: 4, y: 6 }; // deg, whole section
-  // where a plate faces the eye (angle π/2), counted in places from the middle of the ring
-  const FRONT = Math.PI / 2 / 0.85;
   // the spiral opens with the first project (the newest) on the plate facing the eye
   const toStart = () => {
-    offset = target = prev = view === 'spiral' ? -Math.round(FRONT) : 0;
+    offset = target = prev = view === 'spiral' ? -REST : 0;
     vel = rub = rubV = 0;
   };
   toStart();
-  // every view's plate bulges like the reference's: sin(πu)·0.2 on a 1.7-wide plate, out along the normal
-  const BULGE = 0.2 / 1.7;
 
   const zero: Pose = { x: 0, y: 60, z: -1800, ry: 0, s: 0.35, w: 280, h: 210, o: 0, curl: 0, lean: 0 };
   const cards: Card[] = Array.from(world.querySelectorAll<HTMLElement>('.card')).map((el, i) => ({
@@ -213,130 +141,27 @@ export function initWork(
     // live starts true (the CSS default) so the first frame shuts the cards out of reach
     out: { o: -1, z: -1, k: 0, tf: '', gl: [], live: true, vis: true, tex: null },
     img: el.querySelector<HTMLImageElement>('.card-face img'),
-    clip: el.dataset.video ? clipFor(el.dataset.video) : null,
+    clip: (el.dataset.video && covers?.clip(el.dataset.video)) || null,
     glow: el.hasAttribute('data-glow'),
   }));
   const byDepth = [...cards]; // paint order, re-sorted every frame (it barely changes, so that is cheap)
   const sig: number[] = []; // scratch for a plate's draw values (render), reused so a frame allocates no arrays for it
 
-  // ---------- layout ----------
-  type Size = { w: number; h: number; gap: number; radius?: number };
-  // everything that only changes with the window, measured once per resize instead of every frame
-  function measure() {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const mobile = vw < 768;
-    // spiral: the reference's ProjectPlane, in px. Its camera sits 8 units out at fov 35° (45° under 900px wide), so a
-    // unit is vh / (16·tan(fov/2)) px; .stage.is-spiral sets the matching perspective, 8 units (global.css)
-    const base = vh / (16 * Math.tan(((vw < 900 ? 45 : 35) * Math.PI) / 360));
-    // phones: sized by the width instead, so the front plate (1.61 × 8/6 units) fills 87% of it however tall the browser's
-    // bars leave the window; on a phone held sideways 45% of the height caps it. global.css has the same two, times 8, as
-    // the perspective
-    const unit = mobile ? Math.min(0.405 * vw, 0.31 * vh) : base;
-    // the reference's plates are 1.7 × 1 units and touch along the ring; ours are 1.61 wide, so neighbours keep a gap,
-    // and 15% taller than the reference's shape
-    const sw = 1.61 * unit;
-    const sh = (sw / 1.7) * 1.15;
-    // showcase: the spiral's landscape plates at the size they show at: its front plate sits 2 units nearer a camera 8
-    // units out, so it looks 8/6 of its own size, while the showcase's front card sits at z 0. The slider uses the same
-    // card in a row, one gap apart
-    const w = (sw / unit) * base * (8 / 6);
-    const h = (sh / unit) * base * (8 / 6);
-    const size: Record<View, Size> = {
-      spiral: { w: sw, h: sh, gap: 0 },
-      showcase: { w, h, gap: 0, radius: mobile ? w : Math.max(w * 1.4, vw * 0.45) },
-      slider: { w, h, gap: mobile ? 24 : 64 },
-    };
-    // the spiral's camera axis (perspective origin and world origin together, share of the height): it drops from the
-    // stage's 46% so the plate facing the eye lands mid-screen. That plate sits (0.8 − 0.55·FRONT) units above the axis
-    // and 2 units nearer, so it projects 8/6 as far; moving the axis moves the whole spiral without changing its shape
-    const axis = 0.5 + ((0.55 * FRONT - 0.8) * unit * 8) / 6 / vh;
-    // the settled front plate stands on a whole place, a touch past the angle that faces the eye, so it rests left of the
-    // middle. That is the look on wide screens; on phones, where it nearly fills the width, the ring turns to centre it
-    const turn = mobile ? Math.round(FRONT) * 0.85 - Math.PI / 2 : 0;
-    return { vw, vh, unit, axis, turn, size };
-  }
-  let lay = measure();
-
+  // ---------- which cards ----------
   // only the spiral shows the repeats (see WorkStage.astro); kept per view, with each card's
   // place in it, so the render loop never filters or searches the list
   const shownIn = (v: View) => cards.filter((c) => v === 'spiral' || !c.extra);
   let vis = shownIn(view);
   let visIdx = new Map(vis.map((c, i) => [c, i]));
 
-  // everything poseFor needs that is the same for all cards, once per frame
-  interface Frame {
-    vis: Card[];
-    sz: Size;
-    wraps: boolean;
-    vh: number;
-    unit: number;
-    axis: number;
-    turn: number;
-  }
-  function frameFor(v: View): Frame {
-    const sz = lay.size[v];
-    return { vis, sz, wraps: v === 'slider' && wrapsFor(vis.length, sz, lay.vw), vh: lay.vh, unit: lay.unit, axis: lay.axis, turn: lay.turn };
-  }
-
-  // a card's place along the ring / row. The spiral counts backwards: its strip flows left to right, so the list
-  // (newest first) has to run that way too, from the plate furthest left to the one furthest right
-  const place = (idx: number, v: View) => (v === 'spiral' ? -idx : idx);
-
-  // idx: the card's place among the visible ones (-1: not shown in this view)
-  function poseFor(c: Card, idx: number, v: View, f: Frame): Pose {
-    const { vis, sz, wraps } = f;
-    if (idx < 0) {
-      const base = c.hiddenPose ?? c.cur;
-      return { ...base, z: base.z - 220, s: base.s * 0.7, o: 0 };
-    }
-    const n = vis.length;
-    if (v === 'showcase') {
-      const step = 360 / Math.max(n, 3);
-      // wide, airy ring (back cards stay visible)
-      const R = sz.radius!;
-      const rel = wrap(idx - offset, n);
-      const a = rel * step;
-      const rad = (a * Math.PI) / 180;
-      return { x: Math.sin(rad) * R, y: 0, z: Math.cos(rad) * R - R, ry: a, s: 1, w: sz.w, h: sz.h, o: 1, curl: sz.w * BULGE, lean: 0 };
-    }
-    if (v === 'spiral') {
-      // the reference's ProjectPlane: a plate B places from the middle of the ring sits at angle 0.85·B on a ring of
-      // radius 2 and 0.5·B up the column (0.55 here: our turns sit a little further apart, so the bands never
-      // cover each other), turned to face out from the axis; the whole column then leans right with height (0.1·y²
-      // in view space). The seam is half the ring away from the plate facing the eye (FRONT), so a short ring still
-      // spreads evenly above and below it, and the strip fades out at the top and bottom
-      const u = f.unit;
-      const rel = wrap(place(idx, v) - offset - FRONT, n) + FRONT;
-      const a = rel * 0.85 - f.turn;
-      const y = (0.8 - 0.55 * rel) * u;
-      const z = Math.sin(a) * 2 * u;
-      const sy = f.axis * f.vh + (y * 8) / (8 - z / u); // its centre on screen
-      const room = Math.min(sy, f.vh - sy);
-      return {
-        x: Math.cos(a) * 2 * u + (0.1 * y * y) / u,
-        y,
-        z,
-        ry: ((((Math.PI / 2 - a) * 180) / Math.PI) % 360 + 540) % 360 - 180,
-        s: 1,
-        w: sz.w,
-        h: sz.h,
-        o: clamp((room + 0.08 * f.vh) / (0.16 * f.vh), 0, 1),
-        curl: sz.w * BULGE,
-        lean: 1,
-      };
-    }
-    // slider: infinite like avea.studio when the row is wider than the screen, otherwise clamped
-    const rel = wraps ? wrap(idx - offset, n) : idx - offset;
-    return { x: rel * (sz.w + sz.gap), y: 0, z: 0, ry: 0, s: 1, w: sz.w, h: sz.h, o: 1, curl: sz.w * BULGE, lean: 0 };
-  }
-
-  function wrapsFor(n: number, sz: { w: number; gap: number }, vw: number) {
-    return n * (sz.w + sz.gap) > vw + sz.w * 1.2;
-  }
-  function sliderWraps() {
-    return wrapsFor(vis.length, lay.size.slider, lay.vw);
-  }
+  // the slider's row runs round; read once a frame by render
+  const wrapsNow = () => view === 'slider' && rowWraps(vis.length, lay);
+  // where a card goes: its place in the view, or, not shown in it (idx -1), a fading step back from where it was
+  const goal = (c: Card, idx: number, wraps: boolean): Pose => {
+    if (idx >= 0) return poseFor(idx, vis.length, view, offset, lay, wraps);
+    const base = c.hiddenPose ?? c.cur;
+    return { ...base, z: base.z - 220, s: base.s * 0.7, o: 0 };
+  };
   // .is-<view> on the stage: the spiral's camera (global.css)
   function markView() {
     VIEWS.forEach((v) => stage.classList.toggle(`is-${v}`, v === view));
@@ -362,13 +187,13 @@ export function initWork(
     // keep the same project in front when moving between views: track the card, the list can change
     const before = vis;
     const at = (x: number, n: number) => ((Math.round(x) % n) + n) % n;
-    const front = before[at(place(Math.round(offset) + (view === 'spiral' ? Math.round(FRONT) : 0), view), before.length)];
+    const front = before[at(place(Math.round(offset) + (view === 'spiral' ? REST : 0), view), before.length)];
     view = v;
     vis = shownIn(v);
     visIdx = new Map(vis.map((c, i) => [c, i]));
     markView();
     const idx = Math.max(0, vis.indexOf(front));
-    offset = target = view === 'spiral' ? at(place(idx, view) - Math.round(FRONT), vis.length) : idx;
+    offset = target = view === 'spiral' ? at(place(idx, view) - REST, vis.length) : idx;
     retarget();
   }
 
@@ -395,7 +220,7 @@ export function initWork(
   // ---------- render ----------
   function render() {
     if (paused || (ambient && !onScreen)) {
-      stopClips();
+      covers?.stop();
       return;
     }
     const now = performance.now();
@@ -404,7 +229,7 @@ export function initWork(
     time += dt;
     // smoothing factors were tuned at 60fps; this keeps them identical on 120Hz screens
     const k = (r: number) => 1 - Math.pow(1 - r, dt * 60);
-    const frame = frameFor(view);
+    const wraps = wrapsNow();
     // layout is read first, before this frame writes any style: the world's lens and top. They only change while CSS
     // eases them between views and after a resize, so they are read only then (a style read every frame costs a recalc)
     if (worldRead || worldEasing > 0) {
@@ -413,7 +238,7 @@ export function initWork(
       worldTop = parseFloat(wcs.top) || 0;
       worldRead = false;
     }
-    if (parked !== lay.vw < 768) park(!parked);
+    if (parked !== lay.mobile) park(!parked);
     // the cards slide under a still pointer, and no pointerleave comes until it moves: every few frames make sure the
     // hovered card is still the one under it, or the hover (and with it the drift's pause and the label) would stick
     if (hovered && !byFocus && !dragging && ++hitTick % 6 === 0 && document.elementFromPoint(mx, my)?.closest('.card') !== hovered.el)
@@ -432,8 +257,8 @@ export function initWork(
     // WCAG 2.2.2: the drift stops for anyone navigating by keyboard (focus inside the stage) and under reduced motion
     const canAuto = !reduced && introDone && !hovered && !dragging && now > autoHold && !stage.contains(document.activeElement);
     // (the spiral's strip flows top to bottom, as on the reference; a slider that fits the screen stays put)
-    if (canAuto && (view !== 'slider' || frame.wraps)) target += AUTO[view] * dt;
-    if (view === 'slider' && !frame.wraps) target = clamp(target, 0, Math.max(0, vis.length - 1));
+    if (canAuto && (view !== 'slider' || wraps)) target += AUTO[view] * dt;
+    if (view === 'slider' && !wraps) target = clamp(target, 0, Math.max(0, vis.length - 1));
     // reduced motion: the ring and the row jump straight to where they are sent (keys, focus, snap) instead of gliding
     // under a finger the cards keep close to it
     offset = reduced ? target : approach(offset, target, k(dragging ? (touch ? TOUCH_LERP : follow.lerpDrag) : follow.lerp));
@@ -441,8 +266,7 @@ export function initWork(
     prev = offset;
     vel = approach(vel, d, k(0.25));
     const plates: Plate[] = [];
-    let uploaded = false; // one cover a frame (see coverFor)
-    const small = lay.vw < 768; // phone
+    const small = lay.mobile;
     let foremost: Card | null = null; // phone: the card at the very front
     const calm = !dragging && Math.abs(vel) < 0.01; // drifting or at rest, not swiped
     // the whole section leans toward the pointer too; the world is flat (see .stage-world), so each card carries the lean
@@ -475,14 +299,14 @@ export function initWork(
     // that face the eye too
     const ringed = view === 'showcase' || view === 'spiral';
     const front = view === 'spiral' ? FRONT : 0;
-    // nothing moved (reduced motion, a settled scene): the canvas keeps its last frame
     // the dark theme's auras add light instead of tinting (a theme switch redraws a settled scene)
     const dark = document.documentElement.dataset.theme === 'dark';
+    // stays false when nothing moved (reduced motion, a settled scene): the canvas keeps its last frame
     let dirty = !!sgl?.stale || lens !== drawn.lens || worldTop !== drawn.top || dark !== drawn.dark;
 
     for (const c of cards) {
       const idx = visIdx.get(c) ?? -1;
-      const to = poseFor(c, idx, view, frame);
+      const to = goal(c, idx, wraps);
       const t = c.blend.v;
       const p = c.cur;
       for (const key of POSE_KEYS) p[key] = lerp(c.from[key], to[key], t);
@@ -526,17 +350,7 @@ export function initWork(
 
       // the cover goes through WebGL while it is curled or warped under the cursor
       const warp = reduced ? 0 : c.warp;
-      if (sgl && c.img && !c.tex && c.img.complete && c.img.naturalWidth) {
-        const cover = coverFor(c.img);
-        if (!cover.tex && cover.bmp && !uploaded) {
-          cover.tex = sgl.texture(cover.bmp);
-          if ('close' in cover.bmp) cover.bmp.close();
-          cover.bmp = null;
-          uploaded = true;
-        }
-        c.tex = cover.tex;
-        c.aspect = cover.aspect;
-      }
+      if (covers && c.img && !c.tex && c.img.complete && c.img.naturalWidth) ({ tex: c.tex, aspect: c.aspect } = covers.still(c.img));
       // a playing video cover replaces the still once it has a frame
       const tex = (!reduced && c.clip?.tex) || c.tex;
       if (tex !== o.tex) {
@@ -553,9 +367,9 @@ export function initWork(
       }
 
       const isVis = idx >= 0;
-      const facing = !ringed || (isVis && Math.abs(wrap(place(idx, view) - offset - front, vis.length)) < 1.5);
-      const live = isVis && p.o > 0.3 && facing;
-      if (small && live && Math.abs(wrap(place(idx, view) - offset - front, vis.length)) < 0.5) foremost = c;
+      const away = Math.abs(wrap(place(idx, view) - offset - front, vis.length)); // places from the front
+      const live = isVis && p.o > 0.3 && (!ringed || away < 1.5);
+      if (small && live && away < 0.5) foremost = c;
       if (live !== o.live) {
         o.live = live;
         c.el.style.pointerEvents = live ? 'auto' : 'none';
@@ -652,25 +466,8 @@ export function initWork(
 
     if (parked) labelFront(introDone && !ambient && !(dragging && dragged) && Math.abs(vel) < 0.01 ? foremost : null);
 
-    // video covers: play the nearest ones drawn, pause the rest, take their new frames
-    const cut = [...clips.values()].map((c) => c.near).sort((a, b) => b - a)[LIVE_CLIPS - 1] ?? -Infinity;
-    for (const clip of clips.values()) {
-      const run = clip.near > -Infinity && clip.near >= cut && !reduced && !clip.refused;
-      clip.near = -Infinity;
-      if (run === clip.el.paused) {
-        if (run) clip.el.play().catch((e: DOMException) => e.name === 'NotAllowedError' && (clip.refused = true));
-        else clip.el.pause();
-      }
-      if (!run || clip.el.readyState < 2) continue; // no frame yet
-      if (!clip.tex) {
-        clip.tex = sgl!.texture(clip.el); // drawn from the next frame on (each card's tex changes then)
-        clip.fresh = false;
-      } else if (clip.fresh || !rvfc) {
-        sgl!.refresh(clip.tex, clip.el);
-        clip.fresh = false;
-        dirty = true;
-      }
-    }
+    // video covers: the nearest ones drawn play; a new frame of theirs needs a draw
+    if (covers?.play()) dirty = true;
 
     // the world is a 0×0 point at the axis: left 50%, top as CSS has it this frame (it eases between views)
     if (sgl && dirty) {
@@ -681,7 +478,7 @@ export function initWork(
     }
 
     // the spiral's camera axis sits lower than the other views' (measure: axis); CSS eases it in and out
-    const nextAxis = view === 'spiral' ? `${(frame.axis * 100).toFixed(2)}%` : '';
+    const nextAxis = view === 'spiral' ? `${(lay.axis * 100).toFixed(2)}%` : '';
     if (nextAxis !== axis) {
       axis = nextAxis;
       world.style.top = axis;
@@ -704,13 +501,6 @@ export function initWork(
   const spacing = () => {
     const sz = lay.size[view];
     return view === 'slider' ? sz.w + sz.gap : sz.w * 0.95;
-  };
-  // cards per px of finger: one to one, the front card under it, times TOUCH in the spiral. Across, every view; up and down, the spiral's column. The
-  // spiral's cards come down and to the right as the offset grows, the ring's and the row's go left
-  const perPx = () => {
-    if (view === 'spiral') return ((upright ? TOUCH.upright : TOUCH.across) * 6) / (8 * lay.unit * (upright ? 0.55 : 0.85 * 2));
-    const sz = lay.size[view];
-    return -1 / (view === 'slider' ? sz.w + sz.gap : (sz.radius! * 2 * Math.PI) / Math.max(vis.length, 3));
   };
   const snap = (ms = 140) => {
     clearTimeout(idle);
@@ -761,7 +551,7 @@ export function initWork(
       target = startTarget - dx / spacing();
       return;
     }
-    target = startTarget + (upright ? dy : dx) * perPx();
+    target = startTarget + (upright ? dy : dx) * perPx(view, vis.length, lay, upright, TOUCH);
     trail.push({ t: e.timeStamp, at: target });
     while (trail.length > 2 && e.timeStamp - trail[0].t > 80) trail.shift();
   };
@@ -865,9 +655,9 @@ export function initWork(
   // where the offset has to be for the idx-th visible card to stand in front, the shortest way round
   const toFront = (idx: number) => {
     const base = Math.round(target);
-    // the spiral's plate facing the eye sits FRONT places on: two, at rest
-    const front = view === 'spiral' ? Math.round(FRONT) : 0;
-    return base + (view === 'slider' && !sliderWraps() ? idx - base : wrap(place(idx, view) - front - base, vis.length));
+    // the spiral's plate facing the eye sits REST places on
+    const front = view === 'spiral' ? REST : 0;
+    return base + (view === 'slider' && !wrapsNow() ? idx - base : wrap(place(idx, view) - front - base, vis.length));
   };
   // every listener goes through one signal, so destroy drops them all at once
   const ac = new AbortController();
@@ -979,18 +769,11 @@ export function initWork(
       return !!sgl?.lost;
     },
     destroy() {
-      gone = true;
-      covers.forEach((c) => c.bmp && 'close' in c.bmp && c.bmp.close());
       gsap.ticker.remove(render);
       clearTimeout(idle);
       seen.disconnect();
       cards.forEach((c) => gsap.killTweensOf(c.blend));
-      clips.forEach((c) => {
-        c.el.pause();
-        c.el.removeAttribute('src');
-        c.el.load(); // drops its buffers
-        c.el.remove();
-      });
+      covers?.dispose();
       sgl?.dispose();
       ac.abort();
       tagType?.kill();

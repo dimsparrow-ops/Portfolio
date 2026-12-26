@@ -2,10 +2,7 @@
 
 export const site = {
   name: 'Dim Sivetskyi',
-  role: 'Lead Product Designer',
   email: 'hello@dimsi.me',
-  resume: '/resume.pdf',
-  location: 'Lisbon, PT',
 };
 
 /** Page order drives the direction of the horizontal page slide. */

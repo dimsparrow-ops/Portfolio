@@ -1,6 +1,6 @@
 import { gsap, dur, ease, stagger } from './motion';
 import { track } from './track';
-import { VIEWS, type View } from './work';
+import { VIEWS, type View } from './stage-layout';
 
 const GAP = 16; // px between the names when they are all out
 const STEP = 32; // px, an arrow's box; its icon is centred in it, so the first box hangs 8px past the gutter

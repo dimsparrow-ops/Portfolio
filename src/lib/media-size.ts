@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SMALL, findBoxes, hasSmall, smallOf } from './build-media.mjs';
 
 /**
- * Pixel size of an image in /public, read from its header at build time, so case images carry width/height and keep
- * their room before they load: a lazy image arriving mid-scroll no longer shifts the page or forces a re-measure.
- * WebP (VP8 / VP8L / VP8X), PNG, JPEG, GIF and SVG (width/height or viewBox); anything else → undefined.
+ * Pixel size of an image or video in /public, read from its header at build time, so case media carries width/height
+ * and keeps its room before it loads: a lazy image arriving mid-scroll no longer shifts the page or forces a re-measure.
+ * WebP (VP8 / VP8L / VP8X), PNG, JPEG, GIF, SVG (width/height or viewBox) and MP4; anything else → undefined.
  */
 const cache = new Map<string, { width: number; height: number } | undefined>();
 
@@ -20,6 +21,23 @@ export function mediaSize(src: string | undefined) {
   cache.set(src, size);
   return size;
 }
+
+// the smaller copies exist in the built site only (build-media.mjs); `npm run dev` serves the originals
+const small = (src: string) => {
+  const size = mediaSize(src);
+  return import.meta.env.PROD && size && hasSmall(src, size.width) ? smallOf(src) : null;
+};
+
+/** A case image's size and, for screens that need no more, its smaller copy. `sizes` = the media column (global.css .case-body). */
+export function caseImage(src: string) {
+  const size = mediaSize(src);
+  const less = small(src);
+  if (!less) return { src, ...size };
+  return { src, ...size, srcset: `${less} ${SMALL}w, ${src} ${size!.width}w`, sizes: '(max-width: 900px) 100vw, (max-width: 1500px) 66vw, 1000px' };
+}
+
+/** A cover as the Work cards and the Previous / Next preview draw it: never wider than the smaller copy. */
+export const cardCover = (src: string) => small(src) ?? src;
 
 function read(b: Buffer): { width: number; height: number } | undefined {
   const ascii = (o: number, n: number) => b.toString('latin1', o, o + n);
@@ -42,6 +60,11 @@ function read(b: Buffer): { width: number; height: number } | undefined {
       if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { width: b.readUInt16BE(o + 7), height: b.readUInt16BE(o + 5) };
       o += 2 + b.readUInt16BE(o + 2);
     }
+  }
+  if (ascii(4, 4) === 'ftyp') {
+    // each track's header ends with its size, 16.16 fixed point; a sound track's is 0 × 0
+    const sizes = findBoxes(b, 'tkhd').map((t) => ({ width: b.readUInt32BE(t.end - 8) / 65536, height: b.readUInt32BE(t.end - 4) / 65536 }));
+    return sizes.find((s) => s.width && s.height);
   }
   const text = ascii(0, Math.min(b.length, 2048));
   if (/<svg[\s>]/.test(text)) {

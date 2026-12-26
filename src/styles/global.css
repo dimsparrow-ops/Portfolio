@@ -30,7 +30,9 @@
   --blue: #2979ff;                    /* focus ring */
   --page: #f8f8f8;                    /* Work and Services: a touch greyer than --bg */
   --grid-line: rgba(28, 28, 30, 0.06);/* the faint page grid */
-  --nav-pill: #ffffff;                /* nav active pill: white in both themes */
+  --white: #ffffff;                   /* white in both themes: nav active pill, arrow discs, slides bar, compare line */
+  --chip-bg: rgba(0, 0, 0, 0.28);     /* glass on media: chips… */
+  --control-bg: rgba(0, 0, 0, 0.48);  /* …and the controls (slides bar, compare handle), a step darker */
   --button: #f0f0f0;                  /* case close */
   --button-hover: #e0e0e0;
   --glass-light: rgba(255, 255, 255, 0.5); /* hover label, Services description */
@@ -84,12 +86,17 @@
   --shadow-m: 0 16px 40px -16px rgba(0, 0, 0, 0.4);
   --shadow-l: 0 32px 64px -32px rgba(0, 0, 0, 0.45);
   --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  --glass-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.32); /* hairline round the glass on media */
 
   /* motion — mirrored in src/scripts/motion.ts */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-inout: cubic-bezier(0.45, 0, 0.15, 1);
   --ease-ui: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-fade: cubic-bezier(0.37, 0, 0.63, 1); /* crossfades: slides and their notes */
   --dur-micro: 0.2s;
+  --dur-base: 0.45s;
+  --dur-layout: 0.75s;
 }
 @media (max-width: 767px) {
   :root { --gutter: var(--s-4); }
@@ -170,8 +177,8 @@ img, video { display: block; max-width: 100%; }
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--on-dark);
-  background: rgba(0, 0, 0, 0.28);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
+  background: var(--chip-bg);
+  box-shadow: var(--glass-ring);
 }
 .ph::after, .case-fig::after, .compare-chip {
   content: attr(data-label);
@@ -191,18 +198,20 @@ img, video { display: block; max-width: 100%; }
 
 .logo {
   position: fixed; z-index: 55; top: var(--s-6); left: var(--gutter);
-  height: 32px; color: #fff;
+  height: 32px; color: var(--white);
   mix-blend-mode: difference; /* stays visible on white and on the dark spaces */
+  -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-micro) var(--ease-ui);
 }
 .logo svg { display: block; height: 100%; width: auto; overflow: visible; pointer-events: none; } /* logo.ts: the i's dot flies outside the box, the link stays the box */
-.logo:hover { transform: rotate(-8deg) scale(1.06); }
+.logo.is-tapped { transform: rotate(-8deg) scale(1.06); }
+@media (hover: hover) { .logo:hover { transform: rotate(-8deg) scale(1.06); } } /* touch: hover would stick after a tap, logo.ts sets .is-tapped */
 
 /* theme toggle, top-right: one icon, the theme it switches TO (moon on light, sun on dark); hover lays the grey
    disc of the old switcher under it and inks the icon. Base.astro sets data-theme */
 .theme-switch {
   position: fixed; z-index: 55; top: calc(var(--s-6) - 4px); right: var(--gutter); /* centred on the logo's row */
-  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  width: var(--control-h); height: var(--control-h); border-radius: 50%; display: grid; place-items: center;
   color: var(--theme-off); transition: color 0.3s var(--ease-ui), opacity 0.3s var(--ease-ui), visibility 0.3s;
 }
 /* SUMMON ME is always dark: no theme to switch there (about.ts sets html.is-summon while it is uncovered) */
@@ -210,11 +219,11 @@ html.is-summon .theme-switch { opacity: 0; visibility: hidden; pointer-events: n
 .theme-switch::before {
   content: ''; position: absolute; inset: var(--s-1); border-radius: 50%; background: var(--theme-thumb);
   opacity: 0; transform: scale(0.6);
-  transition: opacity 0.3s var(--ease-ui), transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 0.3s var(--ease-ui), transform 0.5s var(--ease-spring);
 }
 .theme-switch:hover { color: var(--ink); }
 .theme-switch:hover::before { opacity: 1; transform: none; }
-html.theme-fade .theme-switch::before { transition: opacity 0.3s var(--ease-ui), transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s var(--ease-ui) !important; } /* the colour fade must not take the disc's spring */
+html.theme-fade .theme-switch::before { transition: opacity 0.3s var(--ease-ui), transform 0.5s var(--ease-spring), background-color 0.4s var(--ease-ui) !important; } /* the colour fade must not take the disc's spring */
 .theme-switch span { grid-area: 1 / 1; position: relative; display: grid; place-items: center; transition: opacity 0.3s var(--ease-ui), transform 0.5s var(--ease-out); }
 html.theme-fade .theme-switch span { transition: opacity 0.3s var(--ease-ui), transform 0.5s var(--ease-out), color 0.4s var(--ease-ui) !important; }
 .theme-switch svg { width: 24px; height: 24px; }
@@ -255,7 +264,7 @@ html.theme-fade .theme-switch span { transition: opacity 0.3s var(--ease-ui), tr
   --glass: blur(80px) saturate(1.4);
   backdrop-filter: var(--glass);
   -webkit-backdrop-filter: var(--glass);
-  transition: background-color 0.45s var(--ease-ui);
+  transition: background-color var(--dur-base) var(--ease-ui);
 }
 /* over SUMMON ME (dark in both themes) the nav is always the dark one; --ink here only drives the tabs' hover */
 html.is-summon .nav { --nav-bg: var(--nav-bg-dark); --nav-ink: var(--nav-ink-dark); --ink: var(--nav-hover-dark); }
@@ -275,7 +284,7 @@ html.is-summon .nav { --nav-bg: var(--nav-bg-dark); --nav-ink: var(--nav-ink-dar
 .nav a.sayhi-btn { height: calc(var(--control-h) - 4px); align-self: flex-start; }
 .nav-indicator {
   position: absolute; top: var(--s-1); left: 0; height: var(--control-h); width: 0;
-  border-radius: var(--r-pill); background: var(--nav-pill);
+  border-radius: var(--r-pill); background: var(--white);
   box-shadow: var(--shadow-s);
 }
 
@@ -308,7 +317,7 @@ body:not(.is-work) .ctrl { opacity: 0; transform: translateY(var(--s-4)); pointe
   }
   .nav a:not(.sayhi-btn) { flex: 1; justify-content: center; }
   .nav::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--nav-bg); transition: background-color 0.45s var(--ease-ui);
+    content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--nav-bg); transition: background-color var(--dur-base) var(--ease-ui);
     --glass: blur(24px) saturate(1.4); /* 80px blur re-rasterises every frame over the moving cards: too heavy on phones */
     backdrop-filter: var(--glass);
     -webkit-backdrop-filter: var(--glass);
@@ -319,11 +328,11 @@ body:not(.is-work) .ctrl { opacity: 0; transform: translateY(var(--s-4)); pointe
   /* Say hello / email me: beside the theme switch, its face and edge centred on the logo; over SUMMON ME, where the
      switch goes, it slides into its corner */
   .nav a.sayhi-btn {
-    position: fixed; top: calc(var(--s-4) - 4px); right: calc(var(--gutter) + 40px + var(--s-1));
+    position: fixed; top: calc(var(--s-4) - 4px); right: calc(var(--gutter) + var(--control-h) + var(--s-1));
     margin: 0; padding: 0 var(--s-3); gap: var(--s-1);
-    transition: transform 0.12s var(--ease-ui), box-shadow 0.12s var(--ease-ui), translate 0.45s var(--ease-inout);
+    transition: transform 0.12s var(--ease-ui), box-shadow 0.12s var(--ease-ui), translate var(--dur-base) var(--ease-inout);
   }
-  html.is-summon .nav a.sayhi-btn { translate: calc(40px + var(--s-1)) 0; }
+  html.is-summon .nav a.sayhi-btn { translate: calc(var(--control-h) + var(--s-1)) 0; }
 }
 
 /* tablets (and windows of that width): centred as on desktop, the tabs a little roomier for a finger */
@@ -388,7 +397,7 @@ html.is-loaded .loader { display: none; }
 .stage-world {
   position: absolute; left: 50%; top: 46%;
   perspective: 1500px; perspective-origin: 0 0;
-  transition: top 0.75s var(--ease-inout), perspective 0.75s var(--ease-inout); /* the spiral moves its axis lower (work.ts measure: axis) */
+  transition: top var(--dur-layout) var(--ease-inout), perspective var(--dur-layout) var(--ease-inout); /* the spiral moves its axis lower (work.ts measure: axis) */
 }
 .stage.is-spiral .stage-world { perspective: 158.6vh; } /* the reference's camera: 8 units out at fov 35° (work.ts measure) */
 @media (max-width: 899px) { .stage.is-spiral .stage-world { perspective: 120.7vh; } } /* fov 45° under 900px wide */
@@ -417,15 +426,15 @@ html.is-loaded .loader { display: none; }
 /* glass chips on the cover (discipline · platform · year); blur only while hovered, it is heavy on moving cards.
    They ride on the card, so they follow its tilt (cappen.com + Figma note) */
 .card-chips {
-  position: absolute; left: var(--s-4); right: var(--s-4); bottom: var(--s-4); z-index: 1;
+  position: absolute; left: var(--s-4); bottom: var(--s-4); z-index: 1;
   display: flex; flex-wrap: wrap; gap: var(--s-2); height: 28px; overflow: hidden; pointer-events: none; /* one row: a chip that does not fit wraps below the clip and disappears */
   /* --chip-k (work.ts) cancels the card's depth scale; the row widens by the same factor so it still fits the card */
-  transform: scale(var(--chip-k, 1)); transform-origin: left bottom; width: calc((100% - 2 * var(--s-4)) / var(--chip-k, 1)); right: auto;
+  transform: scale(var(--chip-k, 1)); transform-origin: left bottom; width: calc((100% - 2 * var(--s-4)) / var(--chip-k, 1));
 }
 .chip {
   max-width: 100%; /* the shared glass chip recipe is under base */
   opacity: 0; transform: translateY(var(--s-2));
-  transition: opacity 0.3s var(--ease-ui), transform 0.45s var(--ease-out);
+  transition: opacity 0.3s var(--ease-ui), transform var(--dur-base) var(--ease-out);
 }
 .card.is-hover .chip { --glass: blur(24px); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); opacity: 1; transform: none; transition-delay: calc(0.05s + var(--i) * 0.04s); }
 
@@ -442,23 +451,23 @@ html.is-loaded .loader { display: none; }
 .spiral-tag-go {
   flex: none; display: grid; place-items: center;
   width: 64px; height: 64px; border-radius: var(--r-pill);
-  background: #fff; color: var(--on-light); box-shadow: var(--shadow-s);
+  background: var(--white); color: var(--on-light); box-shadow: var(--shadow-s);
 }
 .spiral-tag-go svg { width: 24px; height: 24px; }
 @media (pointer: coarse) { .card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } } /* a finger resting on a card before a swipe must not open the link's preview */
 @media (hover: none) { .spiral-tag:not(.is-parked) { display: none; } } /* touch has no hover: a tap opens the case */
-/* phones (work.ts park): above the nav, about the card at the front; it grows upwards. Solid, its rainbow edge still and
-   without the glow: glass and a spin over the moving cards cost frames */
+/* phones (work.ts park): above the nav, about the card at the front; it grows upwards. The same glass as on desktop
+   (Dim's call), but its rainbow edge is still and without the glow: a spin over the moving cards costs frames */
 .spiral-tag.is-parked {
   left: var(--s-3); right: var(--s-3); top: auto; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; min-height: 0;
   gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3); border-radius: 24px;
-  background: var(--surface); --glass: none; transform-origin: 50% 100%;
+  transform-origin: 50% 100%;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .spiral-tag.is-parked.is-on { pointer-events: auto; }
 .spiral-tag.is-parked .spiral-tag-go { width: var(--control-h); height: var(--control-h); background: var(--ink); color: var(--surface); box-shadow: none; }
 .spiral-tag.is-parked .spiral-tag-go svg { width: 20px; height: 20px; }
-.spiral-tag.is-parked .spiral-tag-text { line-height: 20px; color: var(--ink-body); }
+.spiral-tag.is-parked .spiral-tag-text { line-height: 20px; }
 
 /* ---------- case overlay (leoleo.studio) ---------- */
 .case-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -492,7 +501,7 @@ html.is-loaded .loader { display: none; }
 .case-meta > span + span::before { content: '·'; position: absolute; left: -40px; width: 40px; text-align: center; }
 .case-link {
   display: flex; width: fit-content; align-items: center; margin: 0 auto var(--s-6) 0;
-  height: 40px; border-radius: var(--r-pill);
+  height: var(--control-h); border-radius: var(--r-pill);
   background: var(--key); color: var(--on-dark); font-size: var(--fs-s);
 } /* same pink as "click to email me" on Services: a circle with the arrow, the label unfolds on hover */
 /* the label unfolds with its real width (grid 0fr → 1fr), so the motion keeps one steady pace; same 0.6s ease-out as the button fill */
@@ -501,7 +510,7 @@ html.is-loaded .loader { display: none; }
 .case-link-text::before { content: ''; display: inline-block; width: var(--s-5); } /* the gap before the label stays inside the clipped column */
 .case-link:hover .case-link-clip, .case-link:focus-visible .case-link-clip { grid-template-columns: 1fr; }
 .case-link:hover .case-link-text, .case-link:focus-visible .case-link-text { opacity: 1; transition-delay: 0.1s; }
-.case-link-disc { display: grid; place-items: center; width: 40px; height: 40px; flex: none; }
+.case-link-disc { display: grid; place-items: center; width: var(--control-h); height: var(--control-h); flex: none; }
 .case-link-disc svg { width: var(--s-5); height: var(--s-5); transition: transform 0.6s var(--ease-out); }
 .case-link:hover .case-link-disc svg { transform: rotate(45deg); }
 /* no hover on touch: the visit link stays open, or nothing says where it leads */
@@ -510,7 +519,6 @@ html.is-loaded .loader { display: none; }
   .case-link:not(.case-quote-link) .case-link-text { opacity: 1; }
 }
 /* metrics live inside the Outcomes panel of the story column; 48 is the one size outside the type scale (set apart like the About intro) */
-.metrics { margin-top: var(--s-3); }
 .metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
 .metric > span { color: var(--ink-2); }
 /* before → after: a hairline with a dot at each end, baseline under the left one, when under the right one */
@@ -530,25 +538,25 @@ html.is-loaded .loader { display: none; }
 /* Screen note: on hover only the image's bottom edge lifts (a clip, the image itself stays put) by the note's height,
    and the note shows in the strip it frees; the label chip rides the edge up. --note-h is measured in case.ts. */
 .case-fig.has-note { --cut: 0px; border-radius: var(--r-m); outline-offset: 4px; }
-.case-fig.has-note :is(img, video) { clip-path: inset(0 0 var(--cut) 0 round var(--r-m)); transition: clip-path 0.45s var(--ease-inout); }
-.case-fig.has-note::after { transform: translateY(calc(var(--cut) * -1)); transition: transform 0.45s var(--ease-inout); }
+.case-fig.has-note :is(img, video) { clip-path: inset(0 0 var(--cut) 0 round var(--r-m)); transition: clip-path var(--dur-base) var(--ease-inout); }
+.case-fig.has-note::after { transform: translateY(calc(var(--cut) * -1)); transition: transform var(--dur-base) var(--ease-inout); }
 /* Slides: same-size images stacked in one cell, crossfading. The active segment fills over 8s and its animationend
    advances the show (case.ts), so pausing is just animation-play-state: on press and hold and while off screen. */
 .slides-stack { display: grid; isolation: isolate; }
 /* the new slide fades in on top while the old one stays solid underneath (it drops only once the fade is done),
    so the crossfade never dips to the background halfway
    (the clip-path transition is repeated here: the has-note rule would otherwise replace the opacity one) */
-.case-slides .slides-stack img { grid-area: 1 / 1; opacity: 0; transition: opacity 0s linear 1.4s, clip-path 0.45s var(--ease-inout); }
-.case-slides .slides-stack img.is-on { opacity: 1; z-index: 1; transition: opacity 1.4s cubic-bezier(0.37, 0, 0.63, 1), clip-path 0.45s var(--ease-inout); }
+.case-slides .slides-stack img { grid-area: 1 / 1; opacity: 0; transition: opacity 0s linear 1.4s, clip-path var(--dur-base) var(--ease-inout); }
+.case-slides .slides-stack img.is-on { opacity: 1; z-index: 1; transition: opacity 1.4s var(--ease-fade), clip-path var(--dur-base) var(--ease-inout); }
 .slides-bar {
   position: absolute; right: var(--s-4); bottom: var(--s-4); z-index: 1;
   display: flex; gap: var(--s-1); padding: 0 var(--s-3); border-radius: var(--r-pill);
-  background: rgba(0, 0, 0, 0.48); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
-  transform: translateY(calc(var(--cut, 0px) * -1)); transition: transform 0.45s var(--ease-inout);
+  background: var(--control-bg); box-shadow: var(--glass-ring);
+  transform: translateY(calc(var(--cut, 0px) * -1)); transition: transform var(--dur-base) var(--ease-inout);
 }
-.slides-seg { display: block; width: var(--s-6); padding: var(--s-3) 0; border: 0; background: none; cursor: pointer; }
+.slides-seg { display: block; width: var(--s-6); padding: var(--s-3) 0; }
 .slides-seg i { display: block; height: 4px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.36); overflow: hidden; }
-.slides-seg i::after { content: ''; display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+.slides-seg i::after { content: ''; display: block; height: 100%; background: var(--white); transform: scaleX(0); transform-origin: 0 50%; }
 .slides-seg.is-on i::after { animation: slide-fill 8s linear forwards; }
 .case-slides:is(.is-held, .is-paused) .slides-seg.is-on i::after { animation-play-state: paused; }
 .case-slides .slides-stack { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -558,33 +566,33 @@ html.is-loaded .loader { display: none; }
    share the background at their edges, so the rounded corners at the line never show a notch. */
 .compare { position: relative; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .case-media .compare-top { position: absolute; inset: 0; height: 100%; object-fit: cover; }
-.case-fig.case-compare .compare-top { clip-path: inset(0 0 var(--cut, 0px) var(--pos) round var(--r-m)); transition: clip-path 0.45s var(--ease-inout); }
+.case-fig.case-compare .compare-top { clip-path: inset(0 0 var(--cut, 0px) var(--pos) round var(--r-m)); transition: clip-path var(--dur-base) var(--ease-inout); }
 .compare-line {
   position: absolute; top: 0; bottom: var(--cut, 0px); left: var(--pos); width: 2px; margin-left: -1px;
-  background: #fff; box-shadow: 0 0 var(--s-4) rgba(0, 0, 0, 0.16);
-  transition: left 0.45s var(--ease-inout), bottom 0.45s var(--ease-inout); pointer-events: none;
+  background: var(--white); box-shadow: 0 0 var(--s-4) rgba(0, 0, 0, 0.16);
+  transition: left var(--dur-base) var(--ease-inout), bottom var(--dur-base) var(--ease-inout); pointer-events: none;
 }
 .compare.is-live .compare-line { transition-property: bottom; }
 .compare.is-live .compare-top { transition: none; }
 .compare-handle {
   position: absolute; top: 50%; left: 50%; display: grid; place-items: center;
   width: var(--s-12); height: var(--s-12); margin: calc(var(--s-6) * -1) 0 0 calc(var(--s-6) * -1);
-  border-radius: var(--r-pill); color: #fff; cursor: ew-resize; pointer-events: auto;
-  background: rgba(0, 0, 0, 0.48); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32), var(--shadow-m);
-  transition: transform 0.2s var(--ease-ui);
+  border-radius: var(--r-pill); color: var(--white); cursor: ew-resize; pointer-events: auto;
+  background: var(--control-bg); box-shadow: var(--glass-ring), var(--shadow-m);
+  transition: transform var(--dur-micro) var(--ease-ui);
 }
 .compare-handle svg { width: var(--s-6); height: var(--s-6); }
 .compare:hover .compare-handle, .compare.is-live .compare-handle { transform: scale(1.08); }
 /* corner chips: the label chip's glass, at the top; each fades once the other side has all but covered it */
-.compare-chip { content: none; top: var(--s-4); bottom: auto; max-width: calc(50% - var(--s-6)); transition: opacity 0.2s var(--ease-ui); pointer-events: none; }
+.compare-chip { content: none; top: var(--s-4); bottom: auto; max-width: calc(50% - var(--s-6)); transition: opacity var(--dur-micro) var(--ease-ui); pointer-events: none; }
 .compare-chip.is-b { left: auto; right: var(--s-4); }
 .compare-chip.is-off { opacity: 0; }
 /* per-slide notes share one cell, so the strip keeps the tallest note's height and the text crossfades with the slide */
 .fig-note.is-stack { display: grid; }
-.fig-note.is-stack p { grid-area: 1 / 1; opacity: 0; transition: opacity 0.9s cubic-bezier(0.37, 0, 0.63, 1); }
+.fig-note.is-stack p { grid-area: 1 / 1; opacity: 0; transition: opacity 0.9s var(--ease-fade); }
 .fig-note.is-stack p.is-on { opacity: 1; }
 @keyframes slide-fill { to { transform: scaleX(1); } }
-.fig-note { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-2) var(--s-1) var(--s-3); opacity: 0; transform: translateY(var(--s-2)); transition: opacity 0.2s var(--ease-ui), transform 0.45s var(--ease-out); pointer-events: none; }
+.fig-note { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--s-2) var(--s-1) var(--s-3); opacity: 0; transform: translateY(var(--s-2)); transition: opacity var(--dur-micro) var(--ease-ui), transform var(--dur-base) var(--ease-out); pointer-events: none; }
 .fig-note p { margin: 0; font-size: var(--fs-s); line-height: var(--lh-body); color: var(--ink-body); }
 @media (hover: hover) and (pointer: fine) {
   .case-fig.has-note:is(:hover, :focus-visible) { --cut: var(--note-h, 0px); }
@@ -596,14 +604,14 @@ html.is-loaded .loader { display: none; }
   /* the figure now ends under the note: the chip and the slides bar keep to the image's bottom edge */
   .case-fig.has-note::after, .case-fig.has-note .slides-bar { bottom: calc(var(--note-h, 0px) + var(--s-4)); }
 }
-.case-media img, .case-media video { display: block; width: 100%; height: auto; border-radius: var(--r-m); background: var(--fill); }
+.case-media img, .case-media video { width: 100%; height: auto; border-radius: var(--r-m); background: var(--fill); }
 .case-quote { margin: 0; padding: var(--s-12) clamp(var(--s-6), 3vw, var(--s-12)); border-radius: var(--r-m); background: var(--fill); }
 .case-quote p { font-size: var(--fs-l); line-height: var(--lh-ui); letter-spacing: var(--ls-text); margin: 0 0 var(--s-4); }
 .case-quote cite { font-style: normal; color: var(--ink-2); }
 /* the LinkedIn link: the Visit button, quiet (grey, not pink), pinned top-right; the label unfolds leftwards on hover */
 .case-quote:has(.case-quote-link) { position: relative; }
 .case-quote:has(.case-quote-link) p { padding-right: var(--s-8); }
-.case-quote-link.case-link { position: absolute; top: var(--s-4); right: var(--s-4); margin: 0; background: var(--bg); color: var(--ink-2); transition: background 0.2s var(--ease-ui), color 0.2s var(--ease-ui); }
+.case-quote-link.case-link { position: absolute; top: var(--s-4); right: var(--s-4); margin: 0; background: var(--bg); color: var(--ink-2); transition: background var(--dur-micro) var(--ease-ui), color var(--dur-micro) var(--ease-ui); }
 .case-quote-link.case-link:hover, .case-quote-link.case-link:focus-visible { color: var(--ink); }
 .case-text { padding: var(--s-8) var(--s-1); }
 .case-text p { margin: 0 0 var(--s-4); font-size: var(--fs-m); line-height: var(--lh-body); color: var(--ink-body); }
@@ -621,7 +629,6 @@ html.is-loaded .loader { display: none; }
 .acc-panel { height: 0; overflow: hidden; }
 .acc-panel p { margin: 0 0 var(--s-3); color: var(--ink-body); }
 .acc-panel p:last-child { margin-bottom: 0; padding-bottom: var(--s-6); }
-.acc-panel .metrics { margin-top: 0; }
 /* "my part" opens the Process panel: a mono role · team line, then one sentence */
 .acc-panel .mine { display: grid; gap: var(--s-2); margin-bottom: var(--s-3); }
 .acc-panel .mine > span { color: var(--ink-2); }
@@ -643,14 +650,14 @@ html.is-loaded .loader { display: none; }
 .case-nav-go {
   --off: calc(var(--s-12) * -1); /* at rest the disc takes no room, so the label sits dead centre */
   display: grid; place-items: center; flex: none; width: var(--s-12); height: var(--s-12); border-radius: var(--r-pill);
-  background: #fff; color: var(--on-light); /* the Work label's disc, smaller and with no shadow */
+  background: var(--white); color: var(--on-light); /* the Work label's disc, smaller and with no shadow */
   opacity: 0; transform: scale(0.6);
-  transition: margin 0.45s var(--ease-out), transform 0.45s var(--ease-out), opacity var(--dur-micro) var(--ease-ui);
+  transition: margin var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), opacity var(--dur-micro) var(--ease-ui);
 }
 .case-nav-go svg { width: var(--s-5); height: var(--s-5); }
 .case-nav-text + .case-nav-go { margin-right: var(--off); }
 /* the label and the case's title share one place; on hover the words swap and the box eases to the title's width (case.ts) */
-.case-nav-text { display: grid; width: var(--w); transition: width 0.45s var(--ease-out); }
+.case-nav-text { display: grid; width: var(--w); transition: width var(--dur-base) var(--ease-out); }
 .case-nav-text > span { grid-area: 1 / 1; width: max-content; white-space: nowrap; }
 .case-nav-go:first-child { margin-left: var(--off); }
 .case-nav a:is(:hover, :focus-visible) { background: var(--fill); color: var(--ink); }
@@ -673,7 +680,7 @@ html.is-loaded .loader { display: none; }
   opacity: 0; transform: scale(0.6);
 }
 /* both covers in a row: crossing from one zone to the other slides the strip */
-.case-peek-strip { display: flex; width: 200%; height: 100%; transition: transform 0.45s var(--ease-inout); }
+.case-peek-strip { display: flex; width: 200%; height: 100%; transition: transform var(--dur-base) var(--ease-inout); }
 .case-peek.is-next .case-peek-strip { transform: translateX(-50%); }
 .case-peek.is-snap .case-peek-strip { transition: none; }
 .case-peek-slot { position: relative; width: 50%; height: 100%; }
@@ -708,7 +715,7 @@ html.is-loaded .loader { display: none; }
 @property --svc-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .svc-desc::before, .svc-desc::after, .spiral-tag::before, .spiral-tag::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: conic-gradient(from var(--svc-ang), #F26D90, #FFB04D, #F2E85C, #5CD68A, #4DA3FF, #9B7BFF, #F26D90);
+  background: conic-gradient(from var(--svc-ang), var(--key), #FFB04D, #F2E85C, #5CD68A, #4DA3FF, #9B7BFF, var(--key));
   animation: svc-spin 4s linear infinite;
 }
 .svc-desc::before, .spiral-tag::before { padding: 2px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
@@ -746,17 +753,15 @@ html.is-loaded .loader { display: none; }
   .svc-list { grid-row: 2; }
   .svc-item { padding-inline: 0; }
   .svc-item a { font-size: clamp(28px, min(9.6vw, 5.4vh), 40px); white-space: nowrap; }
+  /* the box's bar has to fit a phone's width */
+  .svc-desc { grid-template-columns: minmax(0, 1fr); }
+  .svc-send { gap: var(--s-1); padding: 0 var(--s-3); font-size: 14px; }
 }
 /* tap version (services.ts initTap: touch, or a phone-wide window): the box is parked under the list, its button is live */
 .svc-desc.is-tap { right: 0; margin-inline: auto; padding: var(--s-3) var(--s-4); gap: var(--s-2); }
 .svc-desc.is-tap .svc-desc-text { line-height: 20px; }
 .svc-desc.is-tap.is-on { pointer-events: auto; }
 .svc-item a[role='button'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* the box's bar has to fit a phone's width */
-@media (max-width: 767px) {
-  .svc-desc { grid-template-columns: minmax(0, 1fr); }
-  .svc-send { gap: var(--s-1); padding: 0 var(--s-3); font-size: 14px; }
-}
 @media (max-width: 359px) { .svc-think { display: none; } }
 /* a phone on its side: all seven lines fit between the logo and the nav (9 = 7 lines of 1.28em); the tapped box has no
    room under the list, so the list takes the left half and the box the right one (services.ts `beside`) */
@@ -783,11 +788,11 @@ html.is-loaded .loader { display: none; }
 /* the list is a narrower column centred under the intro */
 .timeline { list-style: none; width: 100%; max-width: 560px; margin: 0 auto; padding: 0; display: grid; gap: var(--s-16); }
 .tl-item { display: grid; gap: var(--s-3); }
-.tl-when { font: 400 var(--fs-xs)/16px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--about-sub); }
+.tl-when, .track-meta { font: 400 var(--fs-xs)/16px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--about-sub); }
 .tl-title { margin: 0; font-size: var(--fs-m); line-height: 28px; font-weight: 500; letter-spacing: var(--ls-text); color: var(--ink); }
 /* "Listening to" record deck (chrisandrews.xyz): hover slides the sleeve back, click pulls the record out, it spins faster each step */
 .now:not([data-ready]) { visibility: hidden; } /* the record is picked in initDeck, before the reveal */
-.now { display: grid; grid-template-columns: 160px minmax(0, 1fr); position: relative; padding-top: var(--s-8); transition: opacity 0.45s var(--ease-ui); }
+.now { display: grid; grid-template-columns: 160px minmax(0, 1fr); position: relative; padding-top: var(--s-8); transition: opacity var(--dur-base) var(--ease-ui); }
 .now-line { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line); transform-origin: left center; } /* the divider draws itself on reveal */
 .now-label { margin: 0; font-size: var(--fs-s); line-height: 24px; color: var(--about-sub); transition: opacity 0.3s var(--ease-ui); }
 .now:has([aria-pressed='true']) .now-label { opacity: 0; } /* the pulled sleeve lands on the label column */
@@ -795,15 +800,15 @@ html.is-loaded .loader { display: none; }
 .deck {
   --size: 160px; --slot: 48px; /* slot = the strip of record that peeks out of the sleeve */
   position: relative; flex: none; width: calc(var(--size) + var(--slot)); height: var(--size);
-  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent;
 }
 .vinyl { position: absolute; top: 0; left: var(--slot); width: var(--size); height: var(--size); border-radius: 50%; overflow: hidden; background: var(--disc, #121212); }
 .vinyl-disc { position: absolute; inset: 0; border-radius: 50%; background-size: cover; background-position: center; }
 .vinyl-disc::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 2px, rgba(0, 0, 0, 0.07) 2px 3px), conic-gradient(transparent 0 20%, rgba(255, 255, 255, 0.07) 25%, transparent 30% 70%, rgba(255, 255, 255, 0.07) 75%, transparent 80%); } /* grooves + a faint turning glint, so a black disc still reads as spinning */
 .vinyl-disc::after { content: ''; position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, var(--lab) 0 4px, var(--label, #3b0f2a) 4px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); } /* label + spindle */
 .vinyl-sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(from 30deg, transparent 0 8%, rgba(255, 255, 255, 0.28) 12%, transparent 18% 55%, rgba(255, 255, 255, 0.2) 60%, transparent 66%); } /* light stays put while the disc turns */
-.sleeve { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); border-radius: var(--r-s); overflow: hidden; box-shadow: var(--shadow-m); transition: transform 0.45s var(--ease-ui); }
-.sleeve img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sleeve { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); border-radius: var(--r-s); overflow: hidden; box-shadow: var(--shadow-m); transition: transform var(--dur-base) var(--ease-ui); }
+.sleeve img { width: 100%; height: 100%; object-fit: cover; }
 @media (hover: hover) and (pointer: fine) { .deck:hover .sleeve { transform: translateX(calc(var(--slot) * -1)); } }
 .deck[aria-pressed='true'] .sleeve, .deck[aria-pressed='true']:hover .sleeve { transform: translateX(-100%) rotate(-3deg); }
 .track { display: grid; gap: var(--s-1); min-width: 0; }
@@ -811,7 +816,6 @@ html.is-loaded .loader { display: none; }
 .track .track-meta { margin-top: var(--s-2); }
 .track-artist { font-size: var(--fs-l); line-height: var(--lh-ui); font-weight: 500; letter-spacing: var(--ls-display); color: var(--ink); }
 .track-name { font-size: var(--fs-m); line-height: 28px; color: var(--about-body); }
-.track-meta { font: 400 var(--fs-xs)/16px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--about-sub); }
 @media (max-width: 767px) {
   .about-content { padding-top: var(--s-32); }
   .intro { font-size: 24px; line-height: 28px; } /* same 1.2 as on desktop */
@@ -857,7 +861,7 @@ html.is-loaded .loader { display: none; }
   user-select: none; white-space: nowrap;
   pointer-events: none;
 }
-.hi-word span { display: inline-block; transform-origin: 50% 100%; will-change: transform; cursor: default; }
+.hi-word span { display: inline-block; transform-origin: 50% 100%; will-change: transform; }
 .hi-word .sp { width: 0.12em; }
 @media (max-width: 767px) { .hi { padding: var(--s-32) var(--gutter) var(--s-40); } }
 
@@ -889,12 +893,11 @@ html:has(> body.is-lab) { overscroll-behavior-y: none; } /* its pull up to go ba
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo:hover, .case-close:hover { transform: none; }
+  .logo:hover, .logo.is-tapped, .case-close:hover { transform: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
     transition-duration: 0.01ms !important; transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
-  .svc-caret::after { animation: none; }
-  .svc-desc::before, .svc-desc::after, .spiral-tag::before, .spiral-tag::after { animation: none; }
+  .svc-caret::after, .svc-desc::before, .svc-desc::after, .spiral-tag::before, .spiral-tag::after { animation: none; }
 }

@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Ph from './Ph.astro';
+import { cardCover } from '../lib/media-size';
 interface Props { cases: CollectionEntry<'cases'>[]; }
 const { cases } = Astro.props;
 
@@ -35,7 +36,7 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
         >
           <span class="card-face">
             {s.c.data.cover
-              ? <img src={s.c.data.cover} alt="" loading="eager" decoding="async" />
+              ? <img src={cardCover(s.c.data.cover)} alt="" loading="eager" decoding="async" />
               : <Ph hue={s.c.data.hue} />}
           </span>
           <span class="card-chips" aria-hidden="true">

@@ -1,5 +1,5 @@
 import Lenis from 'lenis';
-import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange, finePointer, RISE, rise, riseOnScroll, splitWords, hoverLabel, stagger } from './motion';
+import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange, finePointer, RISE, rise, riseOnScroll, splitWords, hoverLabel, stagger, roomyHover, saveData } from './motion';
 
 /**
  * Case overlay (leoleo.studio): the panel rises over Work, keeps its own URL.
@@ -22,8 +22,6 @@ const setBackgroundInert = (on: boolean) =>
 // the story column sits beside the media from 901px (global.css). Stacked above it, it doesn't follow the scroll: its
 // panels would open and close out of sight and shift the media under the reader
 const sideBySide = window.matchMedia('(min-width: 901px)');
-// Previous / Next case: the hover version needs a mouse and room for the arrow and a long title; otherwise two plain tiles
-const navHovers = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
 
 export const caseIsOpen = () => isOpen;
 
@@ -51,9 +49,7 @@ function wire(article: HTMLElement, scroller: HTMLElement) {
 
   items.forEach((it) => {
     const btn = it.querySelector<HTMLElement>('.acc-btn')!;
-    const on = () => setAcc(it, !it.classList.contains('is-open'));
-    btn.addEventListener('click', on);
-    cleanup.push(() => btn.removeEventListener('click', on));
+    btn.addEventListener('click', () => setAcc(it, !it.classList.contains('is-open')));
   });
 
   // one deterministic rule instead of enter/leave events per group: the open item is the last group whose top has
@@ -98,9 +94,9 @@ function wire(article: HTMLElement, scroller: HTMLElement) {
       sync();
     }, 60);
   };
-  // (images carry width/height from the build, so only ones without them, and videos, can still change a height)
+  // (media carries width/height from the build, so only what lacks them can still change a height)
   article.querySelectorAll<HTMLImageElement>('img:not([width])').forEach((img) => !img.complete && img.addEventListener('load', remeasure, { once: true }));
-  article.querySelectorAll<HTMLVideoElement>('video').forEach((v) => v.readyState < 1 && v.addEventListener('loadedmetadata', remeasure, { once: true }));
+  article.querySelectorAll<HTMLVideoElement>('video:not([width])').forEach((v) => v.readyState < 1 && v.addEventListener('loadedmetadata', remeasure, { once: true }));
   cleanup.push(() => clearTimeout(measure));
 
   // media fade-up as it enters
@@ -118,24 +114,45 @@ function wire(article: HTMLElement, scroller: HTMLElement) {
   });
 }
 
-/** Case videos: no autoplay under reduced motion (controls instead); otherwise only the visible ones play. */
+/**
+ * Case videos: the page asks for none of them (`preload="none"`), one loads once it is within a screen of being seen and
+ * plays only while it is. Under reduced motion nothing plays by itself: controls instead.
+ */
 function wireVideos(slot: HTMLElement, scroller: HTMLElement) {
   const videos = Array.from(slot.querySelectorAll<HTMLVideoElement>('video'));
   if (!videos.length) return;
   if (reduced) {
     videos.forEach((v) => {
-      v.removeAttribute('autoplay');
-      v.pause();
+      v.preload = 'metadata';
       v.controls = true;
     });
     return;
   }
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => (e.isIntersecting ? (e.target as HTMLVideoElement).play().catch(() => {}) : (e.target as HTMLVideoElement).pause())),
+  // made first, so on a jump that brings a video straight into view it loads before it is told to play
+  const near = new IntersectionObserver(
+    (entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      near.unobserve(e.target);
+      const v = e.target as HTMLVideoElement;
+      v.preload = 'auto';
+      v.load();
+    }),
+    { root: scroller, rootMargin: '100% 0px' },
+  );
+  const seen = new IntersectionObserver(
+    (entries) => entries.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    }),
     { root: scroller, threshold: 0.1 },
   );
-  videos.forEach((v) => io.observe(v));
-  cleanup.push(() => io.disconnect());
+  videos.forEach((v) => {
+    v.muted = true; // the attribute alone does not count for a video that came in through innerHTML everywhere
+    near.observe(v);
+    seen.observe(v);
+  });
+  cleanup.push(() => near.disconnect(), () => seen.disconnect());
 }
 
 /** Screen notes: the image's bottom edge lifts by exactly the note's height on hover, so each figure gets it as --note-h. */
@@ -288,7 +305,7 @@ function wireText(article: HTMLElement, scroller: HTMLElement) {
   const t = acc && riseOnScroll(Array.from(acc.querySelectorAll<HTMLElement>('.acc-btn .mono, .acc-item.is-open .acc-panel p')), acc, scroller);
   if (t) triggers.push(t);
   const nav = article.querySelector<HTMLElement>('[data-case-nav]');
-  const n = nav && riseOnScroll(Array.from(nav.querySelectorAll<HTMLElement>(navHovers.matches ? '.case-nav-label' : '.case-nav-label, .case-nav-title')), nav, scroller);
+  const n = nav && riseOnScroll(Array.from(nav.querySelectorAll<HTMLElement>(roomyHover.matches ? '.case-nav-label' : '.case-nav-label, .case-nav-title')), nav, scroller);
   if (n) triggers.push(n);
 }
 
@@ -299,9 +316,8 @@ function wireText(article: HTMLElement, scroller: HTMLElement) {
 function wireNav(article: HTMLElement) {
   const nav = article.querySelector<HTMLElement>('[data-case-nav]');
   const peek = layer().querySelector<HTMLElement>('[data-case-peek]');
-  if (!nav || !peek || !navHovers.matches) return; // touch or a narrow window: an arrow and the title always show (global.css)
+  if (!nav || !peek || !roomyHover.matches) return; // touch or a narrow window: an arrow and the title always show (global.css)
   nav.classList.add('is-mouse');
-  const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   const slots = Array.from(peek.querySelectorAll<HTMLElement>('.case-peek-slot'));
   const clips = slots.map((s) => s.querySelector('video')!);
   const ac = new AbortController();
@@ -380,7 +396,7 @@ function wireNav(article: HTMLElement) {
   };
   // the window got narrow (or lost its mouse) with the case open: over to the tiles, the title in place. They stay
   // until the next case, so nothing has to be split and hidden again halfway
-  navHovers.addEventListener('change', () => {
+  roomyHover.addEventListener('change', () => {
     stop();
     nav.classList.remove('is-mouse');
     gsap.set(zones.flatMap((z) => [...z.labelWords, ...z.titleWords]), { yPercent: 0 });
@@ -449,20 +465,16 @@ export function openCase(opts: { slug: string; html?: string; onClose: () => voi
     still = window.setTimeout(release, 100);
   };
   lenis.on('scroll', onMove);
-  scroller.addEventListener('pointermove', release, { passive: true });
-  cleanup.push(() => {
-    release();
-    scroller.removeEventListener('pointermove', release);
-  });
   const unwatch = onReducedChange((r) => lenis && (lenis.options.smoothWheel = !r));
   cleanup.push(() => gsap.ticker.remove(raf), unwatch);
 
-  // the close button and the backdrop live outside the case, so their listeners must go with it
+  // the scroller, the close button and the backdrop live outside the case, so their listeners must go with it
   const ac = new AbortController();
+  scroller.addEventListener('pointermove', release, { passive: true, signal: ac.signal });
   L.querySelectorAll<HTMLElement>('[data-case-close]').forEach((el) => el.addEventListener('click', () => opts.onClose(), { signal: ac.signal }));
   scroller.addEventListener('click', (e) => e.target === scroller && opts.onClose(), { signal: ac.signal }); // the strip under the sheet's end
   window.addEventListener('keydown', (e) => e.key === 'Escape' && opts.onClose(), { signal: ac.signal });
-  cleanup.push(() => ac.abort());
+  cleanup.push(() => ac.abort(), release);
 
   const tl = gsap
     .timeline({ onComplete: () => ScrollTrigger.refresh() })

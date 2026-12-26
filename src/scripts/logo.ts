@@ -1,4 +1,4 @@
-import { gsap, ease, reduced, onReducedChange, finePointer } from './motion';
+import { gsap, ease, reduced, onReducedChange } from './motion';
 
 /**
  * The live logo, top-left. Its parts come straight from logo.svg, in drawing order: d · dot of the i · block of the i · m.
@@ -8,6 +8,8 @@ import { gsap, ease, reduced, onReducedChange, finePointer } from './motion';
  *  - `arrive` carries the loader's mark to the corner, the dot chasing it and dropping into place last
  * Everything is drawn by `drawDot` and `drawEye` from plain numbers in logo units (viewBox 1447 × 531), only when they
  * change. The tilt on hover stays CSS, on `.logo` itself, so nothing here may transform that element.
+ * Touch does the same: a finger on the logo is the hover (`.is-tapped` tilts it), the tap is the click, and the pupil
+ * follows the finger.
  */
 const H = 531;
 const DOT = { x: 726, y: 166 }; // the dot's centre at rest
@@ -29,6 +31,8 @@ export function initLogo(): LogoApi {
   const link = document.querySelector<HTMLElement>('.logo')!;
   const svg = link.querySelector<SVGSVGElement>('svg')!;
   const [dPath, dotPath, blockPath] = svg.querySelectorAll('path');
+
+  let box = link.getBoundingClientRect(); // fixed to the window: read again only when that is resized
 
   // ---------- the dot and its block ----------
   // press: how far the block is squashed (the dot rides on it); fx, fy, fs: where the dot is on the flight from the loader
@@ -52,6 +56,8 @@ export function initLogo(): LogoApi {
       .to(dot, { press: 0.36, duration: 0.07, ease: 'power2.out' })
       .to(dot, { press: 0, duration: 0.8, ease: 'elastic.out(1.1, 0.36)' });
 
+  /** How high the dot may go: `want`, or less where the logo sits close to the top of the window (phones). */
+  const lift = (want: number) => -Math.min(want, box.top / (box.height / H) + DOT.y - 240);
   /** `again`: a click starts a new hop even if the last one is still settling. */
   const hop = (again = false) => {
     if (reduced || flying || (act?.isActive() && !again)) return;
@@ -60,14 +66,16 @@ export function initLogo(): LogoApi {
       begin()
         .to(dot, { press: 0.2, duration: 0.1, ease: ease.ui })
         .to(dot, { press: 0, duration: 0.08, ease: 'none' })
-        .to(dot, { y: -230, duration: 0.3, ease: 'power2.out' }, '<')
+        .to(dot, { y: lift(230), duration: 0.3, ease: 'power2.out' }, '<')
         .to(dot, { r: spin, duration: 0.54, ease: 'none' }, '<'),
     );
   };
 
   // ---------- the eye ----------
   // the d is one path, its outline and the slit cut out of it: the outline stays, the slit's points are moved
-  const [outline, slit] = dPath.getAttribute('d')!.split(/(?<=Z)(?=M)/);
+  const d = dPath.getAttribute('d')!;
+  const cut = d.indexOf('Z') + 1;
+  const [outline, slit] = [d.slice(0, cut), d.slice(cut)];
   const parts = slit.split(/(-?[\d.]+)/); // odd entries are the numbers, x and y in turn
   const cos = Math.cos(EYE.tilt);
   const sin = Math.sin(EYE.tilt);
@@ -119,15 +127,15 @@ export function initLogo(): LogoApi {
     })
     .pause();
   let settled = false;
-  /** Starts the wait over, unless the pointer is on the logo. */
+  let over = false; // the pointer, or a finger, is on the logo
+  /** Starts the wait over, unless something is on the logo. */
   const wait = () => {
-    if (settled && !reduced && !(finePointer() && link.matches(':hover'))) alone.restart(true);
+    if (settled && !reduced && !over) alone.restart(true);
   };
   const settle = () => {
     settled = true;
     wait();
   };
-  let box = link.getBoundingClientRect(); // fixed to the window: read again only when that is resized
   window.addEventListener('resize', () => (box = link.getBoundingClientRect()));
   let pointer: { x: number; y: number } | null = null;
   const follow = () => {
@@ -175,27 +183,38 @@ export function initLogo(): LogoApi {
   onReducedChange(calm);
 
   // ---------- input ----------
-  link.addEventListener('pointerenter', () => {
-    if (!finePointer()) return;
+  const isTouch = (e: PointerEvent) => e.pointerType === 'touch';
+  const untilt = gsap.delayedCall(0.9, () => link.classList.remove('is-tapped')).pause(); // about as long as the hop
+  link.addEventListener('pointerenter', (e) => {
+    over = true;
     alone.pause();
     if (awake) open(false);
-    hop();
+    if (!isTouch(e)) return hop();
+    untilt.pause();
+    link.classList.add('is-tapped');
   });
-  link.addEventListener('pointerleave', () => finePointer() && wait());
+  // a lifted finger leaves too, and so does one that goes on to scroll
+  link.addEventListener('pointerleave', (e) => {
+    over = false;
+    wait();
+    if (isTouch(e)) untilt.restart(true);
+  });
   link.addEventListener('click', () => {
     if (!reduced) blink(2); // twice: the pointer has shut the eye to a thin slit, one blink is easily missed
     hop(true); // the link still goes home (app.ts)
   });
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType === 'touch' || reduced) return;
-      pointer = { x: e.clientX, y: e.clientY };
-      follow();
-    },
-    { passive: true },
-  );
-  document.documentElement.addEventListener('pointerleave', () => {
+  const watch = (x: number, y: number) => {
+    if (reduced) return;
+    pointer = { x, y };
+    follow();
+  };
+  window.addEventListener('pointermove', (e) => !isTouch(e) && watch(e.clientX, e.clientY), { passive: true });
+  // touch events, not pointer ones: those stop as soon as the finger scrolls. Once it lifts, the eye stays on that spot
+  const watchFinger = (e: TouchEvent) => watch(e.touches[0].clientX, e.touches[0].clientY);
+  window.addEventListener('touchstart', watchFinger, { passive: true });
+  window.addEventListener('touchmove', watchFinger, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => {
+    if (isTouch(e)) return;
     pointer = null;
     follow();
   });
@@ -230,7 +249,7 @@ export function initLogo(): LogoApi {
       begin()
         .to(dot, { press: 0.24, duration: 0.14, ease: ease.ui }, 0)
         .to(dot, { press: 0, duration: 0.1, ease: 'none' }, 0.14)
-        .to(dot, { y: -320, duration: 0.4, ease: 'power2.out' }, 0.14)
+        .to(dot, { y: lift(320), duration: 0.4, ease: 'power2.out' }, 0.14)
         .to(dot, { r: 720, duration: 1.2, ease: 'sine.inOut' }, 0.14)
         .to(fly, { word: 1, duration: 0.85, ease: ease.inOut, onUpdate: place }, 0.14)
         .to(fly, { dot: 1, duration: 0.95, ease: ease.inOut, onUpdate: place }, 0.34),

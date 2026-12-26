@@ -1,4 +1,4 @@
-import { gsap, ease, dur, reduced, rise, splitWords, typer, hoverLabel, type Destroy } from './motion';
+import { gsap, ease, dur, reduced, rise, splitWords, typer, hoverLabel, roomyHover, type Destroy } from './motion';
 
 /**
  * Touch, and any phone-wide window: a tap on a service opens its box under the list and it stays there, until the same service is tapped again,
@@ -10,7 +10,7 @@ function initTap(list: HTMLElement, desc: HTMLElement, items: HTMLElement[], wri
   const beside = window.matchMedia('(max-height: 500px) and (orientation: landscape)'); // a phone on its side: the box goes right of the list (global.css)
   const ac = new AbortController();
   const on = { signal: ac.signal };
-  const links = items.map((it) => it.querySelector<HTMLElement>('a')!);
+  const links = items.map((it) => it.querySelector<HTMLAnchorElement>('a')!);
   const send = desc.querySelector<HTMLElement>('.svc-send')!;
   let open = -1;
   const was = links.map((a) => ({ href: a.getAttribute('href')!, label: a.getAttribute('aria-label')! }));
@@ -91,19 +91,18 @@ export function initServices(root: HTMLElement): Destroy {
     const tl = gsap.timeline({ delay: 0.1 });
     words.forEach((line, i) => tl.to(line, rise(line, 0.3), i * 0.09));
   }
-  // hover needs a mouse and room beside it; otherwise taps. Picked again when the window crosses the line
-  const hovers = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
+  // picked again when the window crosses the line
   let stop: Destroy;
-  const start = () => (stop = hovers.matches ? initHover(list, desc, items, spans, write) : initTap(list, desc, items, write));
+  const start = () => (stop = roomyHover.matches ? initHover(list, desc, items, spans, write) : initTap(list, desc, items, write));
   const swap = () => {
     stop();
     kill();
     start();
   };
   start();
-  hovers.addEventListener('change', swap);
+  roomyHover.addEventListener('change', swap);
   return () => {
-    hovers.removeEventListener('change', swap);
+    roomyHover.removeEventListener('change', swap);
     stop();
     kill();
     gsap.killTweensOf([...spans, ...words.flat()]);

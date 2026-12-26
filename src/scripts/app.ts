@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange } from './motion';
-import { initWork, VIEWS, type WorkApi, type View } from './work';
+import { initWork, type WorkApi } from './work';
+import { VIEWS, type View } from './stage-layout';
 import { initViews } from './views';
 import { openCase, closeCase, caseIsOpen } from './case';
 import { initServices } from './services';
@@ -59,7 +60,10 @@ function load(path: string) {
     cache.set(
       key,
       fetch(key)
-        .then((r) => r.text())
+        .then((r) => {
+          if (!r.ok) throw new Error(`${r.status} ${key}`); // go() falls back to a full load
+          return r.text();
+        })
         .then((t) => new DOMParser().parseFromString(t, 'text/html'))
         .catch((e) => {
           cache.delete(key);
@@ -72,10 +76,7 @@ function load(path: string) {
 const caseSlug = (path: string) => norm(path).match(/^\/work\/([^/]+)\/$/)?.[1] ?? null;
 const pageOf = (path: string): PageId => {
   const p = norm(path);
-  if (p.startsWith('/services')) return 'services';
-  if (p.startsWith('/about')) return 'about';
-  if (p.startsWith('/lab')) return 'lab';
-  return 'work';
+  return pages.find((page) => page.href !== '/' && p.startsWith(page.href))?.id ?? 'work'; // a case's page is Work's
 };
 
 // ---------- page modules ----------
@@ -91,7 +92,7 @@ function mount(id: PageId, el: HTMLElement, entering: boolean) {
   } else if (id === 'services') destroy = initServices(el);
   else if (id === 'about') destroy = initAbout(el);
   else if (id === 'lab') {
-    load(labReturn); // warm the page we climb back to so the ascent starts with no fetch delay
+    load(labReturn).catch(() => {}); // warm the page we climb back to so the ascent starts with no fetch delay
     destroy = initLab(el, entering, () => go(labReturn, true, 'ascend'));
   }
   current = { id, el, destroy };

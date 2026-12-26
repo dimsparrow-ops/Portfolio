@@ -40,21 +40,24 @@ export function onReducedChange(fn: (r: boolean) => void) {
   return () => void reducedWatchers.delete(fn);
 }
 
-if (typeof window !== 'undefined') {
-  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const apply = () => {
-    reduced = mq.matches;
-    // reduced motion = no visible movement: every tween finishes within a frame or two (callbacks and order still run)
-    gsap.globalTimeline.timeScale(reduced ? 100 : 1);
-    reducedWatchers.forEach((fn) => fn(reduced));
-  };
-  apply();
-  mq.addEventListener('change', apply);
-}
+const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+const apply = () => {
+  reduced = mq.matches;
+  // reduced motion = no visible movement: every tween finishes within a frame or two (callbacks and order still run)
+  gsap.globalTimeline.timeScale(reduced ? 100 : 1);
+  reducedWatchers.forEach((fn) => fn(reduced));
+};
+apply();
+mq.addEventListener('change', apply);
 
 /** Hover-driven effects only make sense with a real pointer (taps fire pointerenter too). */
-const fineMq = typeof window !== 'undefined' ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
-export const finePointer = () => !!fineMq?.matches;
+const fineMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+export const finePointer = () => fineMq.matches;
+/** A mouse and the room beside it: the hover versions of Services and of Previous / Next case; otherwise taps and tiles. */
+export const roomyHover = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
+
+/** Save-Data is on: no decorative video. */
+export const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
 /** One reveal language (lorenzodossi.com): words rise out of their own masks. Same timing on About, Services and cases. */
 export const RISE = { dur: 1.1, ease: ease.words, span: 0.6 };

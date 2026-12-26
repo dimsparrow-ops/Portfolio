@@ -90,7 +90,7 @@ export interface Plate {
   glow: number; // a super case's aura (see AURA_FRAG): 0 = none, 1 at rest, more under the cursor
 }
 
-interface StageGL {
+export interface StageGL {
   texture(src: HTMLImageElement | HTMLVideoElement | ImageBitmap): WebGLTexture | null;
   /** A video cover's texture takes the frame the video shows now (same size as the one it was made from). */
   refresh(tex: WebGLTexture, video: HTMLVideoElement): void;

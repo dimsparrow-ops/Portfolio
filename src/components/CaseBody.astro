@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Ph from './Ph.astro';
-import { mediaSize } from '../lib/media-size';
+import { caseImage, cardCover, mediaSize } from '../lib/media-size';
 interface Props { entry: CollectionEntry<'cases'>; prev: CollectionEntry<'cases'>; next: CollectionEntry<'cases'>; }
 const { entry, prev, next } = Astro.props;
 const d = entry.data;
@@ -32,7 +32,7 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
             ) : m.kind === 'slides' && m.slides?.length ? (
               <figure class:list={['case-fig', 'case-slides', { 'has-note': m.caption || m.slides.some((s) => s.caption) }]} data-label={m.slides[0].chip ?? m.alt ?? ''} tabindex={m.caption || m.slides.some((s) => s.caption) ? 0 : undefined} aria-roledescription="slideshow" aria-label={m.alt}>
                 <div class="slides-stack">
-                  {m.slides.map((s, n) => <img class:list={{ 'is-on': n === 0 }} src={s.src} alt={s.alt ?? ''} data-chip={s.chip ?? m.alt ?? ''} {...mediaSize(s.src)} loading="lazy" decoding="sync" draggable="false" aria-hidden={n === 0 ? undefined : 'true'} />)}
+                  {m.slides.map((s, n) => <img class:list={{ 'is-on': n === 0 }} {...caseImage(s.src)} alt={s.alt ?? ''} data-chip={s.chip ?? m.alt ?? ''} loading="lazy" decoding="sync" draggable="false" aria-hidden={n === 0 ? undefined : 'true'} />)}
                 </div>
                 {m.slides.length > 1 && (
                   <div class="slides-bar">
@@ -50,9 +50,9 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
             ) : m.kind === 'compare' && m.compare ? (
               <figure class:list={['case-fig', 'case-compare', { 'has-note': m.caption }]} data-label={m.alt ?? ''} tabindex={m.caption ? 0 : undefined}>
                 <div class="compare" style="--pos: 50%">
-                  <img src={m.compare[0].src} alt={m.compare[0].alt} {...mediaSize(m.compare[0].src)} loading="lazy" decoding="sync" draggable="false" />
-                  <img class="compare-top" src={m.compare[1].src} alt={m.compare[1].alt} {...mediaSize(m.compare[1].src)} loading="lazy" decoding="sync" draggable="false" />
-                  <span class="compare-chip is-a" aria-hidden="true">{m.compare[0].alt}</span>
+                  <img {...caseImage(m.compare[0].src)} alt={m.compare[0].alt} loading="lazy" decoding="sync" draggable="false" />
+                  <img class="compare-top" {...caseImage(m.compare[1].src)} alt={m.compare[1].alt} loading="lazy" decoding="sync" draggable="false" />
+                  <span class="compare-chip" aria-hidden="true">{m.compare[0].alt}</span>
                   <span class="compare-chip is-b" aria-hidden="true">{m.compare[1].alt}</span>
                   <div class="compare-line">
                     <span class="compare-handle" role="slider" tabindex="0" aria-label={`${m.compare[0].alt} or ${m.compare[1].alt}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Half and half">
@@ -65,8 +65,8 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
             ) : m.src ? (
               <figure class:list={['case-fig', { 'has-note': m.caption }]} data-label={m.alt ?? ''} tabindex={m.caption ? 0 : undefined}>
                 {m.kind === 'video'
-                  ? <video src={m.src} autoplay muted loop playsinline></video>
-                  : <img src={m.src} alt={m.alt ?? ''} {...mediaSize(m.src)} loading="lazy" decoding="sync" />}
+                  ? <video src={m.src} {...mediaSize(m.src)} muted loop playsinline preload="none"></video>
+                  : <img {...caseImage(m.src)} alt={m.alt ?? ''} loading="lazy" decoding="sync" />}
                 {m.caption && (
                   <figcaption class="fig-note"><p>{m.caption}</p></figcaption>
                 )}
@@ -117,10 +117,10 @@ const label = { input: 'Input', approach: 'Approach', outcomes: 'Outcomes' };
   </div>
 
   <nav class="case-nav" aria-label="More cases" data-case-nav>
-    <a href={`/work/${prev.id}/`} data-route data-cover={prev.data.cover} data-video={prev.data.coverVideo} aria-label={`Previous case: ${prev.data.title}`}>
+    <a href={`/work/${prev.id}/`} data-route data-cover={prev.data.cover && cardCover(prev.data.cover)} data-video={prev.data.coverVideo} aria-label={`Previous case: ${prev.data.title}`}>
       <span class="case-nav-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span><span class="case-nav-text"><span class="case-nav-label">Previous case</span><span class="case-nav-title">{prev.data.title}</span></span>
     </a>
-    <a href={`/work/${next.id}/`} data-route data-cover={next.data.cover} data-video={next.data.coverVideo} aria-label={`Next case: ${next.data.title}`}>
+    <a href={`/work/${next.id}/`} data-route data-cover={next.data.cover && cardCover(next.data.cover)} data-video={next.data.coverVideo} aria-label={`Next case: ${next.data.title}`}>
       <span class="case-nav-text"><span class="case-nav-label">Next case</span><span class="case-nav-title">{next.data.title}</span></span><span class="case-nav-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
   </nav>
