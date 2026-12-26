@@ -7,6 +7,8 @@ import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange, finePointer, 
  * as their media scrolls into view, and can also be toggled by click.
  */
 const layer = () => document.querySelector<HTMLElement>('.case-layer')!;
+/** The dialog's own scroller: while two cases change places, the leaving one's ghost stands before it in the layer. */
+const sheetOf = (L: HTMLElement) => L.querySelector<HTMLElement>('.case-scroller:not(.is-ghost)')!;
 
 let lenis: Lenis | null = null;
 let triggers: ScrollTrigger[] = [];
@@ -14,7 +16,7 @@ let cleanup: (() => void)[] = [];
 let isOpen = false;
 let opener: HTMLElement | null = null; // where keyboard focus returns on close
 let entrance: gsap.core.Timeline | null = null; // the sheet rising; killed if the case is left before it lands
-let ghost: HTMLElement | null = null; // the case being left, under the rising sheet of the next one
+let ghost: HTMLElement | null = null; // the case being left, in a sheet of its own while the next one comes in
 // everything behind the dialog: made inert while it is open (focus trap + hidden from screen readers)
 const BACKGROUND = ['#pages', '.shell', '.logo'];
 const setBackgroundInert = (on: boolean) =>
@@ -408,7 +410,13 @@ function wireNav(article: HTMLElement) {
   cleanup.push(stop);
 }
 
-/** Case to case: the open case moves into a sheet of its own that stays under the next one's, scrolled where it was. */
+/** Which side the case `slug` is on from the open one: 1 = its next, -1 = its previous, 0 = not a neighbour (a longer jump in the browser's history). */
+function sideOf(slot: HTMLElement, slug: string) {
+  const at = Array.from(slot.querySelectorAll<HTMLAnchorElement>('[data-case-nav] a')).findIndex((a) => a.pathname.split('/')[2] === slug);
+  return at < 0 ? 0 : at ? 1 : -1;
+}
+
+/** Case to case: the open case moves into a sheet of its own, scrolled and standing where it was. */
 function leaveBehind(scroller: HTMLElement, slot: HTMLElement) {
   ghost?.remove();
   ghost = document.createElement('div');
@@ -421,14 +429,16 @@ function leaveBehind(scroller: HTMLElement, slot: HTMLElement) {
   ghost.append(scroller.querySelector('.case-close')!.cloneNode(true), sheet);
   scroller.before(ghost);
   ghost.scrollTop = st;
+  gsap.set(ghost, { x: gsap.getProperty(scroller, 'x') }); // left halfway through its own slide, it goes on from there
 }
 
 export function openCase(opts: { slug: string; html?: string; onClose: () => void }) {
   const L = layer();
-  const scroller = L.querySelector<HTMLElement>('.case-scroller')!;
+  const scroller = sheetOf(L);
   const slot = L.querySelector<HTMLElement>('.case-slot')!;
   const backdrop = L.querySelector<HTMLElement>('.case-backdrop')!;
-  const over = isOpen; // from another case: its sheet stays under this one
+  const over = isOpen; // from another case: its sheet leaves as this one comes
+  const side = over ? sideOf(slot, opts.slug) : 0;
   const from = opener;
   if (over) {
     leaveBehind(scroller, slot);
@@ -482,11 +492,23 @@ export function openCase(opts: { slug: string; html?: string; onClose: () => voi
 
   const tl = gsap
     .timeline({ onComplete: () => ScrollTrigger.refresh() })
-    .fromTo(backdrop, { opacity: over ? 1 : 0 }, { opacity: 1, duration: dur.base, ease: ease.ui }, 0)
-    .fromTo(scroller, { y: '105%' }, { y: 0, duration: dur.overlayIn, ease: ease.out }, 0);
+    .fromTo(backdrop, { opacity: over ? 1 : 0 }, { opacity: 1, duration: dur.base, ease: ease.ui }, 0);
   entrance = tl;
-  // the case being left sinks back into the backdrop
-  if (ghost) tl.to(ghost, { yPercent: -8, opacity: 0.5, duration: dur.overlayIn, ease: ease.out, onComplete: () => { ghost?.remove(); ghost = null; } }, 0);
+  const dropGhost = () => {
+    ghost?.remove();
+    ghost = null;
+  };
+  if (side && ghost) {
+    // Previous / Next: the two sheets turn like pages, side by side, the sheet's own margin between them. Left halfway
+    // through a turn, the case goes on from where it stands, so Back in the middle of Next just turns round
+    const step = side * (scroller.offsetWidth + scroller.offsetLeft);
+    const turn = { duration: dur.page, ease: ease.inOut };
+    tl.fromTo(scroller, { x: Number(gsap.getProperty(ghost, 'x')) + step, y: 0 }, { x: 0, ...turn }, 0).to(ghost, { x: -step, ...turn, onComplete: dropGhost }, 0);
+  } else {
+    tl.fromTo(scroller, { x: 0, y: '105%' }, { y: 0, duration: dur.overlayIn, ease: ease.out }, 0);
+    // the case being left sinks back into the backdrop
+    if (ghost) tl.to(ghost, { yPercent: -8, opacity: 0.5, duration: dur.overlayIn, ease: ease.out, onComplete: dropGhost }, 0);
+  }
   if (!reduced) {
     const meta = article.querySelector<HTMLElement>('.case-meta');
     const titleWords = splitWords(article.querySelector<HTMLElement>('.case-title')!);
@@ -518,7 +540,7 @@ export function closeCase(animate = true): Promise<void> {
     ghost = null;
   }
   const L = layer();
-  const scroller = L.querySelector<HTMLElement>('.case-scroller')!;
+  const scroller = sheetOf(L);
   const backdrop = L.querySelector<HTMLElement>('.case-backdrop')!;
   const slot = L.querySelector<HTMLElement>('.case-slot')!;
   return new Promise((resolve) => {
