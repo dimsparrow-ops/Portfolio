@@ -7,6 +7,7 @@ import { initServices } from './services';
 import { initAbout } from './about';
 import { initLab } from './lab';
 import { initCopyEmail } from './email';
+import { initLogo, type LogoApi } from './logo';
 import { initTracking, track } from './track';
 import { pages, type PageId } from '../data/site';
 
@@ -321,7 +322,8 @@ function back() {
 }
 
 // ---------- loader ----------
-function runLoader(): Promise<void> {
+/** `logo` takes the mark over and flies it to the corner; null (a visit that starts on a case, which covers it) = it just shrinks away. */
+function runLoader(logo: LogoApi | null): Promise<void> {
   const html = document.documentElement;
   if (html.classList.contains('is-loaded')) return Promise.resolve();
   const loader = document.querySelector<HTMLElement>('.loader')!;
@@ -346,8 +348,10 @@ function runLoader(): Promise<void> {
         .timeline({ onComplete: () => html.classList.add('is-loaded') })
         .to(p, { v: 100, duration: 0.35, ease: ease.ui, onUpdate: show })
         .to(meta, { yPercent: -120, duration: 0.5, ease: ease.in, stagger: 0.05 }, '+=0.1')
-        .to(mark, { scale: 0, rotateY: 90, duration: 0.6, ease: ease.inOut }, '<')
         .to(bar, { scaleY: 0, transformOrigin: 'bottom', duration: 0.3, ease: ease.ui }, '<')
+        .add(() => logo && settle(mark), '<')
+        .to(mark, logo ? { duration: 0.6 } : { scale: 0, rotateY: 90, duration: 0.6, ease: ease.inOut }, '<')
+        .add(() => logo?.arrive(mark), '-=0.2')
         .fromTo(loader, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.0, ease: ease.inOut }, '-=0.15')
         .add(() => resolve(), '-=0.75');
       try { sessionStorage.setItem('seen', '1'); } catch {}
@@ -355,10 +359,19 @@ function runLoader(): Promise<void> {
   });
 }
 
+/** The mark stops swaying and turns to face you, so the flat logo can take its place unseen. */
+function settle(mark: HTMLElement) {
+  const svg = mark.querySelector('svg')!;
+  const now = getComputedStyle(svg).transform;
+  svg.style.animation = 'none';
+  svg.animate([{ transform: now }, { transform: 'none' }], { duration: reduced ? 0 : 380, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)' });
+}
+
 // ---------- boot ----------
 export function boot() {
   initCopyEmail();
   initTracking();
+  const logo = initLogo();
   lenis = new Lenis({ lerp: 0.1, smoothWheel: !reduced });
   onReducedChange((r) => (lenis.options.smoothWheel = !r));
   gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -379,7 +392,9 @@ export function boot() {
     lenis.stop();
   }
 
-  runLoader().then(() => {
+  const fly = !slug && !skipIntro; // the mark flies in only when the loader is seen and no case covers the corner
+  if (!fly) logo.settle();
+  runLoader(fly ? logo : null).then(() => {
     if (id === 'work') work?.intro(skipIntro ? 0 : 0.1);
     if (id === 'work' && !slug) lenis.start();
     if (slug) {

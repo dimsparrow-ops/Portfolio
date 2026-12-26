@@ -195,7 +195,7 @@ img, video { display: block; max-width: 100%; }
   mix-blend-mode: difference; /* stays visible on white and on the dark spaces */
   transition: transform var(--dur-micro) var(--ease-ui);
 }
-.logo svg { display: block; height: 100%; width: auto; }
+.logo svg { display: block; height: 100%; width: auto; overflow: visible; pointer-events: none; } /* logo.ts: the i's dot flies outside the box, the link stays the box */
 .logo:hover { transform: rotate(-8deg) scale(1.06); }
 
 /* theme toggle, top-right: one icon, the theme it switches TO (moon on light, sun on dark); hover lays the grey
