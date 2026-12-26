@@ -7,6 +7,7 @@ import { gsap, ease, dur, reduced, rise, splitWords, typer, hoverLabel, type Des
  */
 function initTap(list: HTMLElement, desc: HTMLElement, items: HTMLElement[], write: (text: string) => void): Destroy {
   const GAP = 12; // px between the list and the box
+  const beside = window.matchMedia('(max-height: 500px) and (orientation: landscape)'); // a phone on its side: the box goes right of the list (global.css)
   const ac = new AbortController();
   const on = { signal: ac.signal };
   const links = items.map((it) => it.querySelector<HTMLElement>('a')!);
@@ -18,7 +19,8 @@ function initTap(list: HTMLElement, desc: HTMLElement, items: HTMLElement[], wri
   desc.classList.add('is-tap'); // global.css: parked under the list, its button live
   gsap.set(desc, { scale: 0.6, autoAlpha: 0, transformOrigin: '50% 0%' });
   const place = () => {
-    desc.style.top = `${Math.round(list.getBoundingClientRect().bottom + GAP)}px`;
+    const r = list.getBoundingClientRect();
+    desc.style.top = `${Math.round(beside.matches ? r.top : r.bottom + GAP)}px`;
   };
   const set = (i: number) => {
     if (i === open) return;

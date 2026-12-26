@@ -433,7 +433,6 @@ html.is-loaded .loader { display: none; }
   padding: var(--s-2) var(--s-6) var(--s-2) var(--s-2); border-radius: var(--r-pill);
 }
 .spiral-tag-body { flex: 1; min-width: 0; }
-.spiral-tag-title { display: none; } /* phones only */
 .spiral-tag-text { display: block; overflow: hidden; font-size: var(--fs-s); line-height: var(--lh-body); text-wrap: pretty; }
 /* the white arrow disc (once the case cursor) */
 .spiral-tag-go {
@@ -455,8 +454,7 @@ html.is-loaded .loader { display: none; }
 .spiral-tag.is-parked.is-on { pointer-events: auto; }
 .spiral-tag.is-parked .spiral-tag-go { width: var(--control-h); height: var(--control-h); background: var(--ink); color: var(--surface); box-shadow: none; }
 .spiral-tag.is-parked .spiral-tag-go svg { width: 20px; height: 20px; }
-.spiral-tag.is-parked .spiral-tag-title { display: block; font-size: var(--fs-s); line-height: 20px; font-weight: 500; }
-.spiral-tag.is-parked .spiral-tag-text { font-size: 14px; line-height: 20px; color: var(--ink-body); }
+.spiral-tag.is-parked .spiral-tag-text { line-height: 20px; color: var(--ink-body); }
 
 /* ---------- case overlay (leoleo.studio) ---------- */
 .case-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -484,8 +482,10 @@ html.is-loaded .loader { display: none; }
 .case-title .client { color: var(--ink-3); }
 /* line-height 1 display type: the mask needs room below the baseline for descenders */
 .case .case-title .w, .case .metric b .w { padding-bottom: 0.2em; margin-bottom: -0.2em; }
-.case-meta { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); color: var(--ink-2); }
-.case-meta > span + span::before { content: '·'; margin-right: var(--s-4); }
+/* the dot hangs in the gap before its item; on an item that starts a line it falls outside the box and is clipped away */
+.case-meta { display: flex; flex-wrap: wrap; gap: var(--s-2) 40px; color: var(--ink-2); clip-path: inset(-8px -8px -8px 0); }
+.case-meta > span { position: relative; }
+.case-meta > span + span::before { content: '·'; position: absolute; left: -40px; width: 40px; text-align: center; }
 .case-link {
   display: flex; width: fit-content; align-items: center; margin: 0 auto var(--s-6) 0;
   height: 40px; border-radius: var(--r-pill);
@@ -745,7 +745,7 @@ html.is-loaded .loader { display: none; }
 }
 /* tap version (services.ts initTap: touch, or a phone-wide window): the box is parked under the list, its button is live */
 .svc-desc.is-tap { right: 0; margin-inline: auto; padding: var(--s-3) var(--s-4); gap: var(--s-2); }
-.svc-desc.is-tap .svc-desc-text { font-size: 14px; line-height: 20px; }
+.svc-desc.is-tap .svc-desc-text { line-height: 20px; }
 .svc-desc.is-tap.is-on { pointer-events: auto; }
 .svc-item a[role='button'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* the box's bar has to fit a phone's width */
@@ -754,6 +754,16 @@ html.is-loaded .loader { display: none; }
   .svc-send { gap: var(--s-1); padding: 0 var(--s-3); font-size: 14px; }
 }
 @media (max-width: 359px) { .svc-think { display: none; } }
+/* a phone on its side: all seven lines fit between the logo and the nav (9 = 7 lines of 1.28em); the tapped box has no
+   room under the list, so the list takes the left half and the box the right one (services.ts `beside`) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .services { padding-block: var(--s-16) calc(72px + env(safe-area-inset-bottom, 0px)); grid-template-rows: none; }
+  .svc-list { grid-row: auto; }
+  .svc-item a { font-size: clamp(16px, calc((100dvh - 136px - env(safe-area-inset-bottom, 0px)) / 9), 36px); white-space: nowrap; }
+  .services:has(+ .svc-desc.is-tap) { grid-template-columns: 1fr 1fr; }
+  .svc-desc.is-tap { left: 50%; right: max(var(--gutter), env(safe-area-inset-right, 0px)); width: auto; margin-inline: 0; }
+  .svc-desc.is-tap .svc-think { display: none; } /* half a screen: the pink button needs the room */
+}
 
 /* ---------- about (laurent.fyi + joshpuckett.me) ---------- */
 .about { --about-sub: #6b6b70; --about-body: #3c3c40; --about-dim: #959595; position: relative; } /* local greys: AA on white, darker than --ink-2/-body */

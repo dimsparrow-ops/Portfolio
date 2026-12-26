@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
+  site: 'https://dimsi.me', // full URLs for the link preview (Base.astro)
   output: 'static',
   trailingSlash: 'ignore',
   build: { format: 'directory' },

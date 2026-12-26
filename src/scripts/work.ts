@@ -810,7 +810,6 @@ export function initWork(
   const labelEl = stage.parentElement?.querySelector<HTMLElement>('[data-spiral-tag]') ?? null;
   const label = labelEl ? hoverLabel(labelEl, (y, h) => y - h / 2) : null;
   const tagType = labelEl ? typer(labelEl.querySelector<HTMLElement>('[data-tag-typed]')!) : null;
-  const tagTitle = labelEl?.querySelector<HTMLElement>('[data-tag-title]');
   // phones have no hover: the label is parked above the nav (global.css .is-parked) and tells about the card at the
   // front whenever the spiral is not being swiped; a tap on it opens that case
   let parked = false;
@@ -829,7 +828,6 @@ export function initWork(
     }
     if (label.on && labelEl.dataset.case === c.el.dataset.case) return;
     labelEl.dataset.case = c.el.dataset.case;
-    if (tagTitle) tagTitle.textContent = c.el.dataset.title ?? '';
     tagType!.write(c.el.dataset.task ?? '');
     label.show();
   };

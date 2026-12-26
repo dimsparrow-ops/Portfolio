@@ -5,10 +5,13 @@ import { pages, site, type PageId } from '../data/site';
 import geistUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 
 interface Props { page: PageId; title?: string; description?: string; }
-const { page, title, description = `${site.name} — ${site.role}. Selected work, services and experiments.` } = Astro.props;
+const { page, title, description = `${site.name} – ${site.role}. Selected work, services and experiments.` } = Astro.props;
 // Umami Cloud's website ID (Settings → Websites). Public by design; empty = no analytics at all
 const umamiId = '2e837ceb-05bb-4914-aad2-cfc943658a95';
 const fullTitle = title ? `${title} — Dim` : 'Dim';
+// link preview (Telegram, LinkedIn…): the logo on every page, mockups/og/build.mjs; needs full URLs, `site` in astro.config
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
 ---
 <!doctype html>
 <html lang="en">
@@ -18,6 +21,17 @@ const fullTitle = title ? `${title} — Dim` : 'Dim';
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dim" />
+    <meta property="og:title" content={title ?? 'Dim'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dim logo" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     <script is:inline>
