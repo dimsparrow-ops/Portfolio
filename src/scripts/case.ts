@@ -395,7 +395,10 @@ function leaveBehind(scroller: HTMLElement, slot: HTMLElement) {
   ghost.className = 'case-scroller is-ghost';
   ghost.inert = true;
   const st = scroller.scrollTop;
-  ghost.append(scroller.querySelector('.case-close')!.cloneNode(true), ...Array.from(slot.childNodes));
+  const sheet = document.createElement('div');
+  sheet.className = 'case-sheet';
+  sheet.append(...Array.from(slot.childNodes));
+  ghost.append(scroller.querySelector('.case-close')!.cloneNode(true), sheet);
   scroller.before(ghost);
   ghost.scrollTop = st;
 }
@@ -457,6 +460,7 @@ export function openCase(opts: { slug: string; html?: string; onClose: () => voi
   // the close button and the backdrop live outside the case, so their listeners must go with it
   const ac = new AbortController();
   L.querySelectorAll<HTMLElement>('[data-case-close]').forEach((el) => el.addEventListener('click', () => opts.onClose(), { signal: ac.signal }));
+  scroller.addEventListener('click', (e) => e.target === scroller && opts.onClose(), { signal: ac.signal }); // the strip under the sheet's end
   window.addEventListener('keydown', (e) => e.key === 'Escape' && opts.onClose(), { signal: ac.signal });
   cleanup.push(() => ac.abort());
 

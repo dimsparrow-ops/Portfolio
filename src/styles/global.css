@@ -465,10 +465,11 @@ html.is-loaded .loader { display: none; }
 .case-scroller {
   position: absolute; inset: var(--s-4) var(--s-4) 0; overflow-y: auto; overscroll-behavior: contain;
   border-radius: var(--r-m) var(--r-m) 0 0;
-  background: var(--surface);
+  padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom, 0px)); /* the sheet ends as it starts, the backdrop under it */
   transform: translateY(105%);
   scrollbar-width: thin;
 }
+.case-sheet { background: var(--surface); border-radius: var(--r-m); }
 .case-close {
   position: sticky; top: var(--s-4); float: right; margin: var(--s-4) var(--s-4) 0 0; z-index: 3;
   width: var(--control-h); height: var(--control-h); border-radius: var(--r-pill);
