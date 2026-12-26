@@ -128,22 +128,26 @@ function wireVideos(slot: HTMLElement, scroller: HTMLElement) {
     });
     return;
   }
-  // made first, so on a jump that brings a video straight into view it loads before it is told to play
+  // once, and always before play(): load() stops a video that already plays
+  const fetchIt = (v: HTMLVideoElement) => {
+    if (v.preload !== 'none') return;
+    v.preload = 'auto';
+    v.load();
+  };
   const near = new IntersectionObserver(
     (entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       near.unobserve(e.target);
-      const v = e.target as HTMLVideoElement;
-      v.preload = 'auto';
-      v.load();
+      fetchIt(e.target as HTMLVideoElement);
     }),
     { root: scroller, rootMargin: '100% 0px' },
   );
   const seen = new IntersectionObserver(
     (entries) => entries.forEach((e) => {
       const v = e.target as HTMLVideoElement;
-      if (e.isIntersecting) v.play().catch(() => {});
-      else v.pause();
+      if (!e.isIntersecting) return v.pause();
+      fetchIt(v);
+      v.play().catch(() => {});
     }),
     { root: scroller, threshold: 0.1 },
   );

@@ -272,7 +272,7 @@ html.is-summon .nav { --nav-bg: var(--nav-bg-dark); --nav-ink: var(--nav-ink-dar
   position: relative; z-index: 1; -webkit-tap-highlight-color: transparent;
   height: var(--control-h); padding: 0 var(--s-4);
   display: inline-flex; align-items: center;
-  font-size: 14px; color: var(--nav-ink);
+  font-size: var(--fs-s); color: var(--nav-ink);
   border-radius: var(--r-pill);
   transition: color 0.3s var(--ease-ui);
   white-space: nowrap;
@@ -755,7 +755,7 @@ html.is-loaded .loader { display: none; }
   .svc-item a { font-size: clamp(28px, min(9.6vw, 5.4vh), 40px); white-space: nowrap; }
   /* the box's bar has to fit a phone's width */
   .svc-desc { grid-template-columns: minmax(0, 1fr); }
-  .svc-send { gap: var(--s-1); padding: 0 var(--s-3); font-size: 14px; }
+  .svc-send { gap: var(--s-1); padding: 0 var(--s-3); }
 }
 /* tap version (services.ts initTap: touch, or a phone-wide window): the box is parked under the list, its button is live */
 .svc-desc.is-tap { right: 0; margin-inline: auto; padding: var(--s-3) var(--s-4); gap: var(--s-2); }
@@ -818,7 +818,7 @@ html.is-loaded .loader { display: none; }
 .track-name { font-size: var(--fs-m); line-height: 28px; color: var(--about-body); }
 @media (max-width: 767px) {
   .about-content { padding-top: var(--s-32); }
-  .intro { font-size: 24px; line-height: 28px; } /* same 1.2 as on desktop */
+  .intro { font-size: 28px; line-height: 32px; } /* close to the 1.2 of the desktop */
   /* one gap for the whole page: around the divider, under the record, between the entries */
   .about-col { --gap: 40px; }
   .about-col, .timeline { gap: var(--gap); }
@@ -846,7 +846,7 @@ html.is-loaded .loader { display: none; }
 @media (pointer: coarse) { .hi { user-select: none; -webkit-user-select: none; } } /* holding a finger lifts the letters, it must not select the address */
 .hi::before { --grid-line: rgba(255, 255, 255, 0.06); } /* the Work/Services grid (.page--work::before), white on the dark space */
 .hi-links { position: relative; z-index: 2; display: flex; justify-content: center; gap: var(--s-6); color: var(--on-dark-2); }
-.hi-links a { display: inline-flex; align-items: center; gap: var(--s-2); font: 14px/var(--lh-ui) var(--font-mono); letter-spacing: 0; text-transform: lowercase; transition: color var(--dur-micro) var(--ease-ui); }
+.hi-links a { display: inline-flex; align-items: center; gap: var(--s-2); font: var(--fs-s)/var(--lh-ui) var(--font-mono); letter-spacing: 0; text-transform: lowercase; transition: color var(--dur-micro) var(--ease-ui); }
 .hi-links svg { width: 16px; height: 16px; flex: none; }
 .hi-links a.is-copied { color: var(--on-dark); }
 .hi-links a.is-copied svg { display: none; }
