@@ -18,7 +18,8 @@ export function initTracking() {
     (e) => {
       const el = (e.target as Element | null)?.closest<HTMLElement>('a[href], [data-view]');
       if (!el) return;
-      if (el.dataset.view) return track('view', { view: el.dataset.view });
+      // the view already on: the click only opens the switcher (views.ts, which also sends the arrows' steps)
+      if (el.dataset.view) return el.classList.contains('is-active') ? undefined : track('view', { view: el.dataset.view });
       const a = el as HTMLAnchorElement;
       if (a.protocol === 'mailto:') track('email', { page: location.pathname });
       else if (a.protocol.startsWith('http') && a.origin !== location.origin) track('outbound', { url: a.href });

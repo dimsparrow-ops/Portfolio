@@ -291,7 +291,11 @@ html.is-summon .nav { --nav-bg: var(--nav-bg-dark); --nav-ink: var(--nav-ink-dar
 .ctrl a { display: inline-flex; align-items: center; }
 .ctrl :is(a, button):hover { color: var(--ink-body); }
 .ctrl button.is-active { color: var(--ink); }
-.ctrl--view { left: var(--gutter); }
+.ctrl--view { left: var(--gutter); height: 36px; } /* as tall as the other side: its 20px icon + padding */
+/* the view's name between two arrows; pointed at, all three names in a row (views.ts places everything by transform) */
+.ctrl.ctrl--view button { position: absolute; left: 0; top: 0; height: 100%; padding: 0; white-space: nowrap; visibility: hidden; }
+.ctrl--view [data-step] { width: var(--s-8); display: grid; place-items: center; }
+.ctrl--view [data-step] svg { width: var(--s-4); height: var(--s-4); }
 .ctrl--filter { right: var(--gutter); }
 body:not(.is-work) .ctrl { opacity: 0; transform: translateY(var(--s-4)); pointer-events: none; }
 
@@ -881,6 +885,7 @@ html:has(> body.is-lab) { overscroll-behavior-y: none; } /* its pull up to go ba
 /* touch: 44px-ish hit areas for the small text controls */
 @media (pointer: coarse) {
   .ctrl a, .ctrl button { padding: var(--s-3) 0; }
+  .ctrl--view { height: 44px; } /* the same, with this padding */
 }
 
 @media (prefers-reduced-motion: reduce) {

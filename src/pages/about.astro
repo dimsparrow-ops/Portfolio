@@ -30,7 +30,7 @@ import { site, intro, nowPlaying, records, timeline } from '../data/site';
           {timeline.map((t) => (
             <li class="tl-item" data-ai={t.ai ? "" : undefined}>
               <h2 class="tl-title">{t.title}</h2>
-              <span class="tl-when">{t.ai ? t.label : `${t.company} · ${t.years} · ${t.role}`}</span>
+              <span class="tl-when">{t.ai ? t.label : `${t.company} · ${t.years}`}</span>
               <p>{t.text}</p>
             </li>
           ))}

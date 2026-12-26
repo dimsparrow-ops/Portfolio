@@ -11,7 +11,7 @@ Built on the industry standard: one constant **voice**, a **tone** that shifts w
 | Dimension | Where we sit |
 |---|---|
 | Funny ↔ serious | Serious. Light **self-irony only on About and Services**. |
-| Formal ↔ casual | Conversational. Normal sentence case in text and titles (Research & strategy, Growing a team); lowercase only in nav and UI labels (work · about · services, spiral, click to email me). Never all-lowercase body text. |
+| Formal ↔ casual | Conversational. Normal sentence case in text and titles (Research & strategy, Working with AI); lowercase only in nav and UI labels (work · about · services, spiral, click to email me). Never all-lowercase body text. |
 | Respectful ↔ irreverent | Slightly irreverent about conventions, the industry and himself. Never about clients, users or the team. Say plainly what was bad ("people rated it 1.9"). |
 | Enthusiastic ↔ matter-of-fact | Moderate. The energy comes from facts, not from adjectives. |
 
@@ -93,19 +93,20 @@ Intro (the bold part renders grey):
 > I'm **Dim** – a lead product designer in Lisbon who still designs. **Complicated products, mostly.
 > One more version away from done.**
 
-Timeline: each entry gets a title (a stage of life, not a job title); company · years · role move to the small line under it.
+Timeline: the title is the role, so the list scans; company · years sit in the small line under it. The personality lives in the text.
+AI stays on top (Dim's call). Changed on 2026-12-26 after a content designer's review: stage titles ("Today", "Growing a team") hid who Dim is.
 
 | Title | Line | Text |
 |---|---|---|
-| New model, new week | AI · Ongoing · Everywhere | I try every new one the week it comes out. The good ones join the way I work. The rest become odd little experiments, and a few of those turn into real products. |
-| Today | Qubstudio · 2023 — Now · Lead Product Designer | I lead a design team and take the products with the most roles, rules and exceptions. I like those. |
-| Growing a team | Qubstudio · 2021 — 2025 · Product Designer + Design Manager | Ten designers, plus my own product work. I was new to managing, so I wrote things down. That's how we got a competency matrix. |
-| The deep-end years | Qubstudio · 2020 — 2023 · Product Designer | I stopped getting tasks and started getting whole products. Research, flows, edge cases, and every question the developers had afterwards. |
-| Where the fundamentals stuck | PettersonApps · 2017 — 2020 · UX/UI Designer | I drew wireframes, built prototypes and ran usability tests. Real people bravely tried my designs. I took notes. |
-| First design job | Thinkmobiles · 2016 — 2017 · UX Designer | Political science didn't lead anywhere. The factory led somewhere I didn't want to stay. A design course did the trick: Thinkmobiles hired me straight after. I spent the first year watching how senior designers made their calls. |
+| Working with AI | Ongoing | I try every new model the week it comes out. The good ones join the way I work. The rest become odd little experiments, and a few of those turn into real products. |
+| Lead Product Designer | Qubstudio · 2023 – now | I lead a design team and take the products with the most roles, rules and exceptions. I like those. |
+| Design Manager / Product Designer | Qubstudio · 2021 – 2025 | Ten designers, plus my own product work. I was new to managing, so I wrote things down. That's how we got a competency matrix. |
+| Product Designer | Qubstudio · 2020 – 2023 | I stopped getting tasks and started getting whole products. Research, flows, edge cases, and every question the developers had afterwards. |
+| UX/UI Designer | PettersonApps · 2017 – 2020 | I drew wireframes, built prototypes and ran usability tests. Real people bravely tried my designs. I took notes. |
+| UX Designer | Thinkmobiles · 2016 – 2017 | My first design job. Political science didn't lead anywhere. The factory led somewhere I didn't want to stay. A design course did the trick: Thinkmobiles hired me straight after. I spent the first year watching how senior designers made their calls. |
 
 The intro and all timeline texts are approved by Dim. The intro and the timeline were rewritten on 2026-12-23, in short dry sentences and without lists of industries. In the intro Dim dropped the years of experience and the list of industries, and doesn't want political science or the factory in it (they stay in the timeline). The dash is an en dash: the em dash read as AI. The timeline names no single client project:
 projects end, the timeline should not go stale.
 
-Rejected on the way (don't bring back): titles that name one project ("Several products walk into one login")
+Rejected on the way (don't bring back): a more explicit intro and a name + role line on Work (2026-12-26: the intro already says it), stage titles, titles that name one project ("Several products walk into one login")
 or read as aphorisms ("A team is a system too"), "First job, first icons", a separate "Never again" block about the path.

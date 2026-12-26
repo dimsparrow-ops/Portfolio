@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger, ease, dur, reduced, onReducedChange } from './motion';
 import { initWork, VIEWS, type WorkApi, type View } from './work';
+import { initViews } from './views';
 import { openCase, closeCase, caseIsOpen } from './case';
 import { initServices } from './services';
 import { initAbout } from './about';
@@ -404,23 +405,15 @@ export function boot() {
   window.addEventListener('popstate', () => go(location.href, false));
 
   // work controls
-  const views = document.querySelectorAll<HTMLButtonElement>('[data-view]');
-  const showView = (v: View) => {
-    views.forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.view === v);
-      b.setAttribute('aria-pressed', String(b.dataset.view === v));
-    });
-    (work ?? parked?.work)?.setView(v);
-  };
-  showView(store.view);
-  views.forEach((b) =>
-    b.addEventListener('click', () => {
-      const v = b.dataset.view as View;
-      store.view = v;
-      showView(v);
-    }),
-  );
-  phone.addEventListener('change', () => showView(store.view));
+  const setView = (v: View) => (work ?? parked?.work)?.setView(v);
+  const showView = initViews(document.querySelector<HTMLElement>('.ctrl--view')!, store.view, (v) => {
+    store.view = v;
+    setView(v);
+  });
+  phone.addEventListener('change', () => {
+    showView(store.view);
+    setView(store.view);
+  });
   // the indicator follows its tab's box: one measure per frame while resizing
   let navRaf = 0;
   window.addEventListener('resize', () => {
