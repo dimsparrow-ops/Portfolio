@@ -2,7 +2,7 @@
 title: "Sidekick"
 task: "Deloitte's own AI assistant, so confidential work never leaves the company"
 client: "Deloitte"
-order: 4
+order: 7
 year: 2025
 country: "USA"
 services: ["Product design"]

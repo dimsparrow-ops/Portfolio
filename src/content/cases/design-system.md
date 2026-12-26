@@ -2,7 +2,7 @@
 title: "Design System"
 task: "Six banking apps in three countries on one design system, instead of three ways to do the same thing"
 client: "Al Baraka Group"
-order: 5
+order: 4
 year: 2024
 country: "Jordan · Tunisia · Turkey"
 services: ["Design system", "UX audit", "Product design"]

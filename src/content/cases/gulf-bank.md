@@ -2,7 +2,7 @@
 title: "Gulf Bank"
 task: "A Kuwaiti bank's app, redesigned flow by flow, from 1.9 to 4.8 in the App Store"
 client: "Gulf Bank"
-order: 7
+order: 2
 year: 2026
 country: "Kuwait"
 services: ["Product design"]

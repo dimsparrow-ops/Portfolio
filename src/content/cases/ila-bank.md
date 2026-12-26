@@ -2,7 +2,7 @@
 title: "ila Bank"
 task: "Bahrain's first digital bank: new ways to save and paid plans, from business brief to release"
 client: "ila Bank"
-order: 2
+order: 5
 year: 2026
 country: "Bahrain"
 services: ["Product design"]
