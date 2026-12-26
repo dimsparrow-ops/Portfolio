@@ -81,7 +81,10 @@ export function initWork(
 ): WorkApi {
   const stage = root.querySelector<HTMLElement>('[data-stage]')!;
   const world = root.querySelector<HTMLElement>('[data-world]')!;
-  const sgl = createStageGL(stage);
+  // phones draw less for the same look: covers at the size they show at, a lighter blur, one video at a time and auras
+  // on the near plates only (each is marked `phone` below)
+  const phone = () => window.innerWidth < 768;
+  const sgl = createStageGL(stage, phone());
   // video covers play only while one of their cards is drawn and the stage runs, never under reduced motion or
   // Save-Data (the still cover shows then), and load only once they first play. A frame is uploaded (and the
   // stage redrawn) only when the video has decoded a new one
@@ -114,7 +117,8 @@ export function initWork(
   };
   // still covers: one texture per image, shared by the case's repeats. texImage2D on an <img> decodes it on the main
   // thread (~20ms each, a visible freeze for the whole set), so the file is decoded off it (createImageBitmap) and at
-  // most one is uploaded per frame; until then the card shows its CSS image
+  // most one is uploaded per frame; until then the card shows its CSS image. Phones squeeze it into a 1024px square (the
+  // plate stretches it back by `aspect`): a power of two can carry mipmaps, which the light blur reads (stage-gl.ts)
   interface Cover { bmp: ImageBitmap | HTMLImageElement | null; tex: WebGLTexture | null; aspect: number }
   const covers = new Map<string, Cover>();
   let gone = false; // destroyed: a decode that lands later is dropped
@@ -125,7 +129,7 @@ export function initWork(
     covers.set(img.src, c);
     fetch(img.src)
       .then((r) => r.blob())
-      .then((b) => createImageBitmap(b))
+      .then((b) => (phone() ? createImageBitmap(b, { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' }) : createImageBitmap(b)))
       .then((b) => (gone ? b.close() : (c.bmp = b)))
       .catch(() => (c.bmp = img)); // an SVG, or no createImageBitmap: straight from the <img>
     return c;
@@ -171,6 +175,10 @@ export function initWork(
   // cards per second; the spiral's strip runs back up, right to left, so the list comes to the front in its order
   const AUTO = { showcase: 0.12, spiral: -0.12, slider: 0.16 };
   const GLIDE = -60 * Math.log(1 - follow.lerp); // per second: how fast the offset closes in on its target
+  // how much of the finger's way the cards go: one to one (1) threw the spiral about at a small move, most of all up and
+  // down, where a plate's height is all it takes to reach the next card
+  const TOUCH = { across: 0.7, upright: 0.35 };
+  const TOUCH_LERP = 0.4; // takes the finger's jitter out while it is down
   const NO_TILT_BOTTOM = 120; // px: controls + nav strip, no section tilt there
   const TILT = 10; // deg, bencho.dev
   const WORLD_TILT = { x: 4, y: 6 }; // deg, whole section
@@ -403,6 +411,7 @@ export function initWork(
       worldTop = parseFloat(wcs.top) || 0;
       worldRead = false;
     }
+    if (parked !== lay.vw < 768) park(!parked);
     // the cards slide under a still pointer, and no pointerleave comes until it moves: every few frames make sure the
     // hovered card is still the one under it, or the hover (and with it the drift's pause and the label) would stick
     if (hovered && !byFocus && !dragging && ++hitTick % 6 === 0 && document.elementFromPoint(mx, my)?.closest('.card') !== hovered.el)
@@ -424,13 +433,16 @@ export function initWork(
     if (canAuto && (view !== 'slider' || frame.wraps)) target += AUTO[view] * dt;
     if (view === 'slider' && !frame.wraps) target = clamp(target, 0, Math.max(0, vis.length - 1));
     // reduced motion: the ring and the row jump straight to where they are sent (keys, focus, snap) instead of gliding
-    // under a finger the cards keep to it exactly
-    offset = reduced || (dragging && touch && dragged) ? target : approach(offset, target, k(dragging ? follow.lerpDrag : follow.lerp));
+    // under a finger the cards keep close to it
+    offset = reduced ? target : approach(offset, target, k(dragging ? (touch ? TOUCH_LERP : follow.lerpDrag) : follow.lerp));
     const d = offset - prev;
     prev = offset;
     vel = approach(vel, d, k(0.25));
     const plates: Plate[] = [];
     let uploaded = false; // one cover a frame (see coverFor)
+    const small = lay.vw < 768; // phone
+    let foremost: Card | null = null; // phone: the card at the very front
+    const calm = !dragging && Math.abs(vel) < 0.01; // drifting or at rest, not swiped
     // the whole section leans toward the pointer too; the world is flat (see .stage-world), so each card carries the lean
     const wtx = inside && !reduced ? (mx / window.innerWidth) * 2 - 1 : 0;
     const wty = inside && !reduced ? (my / window.innerHeight) * 2 - 1 : 0;
@@ -541,6 +553,7 @@ export function initWork(
       const isVis = idx >= 0;
       const facing = !ringed || (isVis && Math.abs(wrap(place(idx, view) - offset - front, vis.length)) < 1.5);
       const live = isVis && p.o > 0.3 && facing;
+      if (small && live && Math.abs(wrap(place(idx, view) - offset - front, vis.length)) < 0.5) foremost = c;
       if (live !== o.live) {
         o.live = live;
         c.el.style.pointerEvents = live ? 'auto' : 'none';
@@ -571,7 +584,9 @@ export function initWork(
           }
         }
         if (glOn && p.o > 0.01) {
-          if (c.clip) c.clip.want = true;
+          // phone: only the front card's video runs, and none during a swipe (three 1600px videos uploaded at once took
+          // the frame rate down); the others hold the last frame they had
+          if (c.clip && (!small || (calm && c === foremost))) c.clip.want = true;
           const sc = p.s * squeeze;
           const mf = plateM.toFloat32Array();
           const plate: Plate = {
@@ -591,7 +606,8 @@ export function initWork(
             warp,
             u: (tt.x + 1) / 2,
             v: 1 - (tt.y + 1) / 2,
-            glow: c.glow ? 1 + 0.4 * c.warp : 0,
+            // phone: the far half of the ring goes without its aura (each covers five times its card), fading by depth
+            glow: c.glow ? (1 + 0.4 * c.warp) * (small ? clamp(p.z / unit, 0, 1) : 1) : 0,
           };
           plates.push(plate);
           // its aura's light keeps moving, so a scene with a super case in it never settles (except under reduced motion)
@@ -630,6 +646,8 @@ export function initWork(
         c.el.style.zIndex = String(r + 1);
       }
     });
+
+    if (parked) labelFront(introDone && !ambient && !(dragging && dragged) && Math.abs(vel) < 0.01 ? foremost : null);
 
     // video covers: play the ones drawn, pause the rest, take their new frames
     for (const clip of clips.values()) {
@@ -683,10 +701,10 @@ export function initWork(
     const sz = lay.size[view];
     return view === 'slider' ? sz.w + sz.gap : sz.w * 0.95;
   };
-  // cards per px of finger, so the front card stays under it: across, every view; up and down, the spiral's column. The
+  // cards per px of finger: one to one, the front card under it, times TOUCH in the spiral. Across, every view; up and down, the spiral's column. The
   // spiral's cards come down and to the right as the offset grows, the ring's and the row's go left
   const perPx = () => {
-    if (view === 'spiral') return 6 / (8 * lay.unit * (upright ? 0.55 : 0.85 * 2));
+    if (view === 'spiral') return ((upright ? TOUCH.upright : TOUCH.across) * 6) / (8 * lay.unit * (upright ? 0.55 : 0.85 * 2));
     const sz = lay.size[view];
     return -1 / (view === 'slider' ? sz.w + sz.gap : (sz.radius! * 2 * Math.PI) / Math.max(vis.length, 3));
   };
@@ -757,7 +775,7 @@ export function initWork(
     const first = trail[0];
     const last = trail[trail.length - 1];
     const v = dragged && last && last.t > first.t && e.timeStamp - last.t < 60 ? ((last.at - first.at) / (last.t - first.t)) * 1000 : 0;
-    const end = target + clamp(v / GLIDE, -6, 6);
+    const end = target + clamp(v / GLIDE, -2, 2);
     target = Math.abs(v) < 0.8 ? Math.round(end) : v > 0 ? Math.ceil(end) : Math.floor(end);
   };
   const onClick = (e: MouseEvent) => {
@@ -792,9 +810,32 @@ export function initWork(
   const labelEl = stage.parentElement?.querySelector<HTMLElement>('[data-spiral-tag]') ?? null;
   const label = labelEl ? hoverLabel(labelEl, (y, h) => y - h / 2) : null;
   const tagType = labelEl ? typer(labelEl.querySelector<HTMLElement>('[data-tag-typed]')!) : null;
+  const tagTitle = labelEl?.querySelector<HTMLElement>('[data-tag-title]');
+  // phones have no hover: the label is parked above the nav (global.css .is-parked) and tells about the card at the
+  // front whenever the spiral is not being swiped; a tap on it opens that case
+  let parked = false;
+  const park = (p: boolean) => {
+    parked = p;
+    if (!labelEl || !label) return;
+    label.hide();
+    labelEl.classList.toggle('is-parked', p);
+    if (p) label.dock();
+  };
+  const labelFront = (c: Card | null) => {
+    if (!label || !labelEl) return;
+    if (!c) {
+      if (label.on) label.hide();
+      return;
+    }
+    if (label.on && labelEl.dataset.case === c.el.dataset.case) return;
+    labelEl.dataset.case = c.el.dataset.case;
+    if (tagTitle) tagTitle.textContent = c.el.dataset.title ?? '';
+    tagType!.write(c.el.dataset.task ?? '');
+    label.show();
+  };
   // x, y: where it shows up, if it shows up from nothing
   const labelOn = (c: Card, x: number, y: number) => {
-    if (!label || !labelEl) return;
+    if (!label || !labelEl || parked) return;
     if (labelEl.dataset.case !== c.el.dataset.case || !label.on) tagType!.write(c.el.dataset.task ?? '');
     labelEl.dataset.case = c.el.dataset.case;
     if (label.gone) label.follow(x, y, true);
@@ -817,7 +858,7 @@ export function initWork(
     byFocus = false;
     autoHold = performance.now() + 600;
     c.el.classList.remove('is-hover');
-    label?.hide();
+    if (!parked) label?.hide();
   };
   // where the offset has to be for the idx-th visible card to stand in front, the shortest way round
   const toFront = (idx: number) => {
@@ -885,6 +926,10 @@ export function initWork(
   document.documentElement.addEventListener('pointerleave', onOut, on);
   stage.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal });
   stage.addEventListener('pointerdown', onDown, on);
+  labelEl?.addEventListener('pointerdown', onDown, on); // a swipe may start on the parked label too
+  labelEl?.addEventListener('click', () => {
+    if (parked && !dragged && !paused && !ambient && labelEl.dataset.case) opts.onOpen(labelEl.dataset.case);
+  }, on);
   window.addEventListener('pointerup', onUp, on);
   window.addEventListener('pointercancel', onUp, on);
   stage.addEventListener('click', onClick, on);
@@ -919,6 +964,7 @@ export function initWork(
       worldEasing = 0; // off the page its transitions end without an event
       if (on) {
         if (hovered) hoverOff(hovered);
+        if (parked) labelFront(null);
         focused = null;
         inside = false;
         seen.observe(root);

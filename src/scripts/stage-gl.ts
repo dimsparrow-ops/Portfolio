@@ -18,6 +18,8 @@ gl_Position=vec4((s.x/view.x*2.-1.)*d,(1.-s.y/view.y*2.)*d,clamp(-w.z/8000.,-1.,
 // (8px, --r-card). A plate turning its back to the eye blurs in gradually, by how far it faces away (vFace: the
 // cosine between its normal and the line to the camera, through perspective), lightly: a 5×5 tent of reads 0.75% of
 // the card apart. Seen from behind the cover reads mirrored, as a real sheet would, with no flip to jump at 90°
+const BLUR = `for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)bl+=texture2D(t,st+vec2(float(i),float(j))*.0075).rgb*(3.-abs(float(i)))*(3.-abs(float(j)));c=mix(c,bl/81.,b);`;
+const BLUR_LIGHT = `for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)bl+=texture2D(t,st+vec2(float(i),float(j))*.0115,2.5).rgb*(2.-abs(float(i)))*(2.-abs(float(j)));c=mix(c,bl/16.,b);`;
 const FRAG = `precision highp float;uniform sampler2D t;uniform vec2 mo;uniform vec2 ratio;uniform float k;uniform float z;uniform vec2 box;
 uniform float op;varying vec2 vUv;varying float vFace;
 void main(){vec2 q=abs(vUv-.5)*box-box*.5+8.;float a=clamp(8.5-length(max(q,0.)),0.,1.)*op;if(a<.004)discard;
@@ -25,7 +27,7 @@ vec2 uv=vUv-mo;float d=length(uv)/.8;uv*=1./(1.+pow(d,4.)*k);uv+=mo;
 uv=(uv-.5)*z+.5;uv=vec2(uv.x*ratio.x+(1.-ratio.x)*.5,uv.y*ratio.y+(1.-ratio.y)*.5);
 vec2 st=vec2(uv.x,1.-uv.y);vec3 c=texture2D(t,st).rgb;
 float b=smoothstep(.25,-.35,vFace);
-if(b>.002){vec3 bl=vec3(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)bl+=texture2D(t,st+vec2(float(i),float(j))*.0075).rgb*(3.-abs(float(i)))*(3.-abs(float(j)));c=mix(c,bl/81.,b);}
+if(b>.002){vec3 bl=vec3(0.);${BLUR}}
 gl_FragColor=vec4(c*a,a);}`;
 // a super case's aura (the case's `glow`), the light a winner stands in: a golden rim hugging the card, rays fanning up
 // from just under its middle, and sparks rising through them. It is a bigger sheet drawn through the card's own
@@ -101,7 +103,8 @@ interface StageGL {
   dispose(): void;
 }
 
-export function createStageGL(stage: HTMLElement): StageGL | null {
+/** light: phones, where a plate's back is blurred with 9 reads a pixel instead of 25, off smaller mipmaps so no dots show */
+export function createStageGL(stage: HTMLElement, light = false): StageGL | null {
   const canvas = document.createElement('canvas');
   canvas.className = 'stage-gl';
   canvas.setAttribute('aria-hidden', 'true');
@@ -122,7 +125,7 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
     gl.linkProgram(o);
     return o;
   };
-  const pr = program(VERT, FRAG);
+  const pr = program(VERT, light ? FRAG.replace(BLUR, BLUR_LIGHT) : FRAG);
   const ar = program(AURA_VERT, AURA_FRAG);
   gl.useProgram(pr);
   // a grid of quads over the card (see VERT)
@@ -186,11 +189,13 @@ export function createStageGL(stage: HTMLElement): StageGL | null {
       const tex = gl.createTexture();
       if (!tex) return null;
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+      const mips = light && src instanceof ImageBitmap && src.width === 1024 && src.height === 1024;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      if (mips) gl.generateMipmap(gl.TEXTURE_2D);
       texs.push(tex);
       return tex;
     },

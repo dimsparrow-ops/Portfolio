@@ -168,6 +168,7 @@ export function hoverLabel(el: HTMLElement, anchorY: (y: number, h: number) => n
   let px = 0; // the point it last followed
   let py = 0;
   const follow = (x: number, y: number, snap = false) => {
+    if (el.classList.contains('is-parked')) return; // it has its own place (the Work label on phones)
     const tx = gsap.utils.clamp(16, window.innerWidth - w - 16, x + 24);
     const ty = gsap.utils.clamp(16, window.innerHeight - h - 96, anchorY(y, h));
     if (snap) gsap.set(el, { x: tx, y: ty, rotation: 0 });
@@ -187,6 +188,11 @@ export function hoverLabel(el: HTMLElement, anchorY: (y: number, h: number) => n
     follow,
     get on() {
       return el.classList.contains('is-on');
+    },
+    /** Drops the place it had by the pointer, for CSS to put it somewhere (`.is-parked`). */
+    dock() {
+      [xTo, yTo, rTo].forEach((to) => to.tween.pause());
+      gsap.set(el, { x: 0, y: 0, rotation: 0 });
     },
     /** Hidden and faded out, so showing it next should place it at the point instead of flying in from where it hid. */
     get gone() {

@@ -432,7 +432,9 @@ html.is-loaded .loader { display: none; }
   display: flex; align-items: center; gap: var(--s-4); min-height: 80px;
   padding: var(--s-2) var(--s-6) var(--s-2) var(--s-2); border-radius: var(--r-pill);
 }
-.spiral-tag-text { flex: 1; min-width: 0; overflow: hidden; font-size: var(--fs-s); line-height: var(--lh-body); text-wrap: pretty; }
+.spiral-tag-body { flex: 1; min-width: 0; }
+.spiral-tag-title { display: none; } /* phones only */
+.spiral-tag-text { display: block; overflow: hidden; font-size: var(--fs-s); line-height: var(--lh-body); text-wrap: pretty; }
 /* the white arrow disc (once the case cursor) */
 .spiral-tag-go {
   flex: none; display: grid; place-items: center;
@@ -441,7 +443,20 @@ html.is-loaded .loader { display: none; }
 }
 .spiral-tag-go svg { width: 24px; height: 24px; }
 @media (pointer: coarse) { .card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } } /* a finger resting on a card before a swipe must not open the link's preview */
-@media (hover: none) { .spiral-tag { display: none; } } /* touch has no hover: a tap opens the case */
+@media (hover: none) { .spiral-tag:not(.is-parked) { display: none; } } /* touch has no hover: a tap opens the case */
+/* phones (work.ts park): above the nav, about the card at the front; it grows upwards. Solid, its rainbow edge still and
+   without the glow: glass and a spin over the moving cards cost frames */
+.spiral-tag.is-parked {
+  left: var(--s-3); right: var(--s-3); top: auto; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; min-height: 0;
+  gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3); border-radius: 24px;
+  background: var(--surface); --glass: none; transform-origin: 50% 100%;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.spiral-tag.is-parked.is-on { pointer-events: auto; }
+.spiral-tag.is-parked .spiral-tag-go { width: var(--control-h); height: var(--control-h); background: var(--ink); color: var(--surface); box-shadow: none; }
+.spiral-tag.is-parked .spiral-tag-go svg { width: 20px; height: 20px; }
+.spiral-tag.is-parked .spiral-tag-title { display: block; font-size: var(--fs-s); line-height: 20px; font-weight: 500; }
+.spiral-tag.is-parked .spiral-tag-text { font-size: 14px; line-height: 20px; color: var(--ink-body); }
 
 /* ---------- case overlay (leoleo.studio) ---------- */
 .case-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
@@ -687,6 +702,8 @@ html.is-loaded .loader { display: none; }
 }
 .svc-desc::before, .spiral-tag::before { padding: 2px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .svc-desc::after, .spiral-tag::after { z-index: -1; filter: blur(16px); opacity: 0.3; }
+.spiral-tag.is-parked::before { animation: none; }
+.spiral-tag.is-parked::after { content: none; }
 @keyframes svc-spin { to { --svc-ang: 360deg; } }
 /* the spin repaints the edge and its blurred glow on the main thread every frame: it only runs while the box is shown */
 :is(.svc-desc, .spiral-tag):not(.is-on)::before, :is(.svc-desc, .spiral-tag):not(.is-on)::after,

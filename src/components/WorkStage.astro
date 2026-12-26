@@ -26,6 +26,7 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
           href={`/work/${s.c.id}/`}
           data-case={s.c.id}
           data-task={s.c.data.task}
+          data-title={s.c.data.title}
           data-video={s.c.data.coverVideo}
           data-glow={s.c.data.glow || undefined}
           data-repeat={s.repeat || undefined}
@@ -46,9 +47,13 @@ const chipsOf = (d: CollectionEntry<'cases'>['data']) =>
     </div>
   </div>
   {/* spiral hover label (pacomepertant.com), dressed like the Services hover block: the cursor's arrow disc, then the
-      case's task (the card's data-task) typed in live; work.ts fills it */}
+      case's task (the card's data-task) typed in live; work.ts fills it. On phones it is parked above the nav, with the
+      case's title, for the card at the front */}
   <div class="spiral-tag" data-spiral-tag aria-hidden="true">
     <span class="spiral-tag-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    <span class="spiral-tag-text"><span data-tag-typed></span><span class="svc-caret"></span></span>
+    <span class="spiral-tag-body">
+      <span class="spiral-tag-title" data-tag-title></span>
+      <span class="spiral-tag-text"><span data-tag-typed></span><span class="svc-caret"></span></span>
+    </span>
   </div>
 </main>
