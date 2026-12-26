@@ -498,7 +498,7 @@ html.is-loaded .loader { display: none; }
 }
 .case-close svg { width: var(--s-6); height: var(--s-6); } /* drawn, not a ✕ character: phones take that from another font, off centre */
 .case-close:hover { background: var(--button-hover); transform: rotate(90deg); }
-.case { padding: var(--s-24) clamp(var(--s-4), 4vw, var(--s-16)) var(--s-24); max-width: 1480px; margin: 0 auto; }
+.case { padding: var(--s-24) clamp(var(--s-4), 4vw, var(--s-16)) 80px; max-width: 1480px; margin: 0 auto; }
 .case-head { display: grid; gap: var(--s-6); margin-bottom: var(--s-16); }
 .case-title { font-size: var(--fs-2xl); line-height: var(--lh-display); letter-spacing: var(--ls-display); font-weight: 500; margin: 0; }
 .case-title .client { color: var(--ink-3); }
@@ -651,7 +651,8 @@ html.is-loaded .loader { display: none; }
 
 /* Previous / Next case: two wide zones under the case. On hover the zone fills, the arrow disc makes room for itself
    beside the label and the case's cover rides the pointer (.case-peek, moved by motion.ts hoverLabel) */
-.case-nav { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--s-16); }
+.case-nav { display: grid; grid-template-columns: 1fr 1fr; margin-top: 80px; } /* 80 under it too: .case */
+.case-media .media-group:last-child > .case-text:last-child { padding-bottom: 0; } /* a case that ends in text: the text's own padding would add to the 80 */
 .case-nav a {
   display: flex; align-items: center; justify-content: center; height: var(--s-32); border-radius: var(--r-m);
   color: var(--ink-2); transition: background-color var(--dur-micro) var(--ease-ui), color var(--dur-micro) var(--ease-ui);
@@ -786,7 +787,7 @@ html.is-loaded .loader { display: none; }
 /* ---------- about (laurent.fyi + joshpuckett.me) ---------- */
 .about { --about-sub: #6b6b70; --about-body: #3c3c40; --about-dim: #959595; position: relative; } /* local greys: AA on white, darker than --ink-2/-body */
 :root[data-theme='dark'] .about { --about-sub: #9a9aa0; --about-body: #c8c8cc; --about-dim: #707074; }
-.about-content { position: relative; z-index: 2; background: var(--bg); padding: 200px var(--gutter) var(--s-40); border-radius: 0 0 var(--r-l) var(--r-l); box-shadow: var(--shadow-l); } /* 200 = clear of the logo */
+.about-content { position: relative; z-index: 2; background: var(--bg); padding: 200px var(--gutter) 80px; border-radius: 0 0 var(--r-l) var(--r-l); box-shadow: var(--shadow-l); } /* 200 = clear of the logo */
 .about-col { max-width: 800px; margin: 0 auto; display: grid; gap: var(--s-16); }
 /* two-tone intro: the name drops to grey */
 .intro { margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); text-wrap: pretty; } /* 40 = intro size, off the type scale on purpose */
@@ -827,7 +828,7 @@ html.is-loaded .loader { display: none; }
 .track-name { font-size: var(--fs-m); line-height: 28px; color: var(--about-body); }
 @media (max-width: 767px) {
   .about-content { padding-top: var(--s-32); }
-  .intro { font-size: 28px; line-height: 32px; } /* close to the 1.2 of the desktop */
+  .intro { font-size: 32px; line-height: 40px; } /* close to the 1.2 of the desktop */
   /* one gap for the whole page: around the divider, under the record, between the entries */
   .about-col { --gap: 40px; }
   .about-col, .timeline { gap: var(--gap); }

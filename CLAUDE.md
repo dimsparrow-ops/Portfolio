@@ -62,7 +62,7 @@ Full detail per file: `docs/architecture.md`. **Read its section before editing 
 - Colour: white `--bg`, `--ink` #1c1c1e, `--ink-body/-2/-3`, `--line`; dark spaces `--lab` #0d0d0e (Design Lab + SUMMON ME share it);
   `--scrim` for nav glass/backdrops; `--key` #F26D90 + `--key-edge` #C4456A = Say hi keycap only (white label).
 - Type: Geist (UI + text) and Geist Mono (captions, labels), both OFL via `@fontsource-variable`; Archivo wdth 62% / 900 only for SUMMON ME.
-  Scale 12 / 16 / 20 / 32 / 80 / 120 (big ones via clamp); About intro is 40, 28 on phones (set apart on purpose). Line heights 1 / 1.2 / 1.5.
+  Scale 12 / 16 / 20 / 32 / 80 / 120 (big ones via clamp); About intro is 40, 32 on phones (set apart on purpose). Line heights 1 / 1.2 / 1.5.
 - About: two-tone intro (name in grey `#6b6b70`), then a 560px timeline centred under the 800px intro (each entry: the role as `.tl-title` 20/500, a mono line `company · years` or the AI label, then the text; the AI entry's flock takes all three); local greys `--about-sub` / `--about-body`.
 - Radius: `--r-s` 4, `--r-m` 12, `--r-card` 8, `--r-l` 32 (white page → dark space corners), `--r-pill`. Shadows: s / m / l.
 - Theme: light default, `html[data-theme=dark]` overrides `:root` tokens only. New colours = tokens with a dark value, never hard-coded.
